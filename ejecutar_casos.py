@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Corre la solución base (Parte 1 y Parte 2) sobre los casos y guarda salida, tiempo y traza por caso.
+"""Corre la Parte 1, la Parte 2 y la variante 1 sobre los casos y guarda salida, tiempo y traza por caso.
 
 Uso:
     python ejecutar_casos.py                       # todos los .json de casos/  ->  resultados/
@@ -8,6 +8,7 @@ Uso:
 
 Por cada caso se crea  <salida>/caso_XX_<nombre>/  con:
     parte1_salida.json   parte1_traza.json   parte2_salida.json   parte2_traza.json
+    variante1_salida.json   variante1_traza.json
     tiempos.json         verificacion.json   traza_legible.txt
 y al final  <salida>/resumen.md, resumen.csv y resumen.json.
 """
@@ -22,7 +23,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent
 sys.path.insert(0, str(RAIZ / "src"))
 
-from ada import VERSION, aceleracion, auditoria, verificadores  # noqa: E402
+from ada import VERSION, aceleracion, auditoria, ponderada, verificadores  # noqa: E402
 from ada.entrada import leer_instancia  # noqa: E402
 from ada.errores import ErrorDeEntrada, InstanciaInfactible  # noqa: E402
 from ada.medicion import medir  # noqa: E402
@@ -47,7 +48,7 @@ def _recolectar(rutas):
     return archivos
 
 
-def _texto_traza(inst, salida1, traza1, salida2, traza2):
+def _texto_traza(inst, salida1, traza1, salida2, traza2, salida_v1=None, traza_v1=None):
     L = []
     L.append(f"CASO {inst.nombre}  (versión {VERSION})")
     L.append(f"n = {inst.n} etapas, r = {inst.r} categorías, B = {inst.B}, aristas del flujo = {len(inst.aristas)}")
@@ -91,10 +92,81 @@ def _texto_traza(inst, salida1, traza1, salida2, traza2):
                 f"cubre nuevas {v['categorias_nuevas']}; cubiertas {v['cubiertas_acumuladas']}/{inst.r}, faltan {v['faltan']}"
             )
         L.append(f"interacciones elegidas: {salida2['interacciones_elegidas']}  (tamaño {salida2['tamano']})")
+    if salida_v1 is not None:
+        L.append("")
+        L.extend(_texto_variante1(inst, salida_v1, traza_v1))
     return "\n".join(L) + "\n"
 
 
-def procesar_caso(ruta, numero, carpeta_salida, repeticiones, verificar, limite_nodos):
+def _texto_variante1(inst, salida, traza):
+    L = ["== VARIANTE 1: cobertura de auditoría con costos a_j =="]
+    if not salida["aplica"]:
+        L.append(f"NO APLICA: {salida['motivo']}")
+        return L
+    if not salida["factible"]:
+        L.append(f"INFACTIBLE: {salida['mensaje']}")
+        return L
+    L.append(f"voraz: menor costo por categoría nueva (desempate: {traza['voraz']['desempate']})")
+    for v in traza["voraz"]["vueltas"]:
+        L.append(
+            f"  vuelta {v['vuelta']}: elige {v['elegida']} (costo {v['costo']}, ganancia {v['ganancia']}, "
+            f"costo por categoría {v['costo_por_categoria_nueva']}); acumulado {v['costo_acumulado']}, "
+            f"cubiertas {v['cubiertas_acumuladas']}/{inst.r}"
+        )
+    vz, ex, comp = salida["voraz"], salida["exacto"], salida["comparacion"]
+    L.append(f"voraz: {vz['interacciones_elegidas']}  costo {vz['costo_total']}")
+    te = traza["exacto"]
+    L.append(
+        f"exacto: nodos explorados={te['nodos_explorados']}  podas por cota={te['podas_por_cota']}  "
+        f"candidatos tras dominancia={te['candidatos_tras_dominancia']}  costo inicial (voraz)={te['costo_inicial_voraz']}"
+    )
+    for m in te["mejoras_de_la_mejor_solucion"]:
+        L.append(f"  mejora en el nodo {m['nodo']}: costo {m['costo']}")
+    L.append(f"exacto: {ex['interacciones_elegidas']}  costo {ex['costo_total']}; óptimo probado: {ex['optimo_probado']}")
+    L.append(
+        f"voraz / exacto = {comp['razon_voraz_sobre_exacto']}  (cota H(d) = {comp['factor_H_d']}, d = {comp['d']})"
+    )
+    return L
+
+
+def resolver_variante1(inst, repeticiones, limite_nodos_cobertura):
+    """Voraz ponderado y cobertura exacta. Devuelve (salida, traza, tiempos) sin metadatos.
+
+    El exacto se mide con todas las repeticiones solo si es rápido (pocos nodos); si no, una vez.
+    """
+    try:
+        voraz, traza_v = ponderada.resolver(inst)
+    except InstanciaInfactible as e:
+        salida = {"aplica": True, "factible": False, "mensaje": str(e), "categorias_sin_cubrir": e.categorias_sin_cubrir}
+        return salida, {}, None
+    if not voraz["aplica"]:
+        return {"aplica": False, "motivo": voraz["motivo"]}, {}, None
+    exacto, traza_e = ponderada.resolver_exacto(inst, limite_nodos_cobertura)
+    _, t_voraz = medir(lambda: ponderada.resolver(inst, con_traza=False), repeticiones)
+    rep_exacto = repeticiones if traza_e["nodos_explorados"] <= 5000 else 1
+    _, t_exacto = medir(lambda: ponderada.resolver_exacto(inst, limite_nodos_cobertura), rep_exacto)
+    quitar = ("caso", "aplica")
+    cv, ce = voraz["costo_total"], exacto["costo_total"]
+    salida = {
+        "aplica": True,
+        "factible": True,
+        "voraz": {k: v for k, v in voraz.items() if k not in quitar},
+        "exacto": {k: v for k, v in exacto.items() if k not in quitar},
+        "comparacion": {
+            "costo_voraz": cv,
+            "costo_exacto": ce,
+            "diferencia": cv - ce,
+            "razon_voraz_sobre_exacto": round(cv / ce, 4) if ce else (1.0 if cv == 0 else None),
+            "d": voraz["d_max_categorias_por_candidato"],
+            "factor_H_d": voraz["factor_H_d"],
+            "nota": "si el exacto no está probado, su costo es el mejor encontrado y la razón no certifica la cota",
+        },
+    }
+    return salida, {"voraz": traza_v, "exacto": traza_e}, {"voraz": t_voraz, "exacto": t_exacto}
+
+
+def procesar_caso(ruta, numero, carpeta_salida, repeticiones, verificar, limite_nodos,
+                  limite_nodos_cobertura=ponderada.LIMITE_NODOS_POR_DEFECTO):
     nombre = ruta.stem
     carpeta = carpeta_salida / f"caso_{numero:02d}_{nombre}"
     carpeta.mkdir(parents=True, exist_ok=True)
@@ -124,11 +196,16 @@ def procesar_caso(ruta, numero, carpeta_salida, repeticiones, verificar, limite_
         }
         traza2, tiempo2 = {}, None
 
+    # ----- Variante 1
+    salida_v1, traza_v1, tiempo_v1 = resolver_variante1(inst, repeticiones, limite_nodos_cobertura)
+
     meta = {"version": VERSION, "python": platform.python_version(), "caso": nombre, "archivo": ruta.name}
     _guardar(carpeta / "parte1_salida.json", {**meta, **salida1})
     _guardar(carpeta / "parte1_traza.json", {**meta, **traza1})
     _guardar(carpeta / "parte2_salida.json", {**meta, **salida2})
     _guardar(carpeta / "parte2_traza.json", {**meta, **traza2})
+    _guardar(carpeta / "variante1_salida.json", {**meta, **salida_v1})
+    _guardar(carpeta / "variante1_traza.json", {**meta, **traza_v1})
     _guardar(
         carpeta / "tiempos.json",
         {
@@ -136,15 +213,25 @@ def procesar_caso(ruta, numero, carpeta_salida, repeticiones, verificar, limite_
             "nota": "tiempo del algoritmo solo (sin leer el archivo ni escribir resultados), mediana de varias repeticiones",
             "parte1": tiempo1,
             "parte2": tiempo2,
+            "variante1_voraz": None if tiempo_v1 is None else tiempo_v1["voraz"],
+            "variante1_exacto": None if tiempo_v1 is None else tiempo_v1["exacto"],
         },
     )
-    (carpeta / "traza_legible.txt").write_text(_texto_traza(inst, salida1, traza1, salida2, traza2), encoding="utf-8")
+    (carpeta / "traza_legible.txt").write_text(
+        _texto_traza(inst, salida1, traza1, salida2, traza2, salida_v1, traza_v1), encoding="utf-8"
+    )
 
-    ver1 = ver2 = None
+    ver1 = ver2 = ver_v1 = None
+    v1_completa = salida_v1["aplica"] and salida_v1["factible"]
     if verificar:
         ver1 = verificadores.verificar_parte1(ruta, salida1)
         ver2 = verificadores.verificar_parte2(ruta, salida2) if salida2.get("factible", True) else {"ok": True, "chequeos": {"nota": "instancia infactible: no hay cobertura que verificar"}}
-        _guardar(carpeta / "verificacion.json", {**meta, "parte1": ver1, "parte2": ver2})
+        ver_v1 = (
+            verificadores.verificar_variante1(ruta, salida_v1)
+            if v1_completa
+            else {"ok": True, "chequeos": {"nota": "la variante 1 no aplica o es infactible: no hay cobertura que verificar"}}
+        )
+        _guardar(carpeta / "verificacion.json", {**meta, "parte1": ver1, "parte2": ver2, "variante1": ver_v1})
 
     fila.update(
         {
@@ -166,16 +253,34 @@ def procesar_caso(ruta, numero, carpeta_salida, repeticiones, verificar, limite_
             "tiempo_parte2_ms": None if tiempo2 is None else tiempo2["mediana_ms"],
             "verifica_parte1": None if ver1 is None else ver1["ok"],
             "verifica_parte2": None if ver2 is None else ver2["ok"],
+            "aplica_v1": salida_v1["aplica"],
+            "factible_v1": salida_v1.get("factible"),
+            "costo_v1_voraz": salida_v1["voraz"]["costo_total"] if v1_completa else None,
+            "costo_v1_exacto": salida_v1["exacto"]["costo_total"] if v1_completa else None,
+            "optimo_probado_v1": salida_v1["exacto"]["optimo_probado"] if v1_completa else None,
+            "tiempo_v1_voraz_ms": tiempo_v1["voraz"]["mediana_ms"] if tiempo_v1 else None,
+            "tiempo_v1_exacto_ms": tiempo_v1["exacto"]["mediana_ms"] if tiempo_v1 else None,
+            "verifica_v1": None if ver_v1 is None else ver_v1["ok"],
             "advertencias": inst.advertencias,
         }
     )
     print(
         f"[{nombre}] P1 {salida1['metodo']}: duración {salida1['duracion_sin_acelerar']}->{salida1['duracion_final']} "
         f"(ahorro {salida1['ahorro']}, costo {salida1['costo_usado']}/{inst.B}) {tiempo1['mediana_ms']} ms | "
-        f"P2: {'cobertura de ' + str(salida2['tamano']) if salida2.get('factible', True) else 'INFACTIBLE'}"
-        + (f" | verificación P1={ver1['ok']} P2={ver2['ok']}" if verificar else "")
+        f"P2: {'cobertura de ' + str(salida2['tamano']) if salida2.get('factible', True) else 'INFACTIBLE'} | "
+        f"V1: {_resumen_v1(salida_v1)}"
+        + (f" | verificación P1={ver1['ok']} P2={ver2['ok']} V1={ver_v1['ok']}" if verificar else "")
     )
     return fila
+
+
+def _resumen_v1(salida_v1):
+    if not salida_v1["aplica"]:
+        return "no aplica"
+    if not salida_v1["factible"]:
+        return "INFACTIBLE"
+    probado = "" if salida_v1["exacto"]["optimo_probado"] else " (no probado)"
+    return f"voraz {salida_v1['voraz']['costo_total']}, exacto {salida_v1['exacto']['costo_total']}{probado}"
 
 
 def escribir_resumenes(filas, carpeta_salida):
@@ -185,25 +290,39 @@ def escribir_resumenes(filas, carpeta_salida):
         "carpeta", "estado", "n_etapas", "aristas", "r_categorias", "B", "metodo_parte1",
         "duracion_sin_acelerar", "duracion_final", "ahorro", "costo_usado", "optimo_probado", "tiempo_parte1_ms",
         "factible_parte2", "tamano_cobertura", "tiempo_parte2_ms", "verifica_parte1", "verifica_parte2",
+        "aplica_v1", "factible_v1", "costo_v1_voraz", "costo_v1_exacto", "optimo_probado_v1",
+        "tiempo_v1_voraz_ms", "tiempo_v1_exacto_ms", "verifica_v1",
     ]
     with open(carpeta_salida / "resumen.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=campos, extrasaction="ignore")
         w.writeheader()
         w.writerows(filas)
     L = [f"# Resumen de resultados (versión {VERSION})", ""]
-    L.append("| Caso | n | aristas | r | B | Método P1 | Duración | Ahorro | Costo | ms P1 | Cobertura P2 | ms P2 | Verif. |")
-    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    L.append(
+        "| Caso | n | aristas | r | B | Método P1 | Duración | Ahorro | Costo | ms P1 | Cobertura P2 | ms P2 "
+        "| V1 costo voraz → exacto | Verif. |"
+    )
+    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for f_ in filas:
         if f_["estado"] != "OK":
-            L.append(f"| {f_['carpeta']} | — | — | — | — | {f_['estado']}: {f_['detalle']} | | | | | | | |")
+            L.append(f"| {f_['carpeta']} | — | — | — | — | {f_['estado']}: {f_['detalle']} | | | | | | | | |")
             continue
         cob = f_["tamano_cobertura"] if f_["factible_parte2"] else "infactible"
-        ver = "—" if f_["verifica_parte1"] is None else ("OK" if f_["verifica_parte1"] and f_["verifica_parte2"] else "FALLA")
+        ver = (
+            "—" if f_["verifica_parte1"] is None
+            else ("OK" if f_["verifica_parte1"] and f_["verifica_parte2"] and f_["verifica_v1"] else "FALLA")
+        )
+        if not f_["aplica_v1"]:
+            v1 = "no aplica"
+        elif not f_["factible_v1"]:
+            v1 = "infactible"
+        else:
+            v1 = f"{f_['costo_v1_voraz']} → {f_['costo_v1_exacto']}" + ("" if f_["optimo_probado_v1"] else " (no probado)")
         tiempo2 = "—" if f_["tiempo_parte2_ms"] is None else f_["tiempo_parte2_ms"]
         L.append(
             f"| {f_['carpeta']} | {f_['n_etapas']} | {f_['aristas']} | {f_['r_categorias']} | {f_['B']} | "
             f"{f_['metodo_parte1']} | {f_['duracion_sin_acelerar']} → {f_['duracion_final']} | {f_['ahorro']} | "
-            f"{f_['costo_usado']} | {f_['tiempo_parte1_ms']} | {cob} | {tiempo2} | {ver} |"
+            f"{f_['costo_usado']} | {f_['tiempo_parte1_ms']} | {cob} | {tiempo2} | {v1} | {ver} |"
         )
     (carpeta_salida / "resumen.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
@@ -215,6 +334,8 @@ def main(argv=None):
     ap.add_argument("--repeticiones", type=int, default=7, help="repeticiones para medir el tiempo (se reporta la mediana)")
     ap.add_argument("--limite-nodos", type=int, default=aceleracion.LIMITE_NODOS_POR_DEFECTO,
                     help="tope de nodos del solver general de la Parte 1")
+    ap.add_argument("--limite-nodos-cobertura", type=int, default=ponderada.LIMITE_NODOS_POR_DEFECTO,
+                    help="tope de nodos de la cobertura exacta de costo mínimo (variante 1)")
     ap.add_argument("--sin-verificar", action="store_true", help="no correr los verificadores independientes")
     args = ap.parse_args(argv)
 
@@ -225,10 +346,14 @@ def main(argv=None):
     salida = Path(args.salida)
     filas = []
     for k, ruta in enumerate(archivos, start=1):
-        filas.append(procesar_caso(ruta, k, salida, args.repeticiones, not args.sin_verificar, args.limite_nodos))
+        filas.append(procesar_caso(ruta, k, salida, args.repeticiones, not args.sin_verificar, args.limite_nodos,
+                                   args.limite_nodos_cobertura))
     escribir_resumenes(filas, salida)
     print(f"\nListo: {len(filas)} caso(s). Resultados en {salida}")
-    fallas = [f for f in filas if f["estado"] != "OK" or f.get("verifica_parte1") is False or f.get("verifica_parte2") is False]
+    fallas = [
+        f for f in filas
+        if f["estado"] != "OK" or False in (f.get("verifica_parte1"), f.get("verifica_parte2"), f.get("verifica_v1"))
+    ]
     return 1 if fallas else 0
 
 

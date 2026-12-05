@@ -1,0 +1,141 @@
+"""Pruebas de la variante 3 (src/ada/dag.py): ruta más larga en un grafo acíclico."""
+
+import random
+
+import pytest
+
+from ada import dag
+from ada.entrada import leer_instancia
+from ada.errores import ErrorDeEntrada
+from ada.grafo import camino_mas_largo, orden_topologico
+from helpers import CASO_PROFE, dag_aleatorio, duracion_dag
+
+
+def _es_ruta_valida(ruta, sucesores):
+    return all(ruta[k + 1] in sucesores[ruta[k]] for k in range(len(ruta) - 1))
+
+
+# ------------------------------------------------------------------ casos pequeños hechos a mano
+def test_cadena_la_duracion_es_la_suma():
+    r = dag.ruta_mas_larga([5, 7, 3], [[1], [2], []])
+    assert r.duracion == 15 and r.ruta == [0, 1, 2]
+    assert r.fin == [5, 12, 15]
+
+
+def test_diamante_gana_la_rama_mas_lenta():
+    # 0 -> 1 -> 3 y 0 -> 2 -> 3 ; la rama por 2 es la lenta
+    r = dag.ruta_mas_larga([2, 4, 9, 1], [[1, 2], [3], [3], []])
+    assert r.duracion == 2 + 9 + 1
+    assert r.ruta == [0, 2, 3]
+
+
+def test_ramas_independientes_sin_aristas():
+    r = dag.ruta_mas_larga([3, 8, 5], [[], [], []])
+    assert r.duracion == 8 and r.ruta == [1]
+
+
+def test_empate_entre_ramas_se_queda_con_la_primera():
+    r = dag.ruta_mas_larga([1, 5, 5, 1], [[1, 2], [3], [3], []])
+    assert r.duracion == 7 and r.ruta == [0, 1, 3]
+
+
+def test_pesos_cero_dan_una_ruta_valida():
+    sucesores = [[1], [2], []]
+    r = dag.ruta_mas_larga([0, 0, 0], sucesores)
+    assert r.duracion == 0 and _es_ruta_valida(r.ruta, sucesores)
+
+
+def test_grafo_vacio():
+    r = dag.ruta_mas_larga([], [])
+    assert r.duracion == 0 and r.ruta == [] and r.orden == []
+
+
+def test_una_sola_etapa():
+    r = dag.ruta_mas_larga([7], [[]])
+    assert r.duracion == 7 and r.ruta == [0]
+
+
+# ------------------------------------------------------------------ ciclos y errores
+def test_ciclo_se_detecta_y_nombra_las_etapas():
+    ids = ["A", "B", "C", "D"]
+    sucesores = dag.listas_de_adyacencia(ids, [("A", "B"), ("B", "C"), ("C", "B"), ("C", "D")])
+    with pytest.raises(ErrorDeEntrada, match="ciclo") as error:
+        dag.ruta_mas_larga([1, 1, 1, 1], sucesores, ids)
+    assert "'B'" in str(error.value) and "'C'" in str(error.value) and "'A'" not in str(error.value)
+
+
+def test_autociclo_se_detecta():
+    with pytest.raises(ErrorDeEntrada, match="ciclo"):
+        dag.ruta_mas_larga([1], [[0]])
+
+
+def test_arista_a_etapa_inexistente():
+    with pytest.raises(ErrorDeEntrada, match="no existe"):
+        dag.listas_de_adyacencia(["A", "B"], [("A", "Z")])
+
+
+def test_tamanos_que_no_cuadran():
+    with pytest.raises(ValueError):
+        dag.ruta_mas_larga([1, 2], [[]])
+
+
+# ------------------------------------------------------------------ contador de operaciones: Θ(n + m)
+def test_contador_es_exactamente_n_mas_m():
+    rng = random.Random(30)
+    for _ in range(200):
+        ids, t, _, _, _, aristas = dag_aleatorio(rng, n_max=15)
+        sucesores = dag.listas_de_adyacencia(ids, aristas)
+        r = dag.ruta_mas_larga(t, sucesores)
+        assert r.operaciones == {"etapas_procesadas": len(ids), "aristas_relajadas": len(aristas)}
+
+
+def test_el_orden_es_topologico():
+    rng = random.Random(31)
+    for _ in range(200):
+        ids, t, _, _, _, aristas = dag_aleatorio(rng, n_max=12)
+        sucesores = dag.listas_de_adyacencia(ids, aristas)
+        posicion = {v: k for k, v in enumerate(dag.ruta_mas_larga(t, sucesores).orden)}
+        assert all(posicion[u] < posicion[v] for u in range(len(ids)) for v in sucesores[u])
+
+
+# ------------------------------------------------------------------ contra fuerza bruta
+def test_coincide_con_fuerza_bruta_en_grafos_al_azar():
+    rng = random.Random(2026)
+    for _ in range(500):
+        ids, t, _, d, _, aristas = dag_aleatorio(rng, n_max=10)
+        sucesores = dag.listas_de_adyacencia(ids, aristas)
+        x = [rng.randint(0, 1) for _ in ids]
+        aceleradas = {ids[k] for k in range(len(ids)) if x[k]}
+        r = dag.duracion_con_aceleracion(t, d, x, sucesores)
+        assert r.duracion == duracion_dag(ids, dict(zip(ids, t)), aristas, aceleradas, dict(zip(ids, d)))
+        # la ruta devuelta existe en el grafo y su duración es la que se reporta
+        assert _es_ruta_valida(r.ruta, sucesores)
+        assert sum(t[i] - d[i] * x[i] for i in r.ruta) == r.duracion
+
+
+def test_coincide_con_el_camino_mas_largo_de_grafo():
+    rng = random.Random(7)
+    for _ in range(300):
+        ids, t, _, _, _, aristas = dag_aleatorio(rng, n_max=12)
+        orden, _, predecesores = orden_topologico(ids, aristas)
+        assert dag.ruta_mas_larga(t, dag.listas_de_adyacencia(ids, aristas)).duracion == (
+            camino_mas_largo(orden, predecesores, t)[0]
+        )
+
+
+# ------------------------------------------------------------------ caso de la profesora
+def test_caso_de_la_profesora_es_una_cadena_de_501():
+    inst = leer_instancia(CASO_PROFE)
+    t = [e.t for e in inst.etapas]
+    r = dag.ruta_mas_larga(t, inst.sucesores)
+    assert r.duracion == 501 and len(r.ruta) == 20
+    assert r.operaciones == {"etapas_procesadas": 20, "aristas_relajadas": 19}
+
+
+def test_caso_de_la_profesora_con_su_solucion_da_446():
+    inst = leer_instancia(CASO_PROFE)
+    ids = [e.id for e in inst.etapas]
+    aceleradas = {"E02", "E03", "E04", "E06", "E08", "E12"}
+    x = [1 if i in aceleradas else 0 for i in ids]
+    r = dag.duracion_con_aceleracion([e.t for e in inst.etapas], [e.d for e in inst.etapas], x, inst.sucesores)
+    assert r.duracion == 446
