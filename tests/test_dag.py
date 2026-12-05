@@ -370,3 +370,163 @@ def test_caso_de_la_profesora_la_heuristica_tambien_da_446():
     ids, t, c, d, B, sucesores = _datos_profe()
     h = dag.heuristica_ruta_critica(t, c, d, B, sucesores, ids)
     assert (h.duracion, h.costo) == (446, 72)
+
+
+# ==================================================================================================
+# Ramas sin cruce: reconocer la forma y DP por ramas
+# ==================================================================================================
+def _armar_ramas(largo_inicio, largos_ramas, largo_fin):
+    """Sucesores de: inicio (cadena) -> ramas (cadenas) -> fin (cadena), numerando en ese orden."""
+    inicio = list(range(largo_inicio))
+    k = largo_inicio
+    ramas = []
+    for largo in largos_ramas:
+        ramas.append(list(range(k, k + largo)))
+        k += largo
+    fin = list(range(k, k + largo_fin))
+    n = k + largo_fin
+    sucesores = [[] for _ in range(n)]
+    for a, b in zip(inicio, inicio[1:]):
+        sucesores[a].append(b)
+    for a, b in zip(fin, fin[1:]):
+        sucesores[a].append(b)
+    for rama in ramas:
+        cadena = inicio[-1:] + rama + fin[:1]
+        for a, b in zip(cadena, cadena[1:]):
+            sucesores[a].append(b)
+    return sucesores, {"inicio": inicio, "ramas": ramas, "fin": fin}
+
+
+def _ramas_al_azar(rng):
+    """Al menos 2 ramas; a lo sumo una vacía, y solo si hay inicio y fin que unir."""
+    while True:
+        largos = [rng.randint(0, 3) for _ in range(rng.randint(2, 4))]
+        inicio, fin = rng.randint(0, 2), rng.randint(0, 2)
+        vacias = largos.count(0)
+        if vacias == 0 or (vacias == 1 and inicio and fin):
+            return inicio, largos, fin
+
+
+# ------------------------------------------------------------------ reconocer la forma
+def test_forma_del_monitor_inicio_tres_ramas_fin():
+    sucesores, forma = _armar_ramas(1, [3, 3, 2], 1)
+    assert dag.ramas_sin_cruce(sucesores) == forma
+
+
+def test_una_cadena_es_todo_inicio():
+    assert dag.ramas_sin_cruce([[1], [2], []]) == {"inicio": [0, 1, 2], "ramas": [], "fin": []}
+
+
+def test_rama_vacia_es_una_arista_directa():
+    # 0 -> 1 -> 2 y 0 -> 2
+    assert dag.ramas_sin_cruce([[1, 2], [2], []]) == {"inicio": [0], "ramas": [[1], []], "fin": [2]}
+
+
+def test_sin_inicio_ni_fin_comunes():
+    assert dag.ramas_sin_cruce([[1], [], [3], []]) == {"inicio": [], "ramas": [[0, 1], [2, 3]], "fin": []}
+
+
+def test_arista_que_cruza_de_rama_no_es_la_forma():
+    sucesores, _ = _armar_ramas(1, [2, 2], 1)
+    sucesores[1].append(4)  # de la rama 1 a la rama 2
+    assert dag.ramas_sin_cruce(sucesores) is None
+
+
+def test_dos_bloques_de_ramas_seguidos_no_es_la_forma():
+    # diamante 0->{1,2}->3 y luego 3->{4,5}->6
+    assert dag.ramas_sin_cruce([[1, 2], [3], [3], [4, 5], [6], [6], []]) is None
+
+
+def test_ramas_que_se_juntan_en_lugares_distintos():
+    # 0 -> {1, 2, 3}; 1 y 2 se juntan en 4, y 3 llega directo a 5
+    assert dag.ramas_sin_cruce([[1, 2, 3], [4], [4], [5], [5], []]) is None
+
+
+def test_ciclo_no_es_la_forma():
+    assert dag.ramas_sin_cruce([[1], [0]]) is None
+    assert dag.ramas_sin_cruce([]) is None
+
+
+def test_reconoce_todas_las_formas_al_azar():
+    rng = random.Random(40)
+    for _ in range(300):
+        sucesores, forma = _armar_ramas(*_ramas_al_azar(rng))
+        assert dag.ramas_sin_cruce(sucesores) == forma
+
+
+# ------------------------------------------------------------------ DP por ramas
+def test_dp_ramas_en_un_grafo_que_no_es_la_forma_devuelve_none():
+    assert dag.exacto_ramas([1] * 7, [1] * 7, [1] * 7, 3, [[1, 2], [3], [3], [4, 5], [6], [6], []]) is None
+
+
+def test_dp_ramas_diamante():
+    s = dag.exacto_ramas([2, 6, 9, 1], [5, 1, 4, 5], [1, 5, 5, 0], 4, [[1, 2], [3], [3], []])
+    assert s.x == [0, 0, 1, 0] and (s.duracion_sin_acelerar, s.duracion, s.costo) == (12, 9, 4)
+
+
+def test_dp_ramas_reparte_el_presupuesto_entre_ramas_gemelas():
+    # caso propio 12: hay que acelerar C (la serie), no una sola gemela
+    s = dag.exacto_ramas([10, 10, 10], [4, 4, 6], [5, 5, 4], 7, [[2], [2], []], ["A", "B", "C"])
+    assert s.x == [0, 0, 1] and (s.duracion, s.costo) == (16, 6)
+    assert s.forma == {"inicio": [], "ramas": [["A"], ["B"]], "fin": ["C"]}
+
+
+def test_dp_ramas_gemelas_con_plata_para_las_dos():
+    s = dag.exacto_ramas([10, 10, 10], [4, 4, 6], [5, 5, 4], 8, [[2], [2], []])
+    assert s.x == [1, 1, 0] and s.duracion == 15 and s.presupuestos == {"serie": 0, "ramas": [4, 4]}
+
+
+def test_dp_ramas_presupuesto_cero():
+    sucesores, _ = _armar_ramas(1, [2, 2], 1)
+    s = dag.exacto_ramas([3, 4, 5, 6, 7, 8], [0, 1, 1, 1, 1, 0], [1, 1, 1, 1, 1, 2], 0, sucesores)
+    assert s.costo == 0 and s.duracion == 3 + 13 + 8 - 1 - 2
+
+
+def test_dp_ramas_coincide_con_el_gray_en_formas_al_azar():
+    rng = random.Random(41)
+    for _ in range(400):
+        sucesores, _ = _armar_ramas(*_ramas_al_azar(rng))
+        n = len(sucesores)
+        t = [rng.randint(1, 20) for _ in range(n)]
+        d = [rng.randint(0, t[i]) for i in range(n)]
+        c = [rng.randint(0, 10) for _ in range(n)]
+        B = rng.randint(0, 30)
+        s = dag.exacto_ramas(t, c, d, B, sucesores)
+        e = dag.exacto_enumeracion(t, c, d, B, sucesores)
+        assert s.duracion == e.duracion, (t, c, d, B, sucesores)
+        assert s.costo == sum(c[i] for i in range(n) if s.x[i]) <= B
+        assert sum(s.presupuestos["ramas"]) + s.presupuestos["serie"] <= B
+
+
+def test_dp_ramas_coincide_con_el_gray_en_grafos_al_azar_con_esa_forma():
+    rng = random.Random(42)
+    revisados = 0
+    for _ in range(600):
+        ids, t, c, d, B, aristas = dag_aleatorio(rng, n_max=8)
+        sucesores = dag.listas_de_adyacencia(ids, aristas)
+        s = dag.exacto_ramas(t, c, d, B, sucesores)
+        if s is not None:
+            revisados += 1
+            assert s.duracion == dag.exacto_enumeracion(t, c, d, B, sucesores).duracion
+    assert revisados > 50
+
+
+def test_dp_ramas_en_una_cadena_es_la_mochila_de_la_parte_1():
+    ids, t, c, d, B, sucesores = _datos_profe()
+    s = dag.exacto_ramas(t, c, d, B, sucesores, ids)
+    assert (s.duracion, s.costo) == (446, 72)
+    assert s.forma["ramas"] == [] and len(s.forma["inicio"]) == 20
+
+
+def test_dp_ramas_contadores():
+    sucesores, _ = _armar_ramas(1, [3, 3, 2], 1)
+    s = dag.exacto_ramas([5] * 10, [1] * 10, [1] * 10, 20, sucesores)
+    assert s.celdas_mochila == (2 + 1 + 4 + 4 + 3) * 21
+    assert s.pares_combinacion == 2 * sum(b + 1 for b in range(21))
+
+
+def test_dp_ramas_con_presupuesto_grande_es_rapida():
+    sucesores, _ = _armar_ramas(2, [30, 30, 30], 2)
+    n = len(sucesores)
+    s = dag.exacto_ramas([20] * n, [7] * n, [5] * n, 600, sucesores)
+    assert s.costo <= 600 and s.duracion < s.duracion_sin_acelerar
