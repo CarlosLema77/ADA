@@ -1,44 +1,28 @@
-"""Variante 3: aceleración sobre un flujo con rutas paralelas (grafo dirigido acíclico, DAG).
+"""Variante 3: aceleración en un flujo con rutas paralelas (DAG).
 
-En la Parte 1 las etapas iban en fila (una cadena), así que la duración del flujo era la suma de
-todas. Aquí hay ramas que avanzan al mismo tiempo: el flujo termina cuando termina la rama más lenta,
-o sea que la duración es la de la RUTA MÁS LARGA (la ruta crítica).
-
-Este módulo trae la pieza base de la variante 3: la ruta más larga en Θ(n + m) con un solo recorrido
-de Kahn (cola FIFO) que va llenando la programación dinámica mientras avanza:
-
-    fin[v] = peso[v] + max{ fin[u] : u -> v }      (0 si v no tiene predecesores)
-    duración del flujo = max_v fin[v]
-
-Cada etapa sale de la cola una sola vez y cada arista se revisa una sola vez: n + m pasos.
-(grafo.orden_topologico usa un montículo para desempatar y por eso cuesta O(n log n + m); aquí se usa
-una cola simple, que es la que da el Θ(n + m) que se cuenta en el informe.)
-
-Las soluciones exacta y heurística de la variante 3 se construyen encima de `ruta_mas_larga`.
+La duración del flujo es la de la ruta más larga (ruta crítica):
+    fin[v] = peso[v] + max{ fin[u] : u -> v },   duración = max_v fin[v]
 """
 
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .errores import ErrorDeEntrada
+
+LIMITE_CANDIDATAS_EXACTO = 20  # 2^20 ≈ 1 millón de subconjuntos
 
 
 @dataclass
 class RutaMasLarga:
-    """Resultado de `ruta_mas_larga`. Las etapas se nombran por su índice (posición en la entrada)."""
-
-    duracion: int  # longitud de la ruta más larga (suma de pesos de sus etapas)
-    ruta: list  # una ruta crítica, del inicio al final del flujo
-    fin: list  # fin[v] = duración de la ruta más larga que termina en v (incluida v)
-    orden: list  # orden topológico en que se procesaron las etapas (cola FIFO)
+    duracion: int
+    ruta: list  # ruta crítica (índices), del inicio al final
+    fin: list  # fin[v]: ruta más larga que termina en v
+    orden: list  # orden topológico usado
     operaciones: dict  # {"etapas_procesadas": n, "aristas_relajadas": m}
 
 
 def listas_de_adyacencia(ids, aristas):
-    """Pasa las aristas (id_origen, id_destino) a listas de sucesores por índice.
-
-    sucesores[u] = índices v con una arista u -> v, en el orden en que aparecen en `aristas`.
-    """
+    """Aristas (id_origen, id_destino) -> listas de sucesores por índice."""
     indice = {identificador: k for k, identificador in enumerate(ids)}
     sucesores = [[] for _ in ids]
     for origen, destino in aristas:
@@ -50,17 +34,10 @@ def listas_de_adyacencia(ids, aristas):
 
 
 def ruta_mas_larga(pesos, sucesores, ids=None):
-    """Ruta de mayor suma de pesos en un DAG con pesos (enteros >= 0) en las etapas. Tiempo Θ(n + m).
+    """Ruta más larga con Kahn (cola FIFO) + DP en el mismo recorrido. Θ(n + m).
 
-    pesos[v]: duración de la etapa v.  sucesores[u]: lista de v con arista u -> v.
-    ids (opcional): nombres de las etapas, solo para el mensaje de error.
-
-    Recorrido de Kahn con cola FIFO: una etapa entra a la cola cuando ya salieron todos sus
-    predecesores, así que al sacarla su `llegada` (el mejor fin entre sus predecesores) ya es
-    definitiva. Desempates fijos: ante dos predecesores con el mismo fin se queda el primero que llegó;
-    ante dos finales con la misma duración se queda el de menor índice.
-
-    Lanza ErrorDeEntrada si hay un ciclo (alguna etapa nunca queda con grado de entrada 0).
+    Desempates: el primer predecesor que llega y el final de menor índice.
+    Lanza ErrorDeEntrada si hay un ciclo.
     """
     n = len(pesos)
     if len(sucesores) != n:
@@ -73,7 +50,7 @@ def ruta_mas_larga(pesos, sucesores, ids=None):
 
     cola = deque(k for k in range(n) if grado_entrada[k] == 0)
     llegada = [0] * n  # mejor fin entre los predecesores ya procesados
-    anterior = [-1] * n  # predecesor que da esa llegada (-1 = ninguno todavía)
+    anterior = [-1] * n
     fin = [0] * n
     orden = []
     aristas_relajadas = 0
@@ -117,6 +94,144 @@ def ruta_mas_larga(pesos, sucesores, ids=None):
 
 
 def duracion_con_aceleracion(t, d, x, sucesores, ids=None):
-    """Ruta más larga cuando las etapas con x[i] = 1 se aceleran (duran t[i] - d[i]). Θ(n + m)."""
+    """Ruta más larga con las etapas x[i] = 1 aceleradas (duran t[i] - d[i])."""
     pesos = [t[i] - d[i] * x[i] for i in range(len(t))]
     return ruta_mas_larga(pesos, sucesores, ids)
+
+
+# --------------------------------------------------------------------------------------------------
+# Solución exacta: enumeración en código Gray
+# --------------------------------------------------------------------------------------------------
+def orden_gray(k):
+    """Bit que cambia en cada paso del código Gray de k bits (2^k - 1 pasos, uno por subconjunto)."""
+    for j in range(1, 1 << k):
+        yield (j & -j).bit_length() - 1
+
+
+@dataclass
+class SolucionExacta:
+    ejecutado: bool  # False si había demasiadas candidatas (ver aviso)
+    candidatas: list  # etapas con d > 0 y c <= B
+    aviso: str = ""
+    x: list = field(default_factory=list)
+    costo: int = 0
+    duracion_sin_acelerar: int = 0
+    duracion: int = 0
+    ruta_critica: list = field(default_factory=list)
+    subconjuntos_revisados: int = 0  # 2^k
+    subconjuntos_factibles: int = 0  # los que caben en B
+    operaciones: int = 0  # suma de (n + m) de cada ruta calculada
+
+
+def exacto_enumeracion(t, c, d, B, sucesores, ids=None, limite_candidatas=LIMITE_CANDIDATAS_EXACTO):
+    """Mínima duración con costo <= B, probando los 2^k subconjuntos de candidatas. O(2^k · (n + m)).
+
+    Gray: entre un subconjunto y el siguiente cambia una sola etapa, así costo y pesos se
+    actualizan en O(1). Empates: menor costo y, después, el primero encontrado.
+    """
+    n = len(t)
+    candidatas = [i for i in range(n) if d[i] > 0 and c[i] <= B]
+    k = len(candidatas)
+    if limite_candidatas is not None and k > limite_candidatas:
+        return SolucionExacta(
+            ejecutado=False,
+            candidatas=candidatas,
+            aviso=(
+                f"hay {k} etapas candidatas y el exacto revisaría 2^{k} = {1 << k} subconjuntos; "
+                f"el tope es {limite_candidatas} candidatas, así que no se ejecuta"
+            ),
+        )
+
+    x = [0] * n
+    pesos = list(t)
+    costo = 0
+    normal = ruta_mas_larga(pesos, sucesores, ids)
+    operaciones = normal.operaciones["etapas_procesadas"] + normal.operaciones["aristas_relajadas"]
+    mejor = normal
+    mejor_x, mejor_costo = x[:], 0
+    factibles = 1  # el vacío
+
+    for bit in orden_gray(k):
+        i = candidatas[bit]
+        if x[i]:
+            x[i] = 0
+            pesos[i] += d[i]
+            costo -= c[i]
+        else:
+            x[i] = 1
+            pesos[i] -= d[i]
+            costo += c[i]
+        if costo > B:
+            continue
+        factibles += 1
+        r = ruta_mas_larga(pesos, sucesores, ids)
+        operaciones += r.operaciones["etapas_procesadas"] + r.operaciones["aristas_relajadas"]
+        if r.duracion < mejor.duracion or (r.duracion == mejor.duracion and costo < mejor_costo):
+            mejor, mejor_x, mejor_costo = r, x[:], costo
+
+    return SolucionExacta(
+        ejecutado=True,
+        candidatas=candidatas,
+        x=mejor_x,
+        costo=mejor_costo,
+        duracion_sin_acelerar=normal.duracion,
+        duracion=mejor.duracion,
+        ruta_critica=mejor.ruta,
+        subconjuntos_revisados=1 << k,
+        subconjuntos_factibles=factibles,
+        operaciones=operaciones,
+    )
+
+
+# --------------------------------------------------------------------------------------------------
+# Heurística de la ruta crítica
+# --------------------------------------------------------------------------------------------------
+@dataclass
+class SolucionHeuristica:
+    x: list
+    costo: int
+    duracion_sin_acelerar: int
+    duracion: int
+    ruta_critica: list  # ruta crítica final
+    pasos: list  # traza: un registro por vuelta
+    operaciones: int  # suma de (n + m) de cada ruta calculada
+
+
+def heuristica_ruta_critica(t, c, d, B, sucesores, ids=None):
+    """En cada vuelta: calcula la ruta crítica y acelera, de sus etapas que aún caben en B, la de mayor
+    d_i / c_i (comparando d_i·c_j > d_j·c_i, sin decimales; empate: la primera de la ruta).
+    Para cuando ninguna etapa de la ruta crítica cabe. A lo sumo n vueltas de Θ(n + m): O(n·(n + m)).
+    No siempre es óptima (ver casos propios 12 y 14).
+    """
+    nombres = ids if ids is not None else list(range(len(t)))
+    x = [0] * len(t)
+    costo = 0
+    pasos = []
+    operaciones = 0
+    duracion_normal = None
+    while True:
+        r = duracion_con_aceleracion(t, d, x, sucesores, ids)
+        operaciones += r.operaciones["etapas_procesadas"] + r.operaciones["aristas_relajadas"]
+        if duracion_normal is None:
+            duracion_normal = r.duracion
+        opciones = [i for i in r.ruta if not x[i] and d[i] > 0 and costo + c[i] <= B]
+        elegida = None
+        for i in opciones:
+            if elegida is None or d[i] * c[elegida] > d[elegida] * c[i]:
+                elegida = i
+        pasos.append(
+            {
+                "paso": len(pasos) + 1,
+                "duracion": r.duracion,
+                "ruta_critica": [nombres[i] for i in r.ruta],
+                "opciones": [{"etapa": nombres[i], "d": d[i], "c": c[i]} for i in opciones],
+                "elegida": None if elegida is None else nombres[elegida],
+                "costo_acumulado": costo + (0 if elegida is None else c[elegida]),
+            }
+        )
+        if elegida is None:
+            break
+        x[elegida] = 1
+        costo += c[elegida]
+
+    return SolucionHeuristica(x, costo, duracion_normal, r.duracion, r.ruta, pasos, operaciones)

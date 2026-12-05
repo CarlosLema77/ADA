@@ -153,6 +153,20 @@ def main():
         [4, 5, 6, 3, 4], [2, 3, 2, 1, 2], [1, 2, 3, 1, 2], 5, None,
         [[0, 1], [0, 2, 3], [1, 2, 4], [3, 5], [4, 5]], 6, ids=["a", "b", "c", "d", "e"])
 
+    
+    casos["propio_12_heuristica_ramas_gemelas"] = armar(
+        "Variante 3: A y B en paralelo (gemelas) -> C, B=7. La heurística acelera A (mejor d/c), pero la ruta "
+        "sigue igual por B y ya no le cabe nada: duración 20. Óptimo: acelerar C, duración 16.",
+        [10, 10, 10], [4, 4, 6], [5, 5, 4], 7,
+        [("A", "C"), ("B", "C")],
+        [[0, 1], [1, 2], [2]], 3, ids=["A", "B", "C"])
+
+    casos["propio_14_heuristica_cadena"] = armar(
+        "Variante 3 en una cadena, B=5. La heurística toma E01 (d/c = 3) y luego E03; ya no cabe E02: "
+        "duración 19. Óptimo: acelerar solo E02, duración 14 (es la trampa clásica de la mochila).",
+        [5, 12, 7], [1, 5, 3], [3, 10, 2], 5, None,
+        [[0], [1], [0, 1]], 2)
+
     # Caso 13 (variantes 1 y 2). No usa el rng, así que no cambia los casos anteriores.
     casos["propio_13_auditoria_con_costos"] = armar(
         "Variantes 1 y 2. E01..E04 cubren una categoría cada una y cuestan 24/4, 24/3, 24/2 y 24/1; E05 cubre las "
