@@ -136,11 +136,18 @@ def _costo_auditoria(e, ruta, completa, advertencias):
     if var_completa is not None and "costo" in var_completa:
         a = _entero(var_completa["costo"], f"{ruta}.variaciones_auditoria['completa'].costo", 0)
         riesgos = var_completa.get("riesgos_cubiertos")
-        if isinstance(riesgos, list) and set(riesgos) != set(completa):
-            advertencias.append(
-                f"{ruta}: la variación 'completa' cubre {sorted(set(riesgos))} pero "
-                f"riesgos_cubiertos_auditoria_completa dice {sorted(set(completa))}; se usa la segunda"
-            )
+        if isinstance(riesgos, list):
+            textos = [x for x in riesgos if isinstance(x, str)]
+            if len(textos) != len(riesgos):  # trae números, null, listas...: solo se avisa
+                advertencias.append(
+                    f"{ruta}: la variación 'completa' tiene riesgos_cubiertos que no son identificadores de texto "
+                    f"({riesgos!r}); se usa riesgos_cubiertos_auditoria_completa"
+                )
+            elif set(textos) != set(completa):
+                advertencias.append(
+                    f"{ruta}: la variación 'completa' cubre {sorted(set(textos))} pero "
+                    f"riesgos_cubiertos_auditoria_completa dice {sorted(set(completa))}; se usa la segunda"
+                )
     if "costo_auditoria" in e:
         directo = _entero(e["costo_auditoria"], f"{ruta}.costo_auditoria", 0)
         if a is None:
@@ -189,16 +196,13 @@ def leer_instancia(origen, nombre=None):
     clave_cat, lista_cat = _lista(raw, ("categorias_riesgo",), "categorias_riesgo")
     if lista_cat is not None:
         for k, item in enumerate(lista_cat):
-            if isinstance(item, dict):
-                cid = item.get("id")
-                if "importancia" in item:
-                    importancia[cid] = item["importancia"]
-            else:
-                cid = item
+            cid = item.get("id") if isinstance(item, dict) else item
             if not isinstance(cid, str) or not cid:
                 raise ErrorDeEntrada(f"categorias_riesgo[{k}]: cada categoría necesita un 'id' de texto")
             if cid in categorias:
                 raise ErrorDeEntrada(f"categorias_riesgo: el id '{cid}' está repetido")
+            if isinstance(item, dict) and "importancia" in item:  # se guarda solo después de validar el id
+                importancia[cid] = item["importancia"]
             categorias.append(cid)
 
     # ---- etapas

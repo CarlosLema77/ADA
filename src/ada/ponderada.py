@@ -26,7 +26,7 @@ from .errores import InstanciaInfactible
 
 METODO_VORAZ = "voraz_menor_costo_por_categoria_nueva"
 METODO_EXACTO = "ramificacion_y_acotamiento_costo_minimo"
-LIMITE_NODOS_POR_DEFECTO = 200_000
+LIMITE_NODOS_POR_DEFECTO = 20_000
 
 
 def _texto_razon(a, g):
@@ -44,6 +44,7 @@ def voraz_ponderado(r, conjuntos, costos, ids=None, categorias=None, con_traza=T
     n = len(conjuntos)
     if len(costos) != n:
         raise ValueError(f"hay {n} candidatos pero {len(costos)} costos")
+    conjuntos = [list(dict.fromkeys(S)) for S in conjuntos]  # una categoría repetida no cuenta dos veces
     ids = ids or [str(j) for j in range(n)]
     categorias = categorias or [str(k) for k in range(r)]
     faltantes = categorias_sin_cubrir(r, conjuntos)
@@ -137,6 +138,9 @@ def cobertura_exacta(r, conjuntos, costos, limite_nodos=LIMITE_NODOS_POR_DEFECTO
     que es válida porque cualquier cobertura reparte el costo de cada candidato entre las categorías
     pendientes que cubre. La primera mejor solución es la del voraz.
 
+    Antes de buscar se quitan los candidatos dominados: si S_j ⊆ S_k y a_k <= a_j, cambiar j por k
+    nunca encarece una cobertura, así que j sobra (con todo igual se queda el primero de la entrada).
+
     Devuelve un diccionario con: elegidos (índices en orden de entrada), costo, optimo_probado,
     nodos_explorados, podas_por_cota, costo_inicial_voraz y mejoras (cuándo bajó el costo).
     Lanza InstanciaInfactible si alguna categoría no la cubre ningún candidato.
@@ -145,36 +149,50 @@ def cobertura_exacta(r, conjuntos, costos, limite_nodos=LIMITE_NODOS_POR_DEFECTO
     if len(costos) != n:
         raise ValueError(f"hay {n} candidatos pero {len(costos)} costos")
     voraz_elegidos, _ = voraz_ponderado(r, conjuntos, costos, con_traza=False)  # también revisa factibilidad
-    mascaras = [sum(1 << k for k in set(S)) for S in conjuntos]
+    todas = [sum(1 << k for k in set(S)) for S in conjuntos]
+    originales = [  # índices de los candidatos que sobreviven a la dominancia
+        j for j in range(len(todas))
+        if todas[j] and not any(
+            k != j and todas[j] & ~todas[k] == 0
+            and (costos[k] < costos[j] or (costos[k] == costos[j] and (todas[k] != todas[j] or k < j)))
+            for k in range(len(todas))
+        )
+    ]
+    mascaras = [todas[j] for j in originales]
+    costos_originales, costos = costos, [costos[j] for j in originales]
+    n = len(mascaras)
     todo = (1 << r) - 1
     cubren = [[j for j in range(n) if mascaras[j] >> k & 1] for k in range(r)]
     for k in range(r):  # primero los más baratos: así aparecen antes las buenas soluciones
         cubren[k].sort(key=lambda j: (costos[j], j))
 
-    mejor = {"costo": sum(costos[j] for j in voraz_elegidos), "elegidos": sorted(voraz_elegidos)}
+    costo_voraz = sum(costos_originales[j] for j in voraz_elegidos)
+    mejor = {"costo": costo_voraz, "elegidos": sorted(voraz_elegidos)}  # este en índices originales
     cuenta = {"nodos": 0, "podas": 0, "cortado": False}
     mejoras = []
 
     def cota_inferior(pendientes, prohibidos):
-        """Suma de los precios mínimos por categoría; None si una categoría ya no se puede cubrir."""
-        total = 0.0
-        tamanos = {}
-        for k in range(r):
-            if not pendientes >> k & 1:
+        """Suma de los precios mínimos por categoría; None si una categoría ya no se puede cubrir.
+
+        Recorre cada candidato permitido una vez: su precio a_j / |S_j ∩ pendientes| se le ofrece a cada
+        categoría pendiente que cubre, y cada categoría se queda con el precio más bajo.
+        """
+        precio = {}
+        for j in range(n):
+            if prohibidos >> j & 1:
                 continue
-            precio = None
-            for j in cubren[k]:
-                if prohibidos >> j & 1:
-                    continue
-                if j not in tamanos:
-                    tamanos[j] = bin(mascaras[j] & pendientes).count("1")
-                p = costos[j] / tamanos[j]
-                if precio is None or p < precio:
-                    precio = p
-            if precio is None:
-                return None
-            total += precio
-        return total
+            nuevas = mascaras[j] & pendientes
+            if not nuevas:
+                continue
+            p = costos[j] / nuevas.bit_count()
+            while nuevas:
+                bit = nuevas & -nuevas
+                if p < precio.get(bit, math.inf):
+                    precio[bit] = p
+                nuevas ^= bit
+        if len(precio) < pendientes.bit_count():
+            return None
+        return sum(precio.values())
 
     def buscar(cubierto, costo, elegidos, prohibidos):
         if cuenta["nodos"] >= limite_nodos:
@@ -183,7 +201,7 @@ def cobertura_exacta(r, conjuntos, costos, limite_nodos=LIMITE_NODOS_POR_DEFECTO
         cuenta["nodos"] += 1
         if cubierto == todo:
             if costo < mejor["costo"]:
-                mejor["costo"], mejor["elegidos"] = costo, sorted(elegidos)
+                mejor["costo"], mejor["elegidos"] = costo, sorted(originales[j] for j in elegidos)
                 mejoras.append({"nodo": cuenta["nodos"], "costo": costo})
             return
         pendientes = todo & ~cubierto
@@ -213,7 +231,8 @@ def cobertura_exacta(r, conjuntos, costos, limite_nodos=LIMITE_NODOS_POR_DEFECTO
         "nodos_explorados": cuenta["nodos"],
         "podas_por_cota": cuenta["podas"],
         "limite_nodos": limite_nodos,
-        "costo_inicial_voraz": sum(costos[j] for j in voraz_elegidos),
+        "candidatos_tras_dominancia": n,
+        "costo_inicial_voraz": costo_voraz,
         "mejoras": mejoras,
     }
 
@@ -285,6 +304,7 @@ def resolver_exacto(inst, limite_nodos=LIMITE_NODOS_POR_DEFECTO):
         "nodos_explorados": res["nodos_explorados"],
         "podas_por_cota": res["podas_por_cota"],
         "limite_nodos": res["limite_nodos"],
+        "candidatos_tras_dominancia": res["candidatos_tras_dominancia"],
         "mejoras_de_la_mejor_solucion": [
             {"nodo": m["nodo"], "costo": m["costo"]} for m in res["mejoras"]
         ],

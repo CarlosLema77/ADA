@@ -2,7 +2,7 @@
 """Genera los casos PROPIOS de prueba (casos_propios/), en el mismo formato JSON de la profesora.
 
 No son los casos de la profesora: sirven para probar cosas que su archivo no cubre (flujos con rutas
-paralelas, cadenas grandes, presupuesto cero, instancia infactible). La semilla es fija, así que correr
+paralelas, cadenas grandes, presupuesto cero, instancia infactible, costos de auditoría que engañan al voraz). La semilla es fija, así que correr
 este script dos veces produce exactamente los mismos archivos.
 
 Uso:  python generar_casos.py
@@ -17,7 +17,10 @@ NOMBRES_RIESGO = ["sesgo", "privacidad", "formato", "alucinacion", "toxicidad", 
                   "equidad", "integridad", "transparencia"]
 
 
-def armar(descripcion, t, c, d, B, aristas, completas, r, ids=None, importancias=None):
+def armar(descripcion, t, c, d, B, aristas, completas, r, ids=None, importancias=None, costos_auditoria=None,
+          B_conjunto=None):
+    """costos_auditoria: costo a_j de la variación 'completa' (por defecto 5 + k % 4).
+    B_conjunto: presupuesto conjunto de la variante 2 (por defecto B + 30)."""
     n = len(t)
     ids = ids or [f"E{k + 1:02d}" for k in range(n)]
     cats = [f"R{k + 1:02d}" for k in range(r)]
@@ -34,7 +37,8 @@ def armar(descripcion, t, c, d, B, aristas, completas, r, ids=None, importancias
                 "riesgos_cubiertos_auditoria_completa": lista,
                 "variaciones_auditoria": [
                     {"id": "parcial", "costo": 2 + k % 4, "riesgos_cubiertos": mitad},
-                    {"id": "completa", "costo": 5 + k % 4, "riesgos_cubiertos": lista},
+                    {"id": "completa", "costo": 5 + k % 4 if costos_auditoria is None else costos_auditoria[k],
+                     "riesgos_cubiertos": lista},
                 ],
             }
         )
@@ -44,7 +48,7 @@ def armar(descripcion, t, c, d, B, aristas, completas, r, ids=None, importancias
         "parametros": {
             "numero_etapas": n,
             "presupuesto_aceleracion_B": B,
-            "presupuesto_conjunto_aceleracion_y_auditoria": B + 30,
+            "presupuesto_conjunto_aceleracion_y_auditoria": B + 30 if B_conjunto is None else B_conjunto,
             "numero_categorias_riesgo": r,
         },
         "flujo": [{"origen": a, "destino": b} for a, b in (aristas if aristas is not None else
@@ -148,6 +152,17 @@ def main():
         "interacciones y las aristas 1=ab 2=ac 3=bc 4=bd 5=ce 6=de son las categorías R01..R06. Óptimo: {b, c, d}.",
         [4, 5, 6, 3, 4], [2, 3, 2, 1, 2], [1, 2, 3, 1, 2], 5, None,
         [[0, 1], [0, 2, 3], [1, 2, 4], [3, 5], [4, 5]], 6, ids=["a", "b", "c", "d", "e"])
+
+    # Caso 13 (variantes 1 y 2). No usa el rng, así que no cambia los casos anteriores.
+    casos["propio_13_auditoria_con_costos"] = armar(
+        "Variantes 1 y 2. E01..E04 cubren una categoría cada una y cuestan 24/4, 24/3, 24/2 y 24/1; E05 cubre las "
+        "cuatro por 25 y E06 (R01 y R02 por 30) está dominada por E05. El voraz ponderado elige E01..E04 y paga 50 "
+        "(cada vuelta le gana a E05 por poco); el óptimo es E05 con costo 25, así que la razón es 2 <= H(4) = 25/12. "
+        "La Parte 2, que no mira costos, elige E05. Presupuesto conjunto 45: alcanza con a* = 25 pero no con el "
+        "costo del voraz (50).",
+        [10, 12, 8, 15, 9, 11], [4, 5, 3, 6, 2, 5], [3, 5, 2, 6, 4, 4], 12, None,
+        [[0], [1], [2], [3], [0, 1, 2, 3], [0, 1]], 4,
+        costos_auditoria=[6, 8, 12, 24, 25, 30], B_conjunto=45)
 
     for nombre, caso in casos.items():
         with open(DESTINO / f"{nombre}.json", "w", encoding="utf-8") as f:

@@ -265,3 +265,44 @@ def test_exacto_sin_costos_no_aplica():
     d["etapas"][0].pop("variaciones_auditoria")
     s, traza = ponderada.resolver_exacto(leer_instancia(d))
     assert s["aplica"] is False and traza is None
+
+
+def test_dominancia_quita_candidatos_que_nunca_hacen_falta():
+    # E01 cubre menos que E02 y cuesta más: sobra. E03 y E04 son iguales: se queda E03 (el primero)
+    res = ponderada.cobertura_exacta(2, [[0], [0, 1], [1], [1]], [5, 3, 1, 1])
+    assert res["candidatos_tras_dominancia"] == 2 and res["costo"] == 3 and res["elegidos"] == [1]
+
+
+def test_dominancia_no_cambia_el_optimo_con_copias_y_subconjuntos():
+    rng = random.Random(31)
+    for _ in range(200):
+        r = rng.randint(1, 6)
+        base = [rng.sample(range(r), rng.randint(1, r)) for _ in range(rng.randint(1, 4))]
+        conj = base + [S[: rng.randint(0, len(S))] for S in base] + [list(S) for S in base]  # subconjuntos y copias
+        costos = [rng.randint(0, 6) for _ in conj]
+        opt = costo_minimo_fuerza_bruta(r, conj, costos)
+        if opt is None:
+            continue
+        res = ponderada.cobertura_exacta(r, conj, costos)
+        assert res["costo"] == opt and cubre(r, conj, res["elegidos"])
+        assert sum(costos[j] for j in res["elegidos"]) == opt
+
+
+def test_poda_cuando_una_categoria_se_queda_sin_candidatos_permitidos():
+    # Encontrada en la batería masiva: en alguna rama todos los candidatos de una categoría quedan prohibidos
+    r, conj, costos = 6, [[2, 3, 0], [3, 1, 4, 0], [5, 0, 1], [5, 4, 2]], [9, 9, 4, 7]
+    res = ponderada.cobertura_exacta(r, conj, costos)
+    assert res["optimo_probado"] and res["costo"] == costo_minimo_fuerza_bruta(r, conj, costos)
+
+
+def test_categoria_repetida_en_la_lista_no_cuenta_doble():
+    # Encontrada en la batería masiva: [0, 1, 1] cubre 2 categorías, no 3
+    elegidos, traza = ponderada.voraz_ponderado(2, [[0, 1, 1], [0, 1]], [5, 4])
+    assert traza["vueltas"][0]["ganancia"] == 2 and elegidos == [1]  # 4/2 < 5/2
+
+
+def test_con_candidatos_identicos_el_exacto_se_queda_con_el_primero():
+    # E05 y E06 son iguales; el voraz paga 50 y el exacto debe mejorar con E05, no con E06
+    conj = [[0], [1], [2], [3], [0, 1, 2, 3], [0, 1, 2, 3]]
+    res = ponderada.cobertura_exacta(4, conj, [6, 8, 12, 24, 25, 25])
+    assert res["costo_inicial_voraz"] == 50 and res["costo"] == 25 and res["elegidos"] == [4]

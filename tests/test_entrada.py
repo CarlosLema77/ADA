@@ -176,3 +176,16 @@ def test_el_archivo_original_no_se_modifica_al_leerlo():
     leer_instancia(CASO_PROFE)
     assert CASO_PROFE.read_bytes() == antes
     json.loads(antes)
+
+
+def test_datos_raros_en_la_variacion_completa_o_en_categorias_no_tumban_la_lectura():
+    # Encontrados con fuzzing: antes daban TypeError en vez de un mensaje claro
+    d = base()
+    d["etapas"][0]["variaciones_auditoria"][0]["riesgos_cubiertos"] = ["R1", 7, None]
+    inst = leer_instancia(d)
+    assert any("no son identificadores de texto" in a for a in inst.advertencias)
+    for raro in (["R1"], {"x": 1}):
+        d = base()
+        d["categorias_riesgo"][0]["id"] = raro
+        with pytest.raises(ErrorDeEntrada, match="'id' de texto"):
+            leer_instancia(d)

@@ -168,3 +168,129 @@ def verificar_parte2(ruta_json, salida, exhaustivo_hasta=22):
     if optimo is not None:
         ok = ok and chequeos["cumple_la_cota_de_aproximacion"]
     return {"ok": bool(ok), "chequeos": chequeos}
+
+
+def _costos_auditoria(etapas):
+    """a_j de cada etapa leído aparte: variación 'completa' o, si no está, 'costo_auditoria'."""
+    costos = {}
+    for e in etapas:
+        a = None
+        variaciones = e.get("variaciones_auditoria")
+        for v in variaciones if isinstance(variaciones, list) else []:
+            if isinstance(v, dict) and v.get("id") == "completa" and "costo" in v:
+                a = v["costo"]
+                break
+        if a is None:
+            a = e.get("costo_auditoria")
+        costos[e["id"]] = a
+    return costos
+
+
+def _costo_minimo_por_mascaras(r, mascaras, costos):
+    """Óptimo por programación dinámica sobre las categorías cubiertas: O(2^r · n).
+
+    mejor[S] = costo mínimo para cubrir al menos las categorías de S. Es un método distinto a la
+    ramificación y acotamiento del algoritmo, así que sirve para contrastarla.
+    """
+    mejor = [None] * (1 << r)
+    mejor[0] = 0
+    for S in range(1 << r):
+        b = mejor[S]
+        if b is None:
+            continue
+        for m, a in zip(mascaras, costos):
+            T = S | m
+            if T != S and (mejor[T] is None or b + a < mejor[T]):
+                mejor[T] = b + a
+    return mejor[(1 << r) - 1]
+
+
+def _costo_minimo_por_subconjuntos(r, mascaras, costos):
+    """Óptimo probando los 2^n subconjuntos de candidatos (unión y costo incrementales)."""
+    n = len(mascaras)
+    todo = (1 << r) - 1
+    union = [0] * (1 << n)
+    costo = [0] * (1 << n)
+    mejor = None
+    for s in range(1, 1 << n):
+        bajo = s & -s
+        j = bajo.bit_length() - 1
+        union[s] = union[s ^ bajo] | mascaras[j]
+        costo[s] = costo[s ^ bajo] + costos[j]
+        if union[s] == todo and (mejor is None or costo[s] < mejor):
+            mejor = costo[s]
+    return mejor
+
+
+def verificar_variante1(ruta_json, salida, limite_operaciones=3_000_000):
+    """Comprueba la salida de la variante 1 (voraz ponderado y cobertura exacta de costo mínimo).
+
+    Para cada solución: ids válidos, cubre todas las categorías y el costo coincide. Si el tamaño lo
+    permite calcula el óptimo por su cuenta y revisa que el exacto lo alcance (si dice estar probado)
+    y que el voraz cumpla costo <= H(d) · óptimo (con fracciones exactas).
+    """
+    from fractions import Fraction
+
+    raw, etapas, _ = _cargar(ruta_json)
+    universo = [x["id"] if isinstance(x, dict) else x for x in raw.get("categorias_riesgo", [])]
+    por_id = {e["id"]: set(e.get("riesgos_cubiertos_auditoria_completa", [])) for e in etapas}
+    if not universo:
+        universo = sorted(set().union(*por_id.values()))
+    costos = _costos_auditoria(etapas)
+    chequeos = {}
+    ok = True
+    for nombre in ("voraz", "exacto"):
+        sol = salida[nombre]
+        elegidos = sol["interacciones_elegidas"]
+        c = {}
+        c["ids_validos_sin_repetidos"] = all(e in por_id for e in elegidos) and len(set(elegidos)) == len(elegidos)
+        if not c["ids_validos_sin_repetidos"]:
+            chequeos[nombre] = c
+            ok = False
+            continue
+        cubiertas = set().union(*[por_id[e] for e in elegidos]) if elegidos else set()
+        c["categorias_sin_cubrir"] = [u for u in universo if u not in cubiertas]
+        c["cubre_todas"] = not c["categorias_sin_cubrir"]
+        c["costo_recalculado"] = sum(costos[e] for e in elegidos)
+        c["costo_coincide_con_la_salida"] = c["costo_recalculado"] == sol["costo_total"]
+        c["tamano_coincide"] = len(elegidos) == sol["tamano"]
+        ok = ok and c["cubre_todas"] and c["costo_coincide_con_la_salida"] and c["tamano_coincide"]
+        chequeos[nombre] = c
+    if not all(chequeos[x]["ids_validos_sin_repetidos"] for x in ("voraz", "exacto")):
+        return {"ok": False, "chequeos": chequeos}
+
+    # óptimo calculado aparte, por el método más barato que quepa en el límite
+    indice = {u: k for k, u in enumerate(universo)}
+    ids = [e["id"] for e in etapas]
+    mascaras = [sum(1 << indice[x] for x in por_id[i] if x in indice) for i in ids]
+    a = [costos[i] for i in ids]
+    r, n = len(universo), len(ids)
+    optimo, metodo = None, None
+    if (1 << r) * n <= limite_operaciones:
+        optimo, metodo = _costo_minimo_por_mascaras(r, mascaras, a), "programacion_dinamica_sobre_categorias"
+    elif n <= 20:
+        optimo, metodo = _costo_minimo_por_subconjuntos(r, mascaras, a), "enumeracion_de_subconjuntos"
+    if optimo is None:
+        chequeos["optimo"] = "no calculado (instancia demasiado grande para un método exhaustivo)"
+        return {"ok": bool(ok), "chequeos": chequeos}
+
+    chequeos["optimo"] = optimo
+    chequeos["metodo_del_optimo"] = metodo
+    exacto = salida["exacto"]
+    chequeos["exacto"]["no_baja_del_optimo"] = chequeos["exacto"]["costo_recalculado"] >= optimo
+    if exacto.get("optimo_probado"):
+        chequeos["exacto"]["es_optimo"] = chequeos["exacto"]["costo_recalculado"] == optimo
+    else:
+        chequeos["exacto"]["es_optimo"] = "el algoritmo no lo declara probado (llegó al tope de nodos)"
+    d = max((len(s) for s in por_id.values()), default=1) or 1
+    H = sum((Fraction(1, i) for i in range(1, d + 1)), Fraction(0))
+    costo_voraz = chequeos["voraz"]["costo_recalculado"]
+    chequeos["voraz"]["cota_H(d)*optimo"] = round(float(H * optimo), 4)
+    chequeos["voraz"]["cumple_la_cota_de_aproximacion"] = optimo <= costo_voraz <= H * optimo
+    ok = (
+        ok
+        and chequeos["exacto"]["no_baja_del_optimo"]
+        and chequeos["exacto"]["es_optimo"] is not False
+        and chequeos["voraz"]["cumple_la_cota_de_aproximacion"]
+    )
+    return {"ok": bool(ok), "chequeos": chequeos}
