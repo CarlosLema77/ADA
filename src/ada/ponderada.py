@@ -12,14 +12,21 @@ voraz <= H(d) * costo óptimo, con d = máx |S_j|.
 Las razones se comparan con productos cruzados de enteros, sin decimales:
     a_j / g_j < a_k / g_k   <=>   a_j * g_k < a_k * g_j      (g_j, g_k > 0)
 Así nunca hay errores de redondeo. Desempate: gana el candidato que aparece primero en la entrada.
+
+Cobertura exacta (para comparar y para obtener a*, que usa la variante 2): ramificación y
+acotamiento con un tope de nodos. Si termina sin llegar al tope, el costo es el óptimo probado.
 """
 
+import math
+import sys
 from fractions import Fraction
 
 from .auditoria import categorias_sin_cubrir, construir_candidatos
 from .errores import InstanciaInfactible
 
 METODO_VORAZ = "voraz_menor_costo_por_categoria_nueva"
+METODO_EXACTO = "ramificacion_y_acotamiento_costo_minimo"
+LIMITE_NODOS_POR_DEFECTO = 200_000
 
 
 def _texto_razon(a, g):
@@ -118,6 +125,99 @@ def voraz_ponderado(r, conjuntos, costos, ids=None, categorias=None, con_traza=T
     return elegidos, traza
 
 
+def cobertura_exacta(r, conjuntos, costos, limite_nodos=LIMITE_NODOS_POR_DEFECTO):
+    """Cobertura de costo mínimo por ramificación y acotamiento.
+
+    Idea: siempre hay que cubrir la categoría pendiente con menos candidatos, así que se ramifica
+    sobre cuál candidato la cubre (en la rama i quedan prohibidos los candidatos de las ramas
+    anteriores, para no repetir soluciones). Se poda con la cota inferior
+
+        costo_actual + suma, sobre cada categoría pendiente e, de  min { a_j / |S_j ∩ pendientes| : e ∈ S_j }
+
+    que es válida porque cualquier cobertura reparte el costo de cada candidato entre las categorías
+    pendientes que cubre. La primera mejor solución es la del voraz.
+
+    Devuelve un diccionario con: elegidos (índices en orden de entrada), costo, optimo_probado,
+    nodos_explorados, podas_por_cota, costo_inicial_voraz y mejoras (cuándo bajó el costo).
+    Lanza InstanciaInfactible si alguna categoría no la cubre ningún candidato.
+    """
+    n = len(conjuntos)
+    if len(costos) != n:
+        raise ValueError(f"hay {n} candidatos pero {len(costos)} costos")
+    voraz_elegidos, _ = voraz_ponderado(r, conjuntos, costos, con_traza=False)  # también revisa factibilidad
+    mascaras = [sum(1 << k for k in set(S)) for S in conjuntos]
+    todo = (1 << r) - 1
+    cubren = [[j for j in range(n) if mascaras[j] >> k & 1] for k in range(r)]
+    for k in range(r):  # primero los más baratos: así aparecen antes las buenas soluciones
+        cubren[k].sort(key=lambda j: (costos[j], j))
+
+    mejor = {"costo": sum(costos[j] for j in voraz_elegidos), "elegidos": sorted(voraz_elegidos)}
+    cuenta = {"nodos": 0, "podas": 0, "cortado": False}
+    mejoras = []
+
+    def cota_inferior(pendientes, prohibidos):
+        """Suma de los precios mínimos por categoría; None si una categoría ya no se puede cubrir."""
+        total = 0.0
+        tamanos = {}
+        for k in range(r):
+            if not pendientes >> k & 1:
+                continue
+            precio = None
+            for j in cubren[k]:
+                if prohibidos >> j & 1:
+                    continue
+                if j not in tamanos:
+                    tamanos[j] = bin(mascaras[j] & pendientes).count("1")
+                p = costos[j] / tamanos[j]
+                if precio is None or p < precio:
+                    precio = p
+            if precio is None:
+                return None
+            total += precio
+        return total
+
+    def buscar(cubierto, costo, elegidos, prohibidos):
+        if cuenta["nodos"] >= limite_nodos:
+            cuenta["cortado"] = True
+            return
+        cuenta["nodos"] += 1
+        if cubierto == todo:
+            if costo < mejor["costo"]:
+                mejor["costo"], mejor["elegidos"] = costo, sorted(elegidos)
+                mejoras.append({"nodo": cuenta["nodos"], "costo": costo})
+            return
+        pendientes = todo & ~cubierto
+        cota = cota_inferior(pendientes, prohibidos)
+        # Los costos son enteros: solo sirve una solución de costo <= mejor - 1.
+        # El 1e-9 absorbe el redondeo de las divisiones sin podar nunca de más.
+        if cota is None or costo + math.ceil(cota - 1e-9) >= mejor["costo"]:
+            cuenta["podas"] += 1
+            return
+        k = min((k for k in range(r) if pendientes >> k & 1), key=lambda k: (len(cubren[k]), k))
+        for j in cubren[k]:
+            if prohibidos >> j & 1:
+                continue
+            elegidos.append(j)
+            buscar(cubierto | mascaras[j], costo + costos[j], elegidos, prohibidos)
+            elegidos.pop()
+            prohibidos |= 1 << j  # las ramas siguientes ya no usan j
+            if cuenta["cortado"]:
+                return
+
+    sys.setrecursionlimit(max(sys.getrecursionlimit(), 4 * r + 1000))  # profundidad <= r
+    buscar(0, 0, [], 0)
+    return {
+        "elegidos": mejor["elegidos"],
+        "costo": mejor["costo"],
+        "optimo_probado": not cuenta["cortado"],
+        "nodos_explorados": cuenta["nodos"],
+        "podas_por_cota": cuenta["podas"],
+        "limite_nodos": limite_nodos,
+        "costo_inicial_voraz": sum(costos[j] for j in voraz_elegidos),
+        "mejoras": mejoras,
+    }
+
+
 def numero_armonico(d):
     """H(d) = 1 + 1/2 + ... + 1/d, como fracción exacta."""
     return sum((Fraction(1, i) for i in range(1, d + 1)), Fraction(0))
@@ -150,5 +250,43 @@ def resolver(inst, con_traza=True):
         "factor_H_d": round(float(H), 4),
         "garantia": "costo_total <= H(d) * costo óptimo",
         "cubre_todas_las_categorias": True,
+    }
+    return salida, traza
+
+
+def resolver_exacto(inst, limite_nodos=LIMITE_NODOS_POR_DEFECTO):
+    """Cobertura de costo mínimo para una Instancia. Devuelve (salida, traza).
+
+    Si el caso no trae costos de auditoría: salida con aplica=False y traza None.
+    """
+    costos = inst.costos_auditoria
+    if costos is None:
+        return {"caso": inst.nombre, "aplica": False, "motivo": inst.motivo_variante1_no_aplica}, None
+    ids, conjuntos = construir_candidatos(inst)
+    res = cobertura_exacta(inst.r, conjuntos, costos, limite_nodos)
+    salida = {
+        "caso": inst.nombre,
+        "aplica": True,
+        "metodo": METODO_EXACTO,
+        "n_candidatos": len(conjuntos),
+        "r_categorias": inst.r,
+        "factible": True,
+        "interacciones_elegidas": [ids[j] for j in res["elegidos"]],
+        "tamano": len(res["elegidos"]),
+        "costo_total": res["costo"],
+        "optimo_probado": res["optimo_probado"],
+        "cubre_todas_las_categorias": True,
+    }
+    traza = {
+        "metodo": METODO_EXACTO,
+        "ramificacion": "sobre la categoría pendiente con menos candidatos; en la rama i se prohíben los anteriores",
+        "cota_inferior": "costo actual + suma de min a_j / |S_j ∩ pendientes| por categoría pendiente",
+        "costo_inicial_voraz": res["costo_inicial_voraz"],
+        "nodos_explorados": res["nodos_explorados"],
+        "podas_por_cota": res["podas_por_cota"],
+        "limite_nodos": res["limite_nodos"],
+        "mejoras_de_la_mejor_solucion": [
+            {"nodo": m["nodo"], "costo": m["costo"]} for m in res["mejoras"]
+        ],
     }
     return salida, traza

@@ -1,6 +1,7 @@
 """Pruebas de la variante 1 (cobertura de auditoría con costos a_j)."""
 
 import random
+from itertools import combinations
 
 import pytest
 
@@ -145,3 +146,122 @@ def test_cantidad_de_costos_distinta_es_un_error():
 def test_numero_armonico():
     assert ponderada.numero_armonico(1) == 1
     assert str(ponderada.numero_armonico(4)) == "25/12"
+
+
+# ---------------------------------------------------------------- E12 + E13: exacto y fuerza bruta
+
+
+def costo_minimo_fuerza_bruta(r, conjuntos, costos):
+    """Costo mínimo probando todos los subconjuntos (código aparte del algoritmo). None si es infactible."""
+    todo = set(range(r))
+    mejor = None
+    for k in range(0, len(conjuntos) + 1):
+        for sub in combinations(range(len(conjuntos)), k):
+            if set().union(*[set(conjuntos[j]) for j in sub]) >= todo:
+                c = sum(costos[j] for j in sub)
+                if mejor is None or c < mejor:
+                    mejor = c
+    return mejor
+
+
+def cubre(r, conjuntos, elegidos):
+    return set().union(*[set(conjuntos[j]) for j in elegidos]) >= set(range(r))
+
+
+def aleatorio_con_costos(rng):
+    r = rng.randint(1, 10)
+    n = rng.randint(1, 9)
+    conj = [rng.sample(range(r), rng.randint(0, r)) for _ in range(n)]
+    costos = [rng.randint(0, 12) for _ in range(n)]
+    return r, conj, costos
+
+
+def test_exacto_en_el_caso_de_la_profesora():
+    s, traza = ponderada.resolver_exacto(leer_instancia(CASO_PROFE))
+    assert s["costo_total"] == 26 and s["optimo_probado"]
+    assert s["interacciones_elegidas"] == ["E11", "E12", "E13", "E14"]
+    assert traza["costo_inicial_voraz"] == 27
+    assert traza["mejoras_de_la_mejor_solucion"][-1]["costo"] == 26
+
+
+@pytest.mark.parametrize("semilla", range(4))
+def test_exacto_y_voraz_contra_fuerza_bruta(semilla):
+    """Cientos de instancias al azar: el exacto da el óptimo y el voraz cumple la cota H(d)."""
+    rng = random.Random(900 + semilla)
+    revisadas = 0
+    for _ in range(300):
+        r, conj, costos = aleatorio_con_costos(rng)
+        opt = costo_minimo_fuerza_bruta(r, conj, costos)
+        if opt is None:
+            with pytest.raises(InstanciaInfactible):
+                ponderada.cobertura_exacta(r, conj, costos)
+            with pytest.raises(InstanciaInfactible):
+                ponderada.voraz_ponderado(r, conj, costos)
+            continue
+        ex = ponderada.cobertura_exacta(r, conj, costos)
+        assert ex["optimo_probado"] and ex["costo"] == opt
+        assert cubre(r, conj, ex["elegidos"]) and sum(costos[j] for j in ex["elegidos"]) == opt
+        elegidos, _ = ponderada.voraz_ponderado(r, conj, costos)
+        costo_voraz = sum(costos[j] for j in elegidos)
+        d = max(len(set(S)) for S in conj)
+        assert cubre(r, conj, elegidos)
+        assert opt <= costo_voraz <= ponderada.numero_armonico(d) * opt  # cota exacta, sin decimales
+        assert ex["costo_inicial_voraz"] == costo_voraz
+        revisadas += 1
+    assert revisadas > 150
+
+
+def test_familia_donde_el_voraz_llega_casi_a_la_cota():
+    """Ejemplo clásico: el voraz paga H(k) cuando el óptimo paga 1 + epsilon."""
+    k = 6
+    # candidato j < k cubre solo la categoría j y cuesta 1/(k - j) (escalado por k! para que sea entero)
+    escala = 720
+    conj = [[j] for j in range(k)] + [list(range(k))]
+    costos = [escala // (k - j) for j in range(k)] + [escala + 1]
+    elegidos, _ = ponderada.voraz_ponderado(k, conj, costos)
+    assert elegidos == list(range(k))  # nunca elige el candidato grande
+    costo_voraz = sum(costos[j] for j in elegidos)
+    assert costo_voraz == escala * ponderada.numero_armonico(k)
+    assert ponderada.cobertura_exacta(k, conj, costos)["costo"] == escala + 1
+    assert costo_voraz <= ponderada.numero_armonico(k) * (escala + 1)
+
+
+def test_exacto_con_empate_devuelve_la_primera_en_la_entrada():
+    res = ponderada.cobertura_exacta(2, [[0, 1], [0], [1], [0, 1]], [4, 2, 2, 4])
+    assert res["costo"] == 4 and res["elegidos"] == [0]
+
+
+def test_exacto_con_costos_cero():
+    res = ponderada.cobertura_exacta(3, [[0], [1], [2], [0, 1, 2]], [0, 0, 0, 5])
+    assert res["costo"] == 0 and res["elegidos"] == [0, 1, 2]
+
+
+def test_exacto_infactible_nombra_las_categorias():
+    with pytest.raises(InstanciaInfactible) as e:
+        ponderada.cobertura_exacta(3, [[0], [1]], [1, 1])
+    assert e.value.categorias_sin_cubrir == ["2"]
+
+
+def test_con_tope_de_nodos_avisa_que_no_esta_probado():
+    s, traza = ponderada.resolver_exacto(leer_instancia(CASO_PROFE), limite_nodos=3)
+    assert s["optimo_probado"] is False and traza["nodos_explorados"] == 3
+    assert s["costo_total"] >= 26  # lo mejor que alcanzó a ver, que es válido pero no certificado
+
+
+def test_exacto_nunca_es_peor_que_el_voraz_en_instancias_medianas():
+    rng = random.Random(77)
+    for _ in range(20):
+        r, n = 18, 25
+        conj = [rng.sample(range(r), rng.randint(1, 6)) for _ in range(n)]
+        conj.append(list(range(r)))  # garantiza factibilidad
+        costos = [rng.randint(1, 30) for _ in range(n)] + [200]
+        ex = ponderada.cobertura_exacta(r, conj, costos)
+        voraz = sum(costos[j] for j in ponderada.voraz_ponderado(r, conj, costos)[0])
+        assert ex["optimo_probado"] and ex["costo"] <= voraz and cubre(r, conj, ex["elegidos"])
+
+
+def test_exacto_sin_costos_no_aplica():
+    d = caso_dict([1], [1], [0], 0, completas=[["R1"]])
+    d["etapas"][0].pop("variaciones_auditoria")
+    s, traza = ponderada.resolver_exacto(leer_instancia(d))
+    assert s["aplica"] is False and traza is None
