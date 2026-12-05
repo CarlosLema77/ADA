@@ -97,6 +97,80 @@ def test_caso_de_una_sola_etapa_sin_flujo():
     assert inst.n == 1 and inst.aristas == []
 
 
+# ---------------------------------------------------------------- costo de auditoría (variante 1)
+
+
+def test_costos_de_auditoria_del_caso_de_la_profesora():
+    inst = leer_instancia(CASO_PROFE)
+    a = inst.costos_auditoria
+    assert len(a) == 20 and inst.motivo_variante1_no_aplica is None
+    assert (a[0], a[1], a[3], a[19]) == (6, 7, 6, 8)  # E01, E02, E04 (solo trae 'completa') y E20
+    assert sum(a) == 141
+
+
+def test_costo_auditoria_como_campo_directo():
+    d = base()
+    for k, e in enumerate(d["etapas"]):
+        e.pop("variaciones_auditoria")
+        e["costo_auditoria"] = k + 1
+    assert leer_instancia(d).costos_auditoria == [1, 2, 3]
+
+
+def test_la_variacion_completa_manda_sobre_el_campo_directo():
+    d = base()
+    d["etapas"][0]["costo_auditoria"] = 99  # la variación 'completa' de helpers cuesta 5
+    inst = leer_instancia(d)
+    assert inst.costos_auditoria[0] == 5
+    assert any("no coincide" in a for a in inst.advertencias)
+
+
+def test_costo_cero_es_valido():
+    d = base()
+    d["etapas"][2]["variaciones_auditoria"][0]["costo"] = 0
+    assert leer_instancia(d).costos_auditoria == [5, 5, 0]
+
+
+def test_sin_costos_la_variante_1_no_aplica_y_no_es_error():
+    d = base()
+    for e in d["etapas"]:
+        e["variaciones_auditoria"] = [{"id": "parcial", "costo": 2, "riesgos_cubiertos": []}]
+    inst = leer_instancia(d)
+    assert inst.costos_auditoria is None
+    assert "ninguna etapa" in inst.motivo_variante1_no_aplica
+    assert inst.advertencias == []  # el caso sigue sirviendo para las Partes 1 y 2
+
+
+def test_costos_incompletos_dan_advertencia_y_dicen_que_etapa_falta():
+    d = base()
+    d["etapas"][1].pop("variaciones_auditoria")
+    inst = leer_instancia(d)
+    assert inst.costos_auditoria is None
+    assert "E02" in inst.motivo_variante1_no_aplica
+    assert any("variante 1 no aplica" in a for a in inst.advertencias)
+
+
+def test_variacion_completa_con_riesgos_distintos_da_advertencia():
+    d = base()
+    d["etapas"][0]["variaciones_auditoria"][0]["riesgos_cubiertos"] = ["R2"]
+    inst = leer_instancia(d)
+    assert any("variación 'completa'" in a for a in inst.advertencias)
+    assert inst.etapas[0].completa == ("R1",)  # se sigue usando riesgos_cubiertos_auditoria_completa
+
+
+@pytest.mark.parametrize("costo, texto", [(-1, ">= 0"), (2.5, "entero"), ("6", "entero"), (True, "entero")])
+def test_costos_de_auditoria_invalidos(costo, texto):
+    d = base()
+    d["etapas"][0]["variaciones_auditoria"][0]["costo"] = costo
+    with pytest.raises(ErrorDeEntrada, match=texto) as e:
+        leer_instancia(d)
+    assert "E01" in str(e.value) and "costo" in str(e.value)
+    d = base()
+    d["etapas"][1].pop("variaciones_auditoria")
+    d["etapas"][1]["costo_auditoria"] = costo
+    with pytest.raises(ErrorDeEntrada, match=texto):
+        leer_instancia(d)
+
+
 def test_el_archivo_original_no_se_modifica_al_leerlo():
     antes = CASO_PROFE.read_bytes()
     leer_instancia(CASO_PROFE)

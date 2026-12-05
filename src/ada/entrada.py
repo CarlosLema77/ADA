@@ -6,9 +6,13 @@ Estructura esperada (las claves que no se mencionan aquí se ignoran):
                  [presupuesto_conjunto_aceleracion_y_auditoria]}
     flujo:      [{origen, destino}, ...]            (también se acepta "caminos")
     etapas:     [{id, duracion_normal, costo_aceleracion, reduccion_tiempo_si_acelera,
-                  riesgos_cubiertos_auditoria_completa, variaciones_auditoria}, ...]
-                                                     (también se acepta "estaciones")
+                  riesgos_cubiertos_auditoria_completa, variaciones_auditoria,
+                  [costo_auditoria]}, ...]          (también se acepta "estaciones")
     categorias_riesgo: [{id, categoria, importancia}, ...]
+
+Costo de auditoría a_j (variante 1): se toma el "costo" de la variación con id "completa"; si la
+etapa no la trae, se acepta el campo "costo_auditoria". Debe ser un entero >= 0. Si alguna etapa no
+trae costo, la variante 1 no aplica a ese caso (Instancia.costos_auditoria es None).
 
 Cualquier problema produce un ErrorDeEntrada que dice qué campo falla y por qué.
 """
@@ -34,6 +38,7 @@ class Etapa:
     d: int  # reducción de tiempo si se acelera
     completa: tuple  # ids de las categorías que cubre la auditoría completa
     variaciones: tuple  # solo se lee; no se usa (se usa la auditoría completa)
+    a: object = None  # costo de la auditoría completa (variante 1) o None si la etapa no lo trae
 
 
 @dataclass
@@ -57,6 +62,23 @@ class Instancia:
     @property
     def r(self):
         return len(self.categorias)
+
+    @property
+    def costos_auditoria(self):
+        """Lista [a_1, ..., a_n] en el orden de las etapas, o None si la variante 1 no aplica."""
+        if any(e.a is None for e in self.etapas):
+            return None
+        return [e.a for e in self.etapas]
+
+    @property
+    def motivo_variante1_no_aplica(self):
+        """None si la variante 1 aplica; si no, un texto que dice qué etapas no traen costo."""
+        sin_costo = [e.id for e in self.etapas if e.a is None]
+        if not sin_costo:
+            return None
+        if len(sin_costo) == len(self.etapas):
+            return "ninguna etapa trae costo de auditoría (variación 'completa' o 'costo_auditoria')"
+        return f"las etapas {sin_costo} no traen costo de auditoría"
 
 
 def _entero(valor, ruta, minimo=None):
@@ -97,6 +119,38 @@ def _ids_de_riesgos(valor, ruta):
             raise ErrorDeEntrada(f"{ruta}[{k}]: debe ser un identificador de texto, llegó {x!r}")
         out.append(x)
     return tuple(dict.fromkeys(out))  # sin repetidos, conservando el orden
+
+
+def _costo_auditoria(e, ruta, completa, advertencias):
+    """Costo a_j de auditar la etapa (variante 1). Devuelve un entero >= 0 o None si no viene.
+
+    Primero busca la variación con id "completa"; si no está, el campo "costo_auditoria".
+    """
+    crudas = e.get("variaciones_auditoria", [])
+    var_completa = None
+    for v in crudas if isinstance(crudas, list) else []:
+        if isinstance(v, dict) and v.get("id") == "completa":
+            var_completa = v
+            break
+    a = None
+    if var_completa is not None and "costo" in var_completa:
+        a = _entero(var_completa["costo"], f"{ruta}.variaciones_auditoria['completa'].costo", 0)
+        riesgos = var_completa.get("riesgos_cubiertos")
+        if isinstance(riesgos, list) and set(riesgos) != set(completa):
+            advertencias.append(
+                f"{ruta}: la variación 'completa' cubre {sorted(set(riesgos))} pero "
+                f"riesgos_cubiertos_auditoria_completa dice {sorted(set(completa))}; se usa la segunda"
+            )
+    if "costo_auditoria" in e:
+        directo = _entero(e["costo_auditoria"], f"{ruta}.costo_auditoria", 0)
+        if a is None:
+            a = directo
+        elif directo != a:
+            advertencias.append(
+                f"{ruta}: costo_auditoria ({directo}) no coincide con el de la variación 'completa' ({a}); "
+                "se usa el de la variación"
+            )
+    return a
 
 
 def leer_instancia(origen, nombre=None):
@@ -189,7 +243,8 @@ def leer_instancia(origen, nombre=None):
                         tuple(x for x in riesgos if isinstance(x, str)) if isinstance(riesgos, list) else (),
                     )
                 )
-        etapas.append(Etapa(eid, t, c, d, completa, tuple(variaciones)))
+        a = _costo_auditoria(e, ruta, completa, advertencias)
+        etapas.append(Etapa(eid, t, c, d, completa, tuple(variaciones), a))
 
     # ---- universo de categorías
     if lista_cat is None:
@@ -245,6 +300,13 @@ def leer_instancia(origen, nombre=None):
     if declaradas is not None and declaradas != len(categorias):
         advertencias.append(
             f"parametros.numero_categorias_riesgo dice {declaradas} pero hay {len(categorias)} categorías"
+        )
+
+    # ---- costos de auditoría: o los traen todas las etapas o ninguna
+    con_costo = sum(e.a is not None for e in etapas)
+    if 0 < con_costo < len(etapas):
+        advertencias.append(
+            f"solo {con_costo} de {len(etapas)} etapas traen costo de auditoría; la variante 1 no aplica a este caso"
         )
 
     orden, sucesores, predecesores = orden_topologico(ids, aristas)
