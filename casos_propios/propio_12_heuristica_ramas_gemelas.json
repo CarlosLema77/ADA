@@ -1,0 +1,117 @@
+{
+ "_descripcion": "Variante 3: A y B en paralelo (gemelas) -> C, B=7. La heurística acelera A (mejor d/c), pero la ruta sigue igual por B y ya no le cabe nada: duración 20. Óptimo: acelerar C, duración 16.",
+ "parametros": {
+  "numero_etapas": 3,
+  "presupuesto_aceleracion_B": 7,
+  "presupuesto_conjunto_aceleracion_y_auditoria": 37,
+  "numero_categorias_riesgo": 3
+ },
+ "flujo": [
+  {
+   "origen": "A",
+   "destino": "C"
+  },
+  {
+   "origen": "B",
+   "destino": "C"
+  }
+ ],
+ "categorias_riesgo": [
+  {
+   "id": "R01",
+   "categoria": "sesgo",
+   "importancia": 1
+  },
+  {
+   "id": "R02",
+   "categoria": "privacidad",
+   "importancia": 3
+  },
+  {
+   "id": "R03",
+   "categoria": "formato",
+   "importancia": 5
+  }
+ ],
+ "etapas": [
+  {
+   "id": "A",
+   "duracion_normal": 10,
+   "costo_aceleracion": 4,
+   "reduccion_tiempo_si_acelera": 5,
+   "riesgos_cubiertos_auditoria_completa": [
+    "R01",
+    "R02"
+   ],
+   "variaciones_auditoria": [
+    {
+     "id": "parcial",
+     "costo": 2,
+     "riesgos_cubiertos": [
+      "R01"
+     ]
+    },
+    {
+     "id": "completa",
+     "costo": 5,
+     "riesgos_cubiertos": [
+      "R01",
+      "R02"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "B",
+   "duracion_normal": 10,
+   "costo_aceleracion": 4,
+   "reduccion_tiempo_si_acelera": 5,
+   "riesgos_cubiertos_auditoria_completa": [
+    "R02",
+    "R03"
+   ],
+   "variaciones_auditoria": [
+    {
+     "id": "parcial",
+     "costo": 3,
+     "riesgos_cubiertos": [
+      "R02"
+     ]
+    },
+    {
+     "id": "completa",
+     "costo": 6,
+     "riesgos_cubiertos": [
+      "R02",
+      "R03"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C",
+   "duracion_normal": 10,
+   "costo_aceleracion": 6,
+   "reduccion_tiempo_si_acelera": 4,
+   "riesgos_cubiertos_auditoria_completa": [
+    "R03"
+   ],
+   "variaciones_auditoria": [
+    {
+     "id": "parcial",
+     "costo": 4,
+     "riesgos_cubiertos": [
+      "R03"
+     ]
+    },
+    {
+     "id": "completa",
+     "costo": 7,
+     "riesgos_cubiertos": [
+      "R03"
+     ]
+    }
+   ]
+  }
+ ]
+}
