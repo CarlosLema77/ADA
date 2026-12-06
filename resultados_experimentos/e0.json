@@ -1,0 +1,46 @@
+{
+  "experimento": "e0",
+  "titulo": "Calibración del método de medición",
+  "ajustes": {
+    "lineal": {
+      "pendiente": 1.03896,
+      "constante": 2.11361e-08,
+      "r2": 0.980828,
+      "puntos": 9,
+      "pendiente_esperada": 1.0
+    },
+    "cuadratica": {
+      "pendiente": 1.93222,
+      "constante": 3.53065e-08,
+      "r2": 0.994851,
+      "puntos": 6,
+      "pendiente_esperada": 2.0
+    },
+    "ordenar": {
+      "pendiente": 1.1957,
+      "constante": 1.59935e-08,
+      "r2": 0.998223,
+      "puntos": 9,
+      "pendiente_esperada": "entre 1 y 1.2 (n log n)"
+    }
+  },
+  "notas": [],
+  "archivos": [
+    "e0.csv",
+    "e0_calibracion.pdf",
+    "e0_calibracion.png",
+    "e0.json"
+  ],
+  "metadatos": {
+    "version": "entrega1-1.1",
+    "python": "3.13.0",
+    "implementacion": "CPython",
+    "sistema": "Windows 11",
+    "procesador": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "configuracion": {
+      "rapido": false,
+      "repeticiones": 7,
+      "semilla": 2026
+    }
+  }
+}

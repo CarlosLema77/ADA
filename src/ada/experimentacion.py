@@ -48,7 +48,8 @@ class Grafica:
     """Una figura. series: [{"nombre", "x", "y", "estilo": "puntos" | "linea"}].
 
     Convención: una serie "linea" puesta justo después de una de "puntos" es su ajuste y se dibuja
-    del mismo color con trazo discontinuo.
+    del mismo color con trazo discontinuo. Una serie con "referencia": True (por ejemplo una cota
+    teórica) se dibuja aparte: negra y continua.
     """
 
     archivo: str  # sin extensión: se guarda .pdf (para el informe) y .png
@@ -263,7 +264,9 @@ def dibujar(grafica, carpeta):
     fig, ax = plt.subplots(figsize=(6.4, 4.2))
     color = None
     for s in grafica.series:
-        if s.get("estilo", "puntos") == "linea":
+        if s.get("referencia"):
+            ax.plot(s["x"], s["y"], "-", color="black", label=s["nombre"], linewidth=1.2)
+        elif s.get("estilo", "puntos") == "linea":
             # una línea justo después de unos puntos es su ajuste: mismo color, trazo discontinuo
             ax.plot(s["x"], s["y"], "--", color=color, label=s["nombre"], linewidth=1.2)
         else:
