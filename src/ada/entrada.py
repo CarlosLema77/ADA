@@ -4,6 +4,7 @@ Estructura esperada (las claves que no se mencionan aquí se ignoran):
 
     parametros: {presupuesto_aceleracion_B, [numero_etapas], [numero_categorias_riesgo],
                  [presupuesto_conjunto_aceleracion_y_auditoria]}
+                (presupuesto_aceleracion_B puede faltar si viene el conjunto: queda B = None)
     flujo:      [{origen, destino}, ...]            (también se acepta "caminos")
     etapas:     [{id, duracion_normal, costo_aceleracion, reduccion_tiempo_si_acelera,
                   riesgos_cubiertos_auditoria_completa, variaciones_auditoria,
@@ -48,7 +49,7 @@ class Instancia:
     aristas: list  # [(id_origen, id_destino)]
     categorias: list  # ids de categoría, en el orden del archivo
     importancia: dict  # id de categoría -> importancia (si el archivo la trae)
-    B: int
+    B: object  # presupuesto de aceleración o None (caso solo de la variante 2)
     B_conjunto: object  # presupuesto conjunto (variante 2) o None
     advertencias: list = field(default_factory=list)
     orden: list = field(default_factory=list)  # orden topológico (índices de etapa)
@@ -184,12 +185,15 @@ def leer_instancia(origen, nombre=None):
     parametros = raw.get("parametros", {})
     if not isinstance(parametros, dict):
         raise ErrorDeEntrada("'parametros' debe ser un objeto")
-    if "presupuesto_aceleracion_B" not in parametros:
-        raise ErrorDeEntrada("falta parametros.presupuesto_aceleracion_B")
-    B = _entero(parametros["presupuesto_aceleracion_B"], "parametros.presupuesto_aceleracion_B", 0)
     B_conjunto = parametros.get("presupuesto_conjunto_aceleracion_y_auditoria")
     if B_conjunto is not None:
         B_conjunto = _entero(B_conjunto, "parametros.presupuesto_conjunto_aceleracion_y_auditoria", 0)
+    if "presupuesto_aceleracion_B" in parametros:
+        B = _entero(parametros["presupuesto_aceleracion_B"], "parametros.presupuesto_aceleracion_B", 0)
+    elif B_conjunto is not None:
+        B = None  # caso solo de la variante 2: la Parte 1 y la variante 3 no aplican
+    else:
+        raise ErrorDeEntrada("falta parametros.presupuesto_aceleracion_B")
 
     # ---- categorías de riesgo
     categorias, importancia = [], {}

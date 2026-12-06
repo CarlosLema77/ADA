@@ -1,6 +1,5 @@
 """Pruebas de src/ada/conjunta.py (variante 2: un solo presupuesto para auditar y acelerar)."""
 
-import json
 import random
 from itertools import product
 
@@ -19,9 +18,7 @@ def _caso(t, c, d, a, completas, B_conjunto, aristas=None, ids=None):
 
 
 def _monitor_v2():
-    caso = json.loads((RAIZ / "casos_monitor" / "variante_2.json").read_text(encoding="utf-8"))
-    caso["parametros"]["presupuesto_aceleracion_B"] = 0  # hasta el commit 7 el lector lo exige
-    return leer_instancia(caso, "variante_2")
+    return leer_instancia(RAIZ / "casos_monitor" / "variante_2.json")
 
 
 def _fuerza_bruta_conjunta(ids, t, c, d, a, completas, aristas, B):
