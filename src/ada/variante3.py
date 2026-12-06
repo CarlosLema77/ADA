@@ -12,6 +12,10 @@ from .aceleracion import dp_cadena
 from .dag import duracion_con_aceleracion, ramas_sin_cruce, ruta_mas_larga
 
 LIMITE_CANDIDATAS_EXACTO = 20  # 2^20 ≈ 1 millón de subconjuntos
+LIMITE_PARES_RAMAS = 5_000_000  # tope de k·B² para la DP por ramas
+METODO_RAMAS = "programacion_dinamica_por_ramas"
+METODO_GRAY = "enumeracion_codigo_gray"
+METODO_HEURISTICA = "heuristica_ruta_critica"
 
 
 # --------------------------------------------------------------------------------------------------
@@ -155,6 +159,21 @@ def heuristica_ruta_critica(t, c, d, B, sucesores, ids=None):
 # --------------------------------------------------------------------------------------------------
 # Ramas sin cruce: DP pseudopolinomial
 # --------------------------------------------------------------------------------------------------
+def _ultima_fila(c, d, B):
+    """Última fila de la mochila: fila[b] = máximo ahorro con presupuesto b. O(len·B), memoria O(B)."""
+    fila = [0] * (B + 1)
+    for ci, di in zip(c, d):
+        for b in range(B, ci - 1, -1):
+            if fila[b - ci] + di > fila[b]:
+                fila[b] = fila[b - ci] + di
+    return fila
+
+
+def pares_dp_ramas(forma, B):
+    """Parejas (b, b_j) que revisaría la DP por ramas al combinar: (k - 1)·(B + 1)(B + 2)/2."""
+    return max(0, len(forma["ramas"]) - 1) * (B + 1) * (B + 2) // 2
+
+
 @dataclass
 class SolucionRamas:
     x: list
@@ -184,8 +203,7 @@ def exacto_ramas(t, c, d, B, sucesores, ids=None):
     serie, ramas = forma["inicio"] + forma["fin"], forma["ramas"]
 
     def ultima_fila(nodos):
-        tabla = dp_cadena([t[i] for i in nodos], [c[i] for i in nodos], [d[i] for i in nodos], B)[2]
-        return tabla[-1]
+        return _ultima_fila([c[i] for i in nodos], [d[i] for i in nodos], B)
 
     filas = [ultima_fila(rama) for rama in ramas]
     largo = [sum(t[i] for i in rama) for rama in ramas]
@@ -249,3 +267,82 @@ def exacto_ramas(t, c, d, B, sucesores, ids=None):
         celdas_mochila=celdas,
         pares_combinacion=pares,
     )
+
+
+# --------------------------------------------------------------------------------------------------
+# Punto de entrada de la variante 3
+# --------------------------------------------------------------------------------------------------
+def _datos(inst):
+    e = inst.etapas
+    return [x.t for x in e], [x.c for x in e], [x.d for x in e], inst.B, inst.sucesores, [x.id for x in e]
+
+
+def exacto(inst):
+    """Elige el exacto: DP por ramas si el grafo tiene esa forma (y cabe), si no código Gray.
+
+    Devuelve (metodo, solucion).
+    """
+    t, c, d, B, sucesores, ids = _datos(inst)
+    forma = ramas_sin_cruce(sucesores)
+    if forma is not None and pares_dp_ramas(forma, B) <= LIMITE_PARES_RAMAS:
+        return METODO_RAMAS, exacto_ramas(t, c, d, B, sucesores, ids)
+    return METODO_GRAY, exacto_enumeracion(t, c, d, B, sucesores, ids)
+
+
+def heuristica(inst):
+    return heuristica_ruta_critica(*_datos(inst))
+
+
+def resolver(inst):
+    """Corre el exacto y la heurística. Devuelve (salida, traza), ambos diccionarios serializables."""
+    if inst.B is None:
+        return {"aplica": False, "motivo": "el caso no trae parametros.presupuesto_aceleracion_B"}, {}
+    ids = [e.id for e in inst.etapas]
+    metodo, ex = exacto(inst)
+    h = heuristica(inst)
+    ejecutado = metodo == METODO_RAMAS or ex.ejecutado
+
+    def resumen(metodo_, sol, hecho=True):
+        if not hecho:
+            return {"metodo": metodo_, "ejecutado": False, "aviso": sol.aviso}
+        return {
+            "metodo": metodo_,
+            "ejecutado": True,
+            "etapas_aceleradas": [ids[k] for k in inst.orden if sol.x[k]],
+            "costo_usado": sol.costo,
+            "duracion_final": sol.duracion,
+            "ahorro": sol.duracion_sin_acelerar - sol.duracion,
+            "ruta_critica": [ids[k] for k in sol.ruta_critica],
+        }
+
+    salida = {
+        "aplica": True,
+        "presupuesto_B": inst.B,
+        "duracion_sin_acelerar": h.duracion_sin_acelerar,
+        "exacto": resumen(metodo, ex, ejecutado),
+        "heuristica": resumen(METODO_HEURISTICA, h),
+        "comparacion": {
+            "diferencia": h.duracion - ex.duracion if ejecutado else None,
+            "heuristica_es_optima": h.duracion == ex.duracion if ejecutado else None,
+        },
+    }
+    if metodo == METODO_RAMAS:
+        traza_exacto = {
+            "forma": ex.forma,
+            "presupuestos": ex.presupuestos,
+            "celdas_mochila": ex.celdas_mochila,
+            "pares_combinacion": ex.pares_combinacion,
+        }
+    else:
+        traza_exacto = {
+            "candidatas": [ids[k] for k in ex.candidatas],
+            "subconjuntos_revisados": ex.subconjuntos_revisados,
+            "subconjuntos_factibles": ex.subconjuntos_factibles,
+            "operaciones": ex.operaciones,
+            "aviso": ex.aviso,
+        }
+    traza = {
+        "exacto": {"metodo": metodo, **traza_exacto},
+        "heuristica": {"pasos": h.pasos, "operaciones": h.operaciones},
+    }
+    return salida, traza

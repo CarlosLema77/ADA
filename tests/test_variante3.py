@@ -330,3 +330,50 @@ def test_dp_ramas_con_presupuesto_grande_es_rapida():
     n = len(sucesores)
     s = variante3.exacto_ramas([20] * n, [7] * n, [5] * n, 600, sucesores)
     assert s.costo <= 600 and s.duracion < s.duracion_sin_acelerar
+
+
+# ==================================================================================================
+# Punto de entrada (resolver)
+# ==================================================================================================
+def test_ultima_fila_es_la_de_la_mochila_de_la_parte_1():
+    from ada.aceleracion import dp_cadena
+
+    rng = random.Random(43)
+    for _ in range(200):
+        t, c, d, B = cadena_aleatoria(rng)
+        assert variante3._ultima_fila(c, d, B) == dp_cadena(t, c, d, B)[2][-1]
+
+
+def test_resolver_usa_la_dp_por_ramas_si_hay_forma():
+    salida, traza = variante3.resolver(leer_instancia(CASOS_PROPIOS / "propio_12_heuristica_ramas_gemelas.json"))
+    assert salida["exacto"]["metodo"] == variante3.METODO_RAMAS and traza["exacto"]["forma"]["fin"] == ["C"]
+    assert (salida["exacto"]["duracion_final"], salida["heuristica"]["duracion_final"]) == (16, 20)
+    assert salida["comparacion"] == {"diferencia": 4, "heuristica_es_optima": False}
+    assert len(traza["heuristica"]["pasos"]) == 2
+
+
+def test_resolver_usa_el_gray_si_no_hay_forma():
+    salida, traza = variante3.resolver(leer_instancia(CASOS_PROPIOS / "propio_03_diamante.json"))
+    assert salida["exacto"]["metodo"] == variante3.METODO_RAMAS  # el diamante sí es ramas sin cruce
+    salida, traza = variante3.resolver(leer_instancia(CASOS_PROPIOS / "propio_04_rutas_paralelas_20.json"))
+    assert salida["exacto"]["metodo"] == variante3.METODO_GRAY and salida["exacto"]["ejecutado"]
+    assert salida["exacto"]["duracion_final"] <= salida["heuristica"]["duracion_final"]
+
+
+def test_resolver_avisa_si_el_gray_no_se_ejecuta():
+    salida, traza = variante3.resolver(leer_instancia(CASOS_PROPIOS / "propio_10_paralelo_40_ancho8.json"))
+    assert salida["exacto"]["ejecutado"] is False and "2^40" in salida["exacto"]["aviso"]
+    assert salida["comparacion"]["diferencia"] is None and salida["heuristica"]["ejecutado"]
+
+
+def test_resolver_con_presupuesto_enorme_no_usa_la_dp_por_ramas(monkeypatch):
+    monkeypatch.setattr(variante3, "LIMITE_PARES_RAMAS", 0)
+    salida, _ = variante3.resolver(leer_instancia(CASOS_PROPIOS / "propio_12_heuristica_ramas_gemelas.json"))
+    assert salida["exacto"]["metodo"] == variante3.METODO_GRAY and salida["exacto"]["duracion_final"] == 16
+
+
+def test_resolver_sin_presupuesto_no_aplica():
+    inst = leer_instancia(CASO_PROFE)
+    inst.B = None
+    salida, traza = variante3.resolver(inst)
+    assert salida["aplica"] is False and traza == {}

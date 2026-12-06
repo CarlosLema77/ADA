@@ -294,3 +294,62 @@ def verificar_variante1(ruta_json, salida, limite_operaciones=3_000_000):
         and chequeos["voraz"]["cumple_la_cota_de_aproximacion"]
     )
     return {"ok": bool(ok), "chequeos": chequeos}
+
+
+def verificar_variante3(ruta_json, salida, exhaustivo_hasta=16):
+    """Comprueba la salida de la variante 3 (exacto y heurística sobre un DAG).
+
+    Para cada solución: ids válidos, costo <= B y coincide, duración recalculada con la ruta más
+    larga propia del verificador. La heurística no puede ganarle al exacto. Con pocas candidatas
+    (d > 0 y c <= B) calcula el óptimo probando todos los subconjuntos.
+    """
+    raw, etapas, aristas = _cargar(ruta_json)
+    B = raw["parametros"]["presupuesto_aceleracion_B"]
+    ids = [e["id"] for e in etapas]
+    t = {e["id"]: e["duracion_normal"] for e in etapas}
+    c = {e["id"]: e["costo_aceleracion"] for e in etapas}
+    d = {e["id"]: e["reduccion_tiempo_si_acelera"] for e in etapas}
+
+    normal = _duracion(ids, t, aristas, dict(t))
+    chequeos = {"duracion_sin_acelerar_recalculada": normal}
+    ok = normal == salida["duracion_sin_acelerar"]
+    for nombre in ("exacto", "heuristica"):
+        sol = salida[nombre]
+        if not sol["ejecutado"]:
+            chequeos[nombre] = {"nota": "no se ejecutó: " + sol.get("aviso", "")}
+            continue
+        acel = sol["etapas_aceleradas"]
+        ch = {"ids_validos_sin_repetidos": all(a in t for a in acel) and len(set(acel)) == len(acel)}
+        chequeos[nombre] = ch
+        if not ch["ids_validos_sin_repetidos"]:
+            ok = False
+            continue
+        ch["costo_recalculado"] = sum(c[a] for a in acel)
+        ch["respeta_presupuesto"] = ch["costo_recalculado"] <= B
+        ch["costo_coincide_con_la_salida"] = ch["costo_recalculado"] == sol["costo_usado"]
+        ch["duracion_final_recalculada"] = _duracion(ids, t, aristas, {i: t[i] - (d[i] if i in acel else 0) for i in ids})
+        ch["duracion_coincide_con_la_salida"] = ch["duracion_final_recalculada"] == sol["duracion_final"]
+        ok = ok and ch["respeta_presupuesto"] and ch["costo_coincide_con_la_salida"] and ch["duracion_coincide_con_la_salida"]
+
+    ex = salida["exacto"]
+    if not ex["ejecutado"] or not all(chequeos[x].get("ids_validos_sin_repetidos") for x in ("exacto", "heuristica")):
+        chequeos["optimalidad"] = "no verificada (el exacto no se ejecutó o hay ids inválidos)"
+        return {"ok": bool(ok), "chequeos": chequeos}
+
+    chequeos["heuristica_no_mejora_al_exacto"] = (
+        chequeos["heuristica"]["duracion_final_recalculada"] >= chequeos["exacto"]["duracion_final_recalculada"]
+    )
+    ok = ok and chequeos["heuristica_no_mejora_al_exacto"]
+    candidatas = [i for i in ids if d[i] > 0 and c[i] <= B]
+    if len(candidatas) > exhaustivo_hasta:
+        chequeos["optimalidad"] = "no verificada (demasiadas etapas candidatas para enumerar)"
+        return {"ok": bool(ok), "chequeos": chequeos}
+    mejor = normal
+    for tam in range(1, len(candidatas) + 1):
+        for sub in combinations(candidatas, tam):
+            if sum(c[i] for i in sub) <= B:
+                mejor = min(mejor, _duracion(ids, t, aristas, {i: t[i] - (d[i] if i in sub else 0) for i in ids}))
+    chequeos["duracion_optima_por_enumeracion"] = mejor
+    chequeos["exacto_es_optimo"] = mejor == chequeos["exacto"]["duracion_final_recalculada"]
+    ok = ok and chequeos["exacto_es_optimo"]
+    return {"ok": bool(ok), "chequeos": chequeos}
