@@ -1,0 +1,73 @@
+% =====================================================================
+% Manual: variante 1 (responsable B). Se incluye desde Manual_Tecnico.tex.
+% =====================================================================
+\section{Variante 1: auditoría con costos}\label{sec:m-v1}
+
+\textbf{Qué resuelve.} Es la Parte~2 con precios: auditar la etapa $j$ cuesta $a_j$ y se busca la cobertura de todas las categorías que cueste menos en total (no la que use menos etapas). La formalización, la prueba de la cota y el análisis de eficiencia están en la sección de la variante~1 del informe.
+
+\textbf{De dónde sale $a_j$.} De cada etapa se toma el \texttt{costo} de la variación de \texttt{variaciones\_auditoria} cuyo \texttt{id} es \texttt{"completa"}. Si la etapa no la trae, se usa el campo \texttt{costo\_auditoria}. Si trae los dos y no coinciden, gana la variación y se deja una advertencia. El costo debe ser un entero $\ge 0$; si no, el caso da un error de entrada que nombra la etapa, por ejemplo \texttt{etapa E01.variaciones\_auditoria['completa'].costo: debe ser >= 0, llegó -1}.
+
+\textbf{Cuándo no aplica.} Si \emph{ninguna} etapa trae costo, la variante no aplica y el programa lo dice sin error (el caso sigue sirviendo para la Parte~2). Si solo \emph{algunas} lo traen, tampoco aplica y además se advierte cuáles faltan. Si alguna categoría no la cubre ninguna etapa, la instancia es infactible, igual que en la Parte~2.
+
+\subsection{Algoritmos}
+
+\textbf{Voraz ponderado} (\texttt{ponderada.voraz\_ponderado}). Mientras falten categorías, elige la etapa con menor \emph{costo por categoría nueva}, $a_j/g_j$, donde $g_j$ es cuántas categorías todavía sin cubrir cubre. Las razones se comparan con productos cruzados de enteros ($a_j\,g_k<a_k\,g_j$), así que no hay redondeos. Si hay empate gana la etapa que aparece primero en el archivo. Las etapas que no aportan nada nuevo no se consideran, y una categoría repetida en una lista cuenta una sola vez. Cuesta $O(n\cdot r\cdot\min(n,r))$ y queda a un factor $H(d)$ del costo óptimo.
+
+\textbf{Cobertura exacta} (\texttt{ponderada.cobertura\_exacta}). Sirve para saber cuánto pierde el voraz y para dar el costo mínimo $a^*$ que usa la variante~2. Es ramificación y acotamiento:
+\begin{enumerate}[nosep]
+  \item quita las etapas \emph{dominadas} (las que cubren un subconjunto de lo que cubre otra y cuestan lo mismo o más);
+  \item parte de la solución del voraz como mejor conocida;
+  \item en cada nodo toma la categoría pendiente con menos etapas que la cubran y abre una rama por cada una (en la rama $i$ se prohíben las de las ramas anteriores, para no repetir);
+  \item poda el nodo si el costo gastado más una cota inferior (la suma, por categoría pendiente, del menor $a_j/|S_j\cap\text{pendientes}|$) no puede mejorar la mejor solución.
+\end{enumerate}
+Es exacta pero exponencial en el peor caso. Hay un tope de nodos (20\,000 por defecto, opción \texttt{-{}-limite-nodos-cobertura}). Si la búsqueda termina antes del tope, la salida dice \texttt{"optimo\_probado": true}; si llega al tope, devuelve la mejor cobertura encontrada con \texttt{"optimo\_probado": false}.
+
+\textbf{Ejemplo (caso de la profesora).} El voraz elige E01 (costo 6, cubre 4: razón $3/2$), E16 ($7/4$), E06 ($8/3$) y E13 ($6$), y paga $27$. El exacto encuentra E11, E12, E13 y E14, que cuestan $26$, y lo prueba en 88 nodos.
+
+\subsection{Salida (\texttt{variante1\_salida.json})}
+
+\begin{Verbatim}
+{
+  "version": "...", "caso": "entrada_G3_mochila_20_nodos",
+  "aplica": true,
+  "factible": true,
+  "voraz": {
+    "metodo": "voraz_menor_costo_por_categoria_nueva",
+    "interacciones_elegidas": ["E01", "E16", "E06", "E13"],
+    "tamano": 4, "costo_total": 27,
+    "d_max_categorias_por_candidato": 4, "factor_H_d": 2.0833,
+    "cubre_todas_las_categorias": true, "...": "..."
+  },
+  "exacto": {
+    "metodo": "ramificacion_y_acotamiento_costo_minimo",
+    "interacciones_elegidas": ["E11", "E12", "E13", "E14"],
+    "tamano": 4, "costo_total": 26,
+    "optimo_probado": true, "...": "..."
+  },
+  "comparacion": {
+    "costo_voraz": 27, "costo_exacto": 26, "diferencia": 1,
+    "razon_voraz_sobre_exacto": 1.0385, "d": 4, "factor_H_d": 2.0833
+  }
+}
+\end{Verbatim}
+
+En el voraz, \texttt{interacciones\_elegidas} va en el orden de elección; en el exacto, en el orden del archivo. Si la variante no aplica, el archivo trae \texttt{"aplica": false} y un \texttt{motivo}; si es infactible, \texttt{"factible": false}, un \texttt{mensaje} y \texttt{categorias\_sin\_cubrir}.
+
+\subsection{Traza, tiempos y verificación}
+
+\begin{itemize}[nosep]
+  \item \texttt{variante1\_traza.json}, parte \texttt{voraz}: una entrada por vuelta con la etapa elegida, su costo, su ganancia, la razón $a_j/g_j$ escrita como fracción, las categorías nuevas, el costo y las categorías acumulados, las que faltan, las etapas que empataron y perdieron por el desempate y las cinco mejores candidatas de la vuelta.
+  \item \texttt{variante1\_traza.json}, parte \texttt{exacto}: nodos explorados, podas por cota, etapas que quedaron tras la dominancia, tope de nodos, costo inicial (el del voraz) y en qué nodo mejoró la mejor solución.
+  \item \texttt{traza\_legible.txt}: la sección \texttt{== VARIANTE 1 ==} con lo mismo en texto.
+  \item \texttt{tiempos.json}: \texttt{variante1\_voraz} y \texttt{variante1\_exacto}. El exacto se mide con todas las repeticiones solo si usó hasta 5000 nodos; si usó más, se mide una vez.
+  \item \texttt{verificacion.json}, parte \texttt{variante1}: relee el archivo con su propio código, comprueba que cada solución cubra todas las categorías y que su costo coincida, y calcula el óptimo por otro método (programación dinámica sobre las categorías cubiertas, o enumeración de subconjuntos de etapas si sale más barata). Con ese óptimo revisa que el exacto lo alcance cuando dice estar probado y que el voraz cumpla la cota $H(d)$. Si la instancia es demasiado grande para un método exhaustivo, lo dice y solo revisa cobertura y costos.
+\end{itemize}
+
+\subsection{Limitaciones de la variante 1}
+
+\begin{itemize}[nosep]
+  \item El voraz no garantiza el óptimo: en el caso propio \texttt{13\_auditoria\_con\_costos} paga el doble ($50$ contra $25$), que está dentro de su garantía $H(4)\approx 2{,}08$.
+  \item El exacto es exponencial en el peor caso. En \texttt{07\_cadena\_500} (500 etapas, 60 categorías) llega al tope en unos segundos y devuelve la solución del voraz marcada como no probada.
+  \item El verificador calcula el óptimo solo si $2^r\cdot n\le 3\cdot 10^6$ o si hay hasta 20 etapas.
+  \item Se usa el costo de la auditoría completa. Las demás variaciones de \texttt{variaciones\_auditoria} (auditorías parciales) no se usan.
+\end{itemize}
