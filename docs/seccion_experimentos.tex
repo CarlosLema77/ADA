@@ -1,0 +1,198 @@
+% =====================================================================
+% Validación experimental (método, e0, e3 y e4: responsable B). Se incluye desde Informe_Tecnico.tex.
+% Los experimentos de A (e1, e2, e5-e8) van en seccion_experimentos_a.tex, que se incluye solo si existe.
+% =====================================================================
+
+% ---------- Números de resultados_experimentos/ (PC de Carlos, corrida completa) ----------
+% \providecommand: si docs/generar_tablas.py (tablas_resultados.tex) ya define el mismo nombre, se usa ese.
+\providecommand{\ExpMaquina}{Windows~11, Python~3.13.0 (CPython), procesador Intel de 12.ª generación (familia~6, modelo~154)}
+\providecommand{\ExpRepeticiones}{7}
+\providecommand{\ExpSemilla}{2026}
+\providecommand{\EceroLineal}{1{,}03}
+\providecommand{\EceroCuadratica}{2{,}08}
+\providecommand{\EceroOrdenar}{1{,}21}
+\providecommand{\EceroRdosMin}{0{,}996}
+\providecommand{\EtresCardN}{1{,}08}
+\providecommand{\EtresCardNUlt}{0{,}74}
+\providecommand{\EtresCardR}{1{,}87}
+\providecommand{\EtresCardRUlt}{1{,}99}
+\providecommand{\EtresCardNR}{2{,}74}
+\providecommand{\EtresCardNRUlt}{2{,}84}
+\providecommand{\EtresPondN}{1{,}12}
+\providecommand{\EtresPondNUlt}{0{,}83}
+\providecommand{\EtresPondR}{1{,}79}
+\providecommand{\EtresPondRUlt}{1{,}81}
+\providecommand{\EtresPondNR}{2{,}78}
+\providecommand{\EtresPondNRUlt}{3{,}00}
+\providecommand{\EtresCardModelo}{0{,}94}
+\providecommand{\EtresPondModelo}{0{,}94}
+\providecommand{\EtresModeloRdos}{0{,}99}
+\providecommand{\EtresCardLineas}{0{,}95}
+\providecommand{\EtresPondLineas}{0{,}94}
+\providecommand{\EtresPuntosConteo}{13}
+\providecommand{\EtresCardAzar}{1{,}89}
+\providecommand{\EtresPondAzar}{1{,}81}
+\providecommand{\EtresSegundos}{55}
+\providecommand{\EcuatroInstancias}{1500}
+\providecommand{\EcuatroViolaciones}{0}
+\providecommand{\EcuatroSinOptimo}{91{,}4}
+\providecommand{\EcuatroSinMax}{1{,}67}
+\providecommand{\EcuatroSinMedia}{1{,}04}
+\providecommand{\EcuatroConOptimo}{63{,}1}
+\providecommand{\EcuatroConMax}{2{,}19}
+\providecommand{\EcuatroConMedia}{1{,}08}
+
+% Figura de resultados_experimentos/ (si falta, un recuadro dice cómo generarla en vez de romper la compilación)
+\providecommand{\FiguraExp}[2]{%
+  \IfFileExists{../resultados_experimentos/#1.pdf}%
+    {\includegraphics[width=#2]{../resultados_experimentos/#1.pdf}}%
+    {\fbox{\parbox{#2}{\centering\small falta \texttt{#1.pdf}:\\ correr \texttt{python experimentos.py}}}}}
+
+\section{Validación experimental}\label{sec:experimentos}
+
+Las secciones anteriores dan cotas teóricas: tiempos en notación $O$ y garantías de aproximación. Esta sección las contrasta con mediciones. No demuestra nada nuevo: muestra que las implementaciones se comportan como dice el análisis, y dónde y por qué las mediciones se apartan de él.
+
+\subsection{Método}\label{sec:exp-metodo}
+
+\textbf{Cómo se reproducen.} Todo sale de correr, desde la raíz del repositorio,
+\begin{center}
+\texttt{python experimentos.py}\qquad (o \texttt{python experimentos.py -{}-solo e3 e4} para algunos)
+\end{center}
+Cada experimento escribe en \texttt{resultados\_experimentos/} sus datos (\texttt{.csv}), sus ajustes y los datos de la máquina (\texttt{.json}) y sus gráficas; \texttt{resumen.json} reúne todos los ajustes. Con \texttt{-{}-rapido} se usan tamaños pequeños, solo para comprobar que todo corre. Las cifras de esta sección son las de la corrida completa en \ExpMaquina.
+
+\textbf{Instancias.} Las instancias se generan con \texttt{src/ada/sinteticas.py}. Cada generador usa su propio generador de números aleatorios con una semilla fija (la base es \ExpSemilla), así que la misma semilla da exactamente la misma instancia en cualquier máquina. Hay familias al azar (cadenas, grafos por capas, ramas sin cruce, coberturas) y familias construidas a propósito: el peor caso del voraz y las familias donde el voraz queda lejos del óptimo.
+
+\textbf{Qué se mide.} Solo el algoritmo: la instancia se arma antes y fuera del tiempo medido. El reloj es \texttt{time.perf\_counter}. Mientras se mide se apaga el recolector de basura de Python, para que no se active en medio de una medición. Si una llamada dura menos de $2$~ms, se repite en un ciclo interno hasta superar ese tiempo y se divide, porque el reloj no resuelve bien intervalos tan cortos. Cada medición se repite \ExpRepeticiones{} veces y se reporta el \emph{mínimo}: lo que hace variar las repeticiones (otros programas, la caché, el sistema operativo) solo puede hacer más lento al algoritmo, nunca más rápido. La mediana también queda en el \texttt{.csv}.
+
+\textbf{Cómo se lee una pendiente.} Si $T(x)\approx C\,x^{p}$, entonces $\log T\approx\log C+p\log x$: en escala log-log la nube es una recta de pendiente $p$. Se ajusta esa recta por mínimos cuadrados y se reportan $p$ y $R^2$ (qué tan recta queda la nube; $1$ es una recta perfecta). La pendiente se compara con el exponente que predice el análisis. Cuando el tiempo tiene términos de orden menor, en tamaños pequeños pesan más y bajan la pendiente; por eso también se reporta la pendiente de los últimos tres puntos, que se acerca más al régimen asintótico.
+
+\textbf{Conteos que no dependen del reloj.} El tiempo cambia de una corrida a otra; los conteos no. En el voraz se cuentan las veces que el ciclo interno recorre una categoría, con una lista que suma cada elemento visitado (sin tocar el algoritmo), y las líneas de Python ejecutadas, con \texttt{sys.settrace}. Dos corridas dan exactamente los mismos conteos.
+
+\subsection{Calibración del método (e0)}\label{sec:exp-e0}
+
+Antes de creerle a una pendiente hay que ver que el método recupera pendientes conocidas en la misma máquina. e0 mide una función lineal, una cuadrática y el ordenamiento de Python ($n\log n$), y obtiene las pendientes \EceroLineal, \EceroCuadratica{} y \EceroOrdenar{}, con $R^2\ge\EceroRdosMin$ (Figura~\ref{fig:e0}). En los tamaños usados, $n\log n$ da una pendiente local entre $1$ y $1{,}2$. El método distingue bien los exponentes que interesan en este proyecto.
+
+\begin{figure}[ht]
+\centering
+\FiguraExp{e0_calibracion}{0.62\textwidth}
+\caption{e0: tiempo mínimo contra $n$ para funciones de complejidad conocida. Las líneas discontinuas son los ajustes.}
+\label{fig:e0}
+\end{figure}
+
+% Experimentos de A (e1, e2, e5-e8): Parte 1, variante 2 y variante 3.
+\InputIfFileExists{seccion_experimentos_a}{}{}
+
+\subsection{Voraz de cobertura: tiempo y conteo de líneas (e3)}\label{sec:exp-e3}
+
+Se mide el voraz de la Parte~2 (Algoritmo~\ref{alg:voraz}) y el voraz ponderado de la variante~1 (Algoritmo~\ref{alg:voraz-ponderado}). El análisis da $T(n,r)=O\bigl(n\cdot r\cdot\min(n,r)\bigr)$ para los dos (Secciones~\ref{sec:p2-ef} y~\ref{sec:v1-ef}).
+
+\textbf{Instancias de peor caso.} Las primeras $\lfloor r/2\rfloor$ categorías forman un bloque que contienen \emph{todos} los candidatos, y las demás se reparten en $m=\min(n,\,r-\lfloor r/2\rfloor)$ bloques propios. El voraz elige primero un candidato con bloque propio y desde ahí a cada uno solo le queda su bloque, así que hace $m$ vueltas y en cada una revisa $n$ listas de tamaño al menos $r/2$: el término $p\,s$ del análisis llega a $\Theta(n\cdot r\cdot\min(n,r))$. Con costos iguales, el voraz ponderado elige lo mismo (Observación~\ref{obs:v1-iguales}). Se hacen tres barridos, cada uno con la pendiente que predice el análisis:
+\begin{itemize}[nosep]
+  \item $n=64,\dots,4096$ con $r=64$ fijo: como $n\ge r$, $T\propto n$ y la pendiente esperada es $1$;
+  \item $r=16,\dots,512$ con $n=1024$ fijo: como $r\le n/2$, $T\propto r^2$ y la esperada es $2$;
+  \item $n=r=16,\dots,1024$: $T\propto n^3$ y la esperada es $3$.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& & \multicolumn{2}{c}{Pendiente medida (global / últimos 3)} \\
+\cmidrule(l){3-4}
+Barrido del peor caso & Esperada & Voraz Parte~2 & Voraz ponderado (V1)\\
+\midrule
+$n$ con $r$ fijo & 1 & \EtresCardN{} / \EtresCardNUlt & \EtresPondN{} / \EtresPondNUlt\\
+$r$ con $n$ fijo & 2 & \EtresCardR{} / \EtresCardRUlt & \EtresPondR{} / \EtresPondRUlt\\
+$n=r$ & 3 & \EtresCardNR{} / \EtresCardNRUlt & \EtresPondNR{} / \EtresPondNRUlt\\
+\midrule
+Tiempo contra $n\,r\min(n,r)$ (todos) & 1 & \EtresCardModelo & \EtresPondModelo\\
+Líneas contra $n\,r\min(n,r)$ & 1 & \EtresCardLineas & \EtresPondLineas\\
+Casos al azar ($r=n/10$) contra $n$ & $\le 3$ & \EtresCardAzar & \EtresPondAzar\\
+\bottomrule
+\end{tabular}
+\caption{e3: pendientes en log-log. ``Últimos 3'' es el ajuste con los tres puntos más grandes del barrido.}
+\label{tab:e3}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{0.49\textwidth}\centering\FiguraExp{e3_barridos_cardinal}{\textwidth}\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering\FiguraExp{e3_barridos_ponderado}{\textwidth}\end{minipage}\\[0.6em]
+\begin{minipage}{0.49\textwidth}\centering\FiguraExp{e3_modelo}{\textwidth}\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering\FiguraExp{e3_lineas}{\textwidth}\end{minipage}
+\caption{e3. Arriba: los tres barridos del peor caso para cada voraz. Abajo: el tiempo y las líneas ejecutadas contra $n\cdot r\cdot\min(n,r)$.}
+\label{fig:e3}
+\end{figure}
+
+\textbf{Lectura.}
+\begin{itemize}[nosep]
+  \item \emph{Los exponentes coinciden con el análisis.} En los barridos de $r$ y de $n=r$ la pendiente global queda algo por debajo de $2$ y de $3$, y la de los últimos tres puntos se acerca: \EtresCardRUlt{} y \EtresCardNRUlt{} en el voraz de la Parte~2, \EtresPondRUlt{} y \EtresPondNRUlt{} en el ponderado. La razón está en la fórmula de la Sección~\ref{sec:p2-ef}: además del término dominante $\alpha\,p\,s$ hay un término $\beta\,p\,n$ (recorrer los $n$ candidatos en cada vuelta) y la comprobación de factibilidad, $O(s)$. Con $r$ pequeño esos términos pesan y aplanan la recta; al crecer $r$ dejan de importar.
+  \item \emph{El tiempo es proporcional al modelo.} Juntando los tres barridos, el tiempo contra $n\cdot r\cdot\min(n,r)$ da pendiente \EtresCardModelo{} y \EtresPondModelo{} con $R^2\approx\EtresModeloRdos$: una sola recta explica todos los puntos.
+  \item \emph{Los conteos confirman el análisis sin depender del reloj.} El ciclo interno contado coincide \emph{exactamente} con la fórmula del trabajo del peor caso en los \EtresPuntosConteo{} puntos donde se contó. Las líneas de Python ejecutadas crecen con pendiente \EtresCardLineas{} y \EtresPondLineas{} contra el modelo, por debajo de $1$ por los mismos términos de orden menor, y dan lo mismo en cada corrida.
+  \item \emph{El barrido de $n$ tiene un salto que no es del algoritmo.} Su pendiente global es \EtresCardN{} y \EtresPondN{}, pero entre $n=1024$ y $n=2048$ la pendiente local cae a la mitad y después vuelve a $1$, de modo que la de los últimos tres puntos queda en \EtresCardNUlt{} y \EtresPondNUlt. El trabajo del ciclo interno en esos puntos, que no depende del reloj, se multiplica por $2{,}01$ a $2{,}03$ cada vez que $n$ se duplica (fórmula del peor caso, comprobada contra el contador). La explicación más probable es la máquina: el procesador combina núcleos de rendimiento y núcleos de eficiencia, y Windows puede mover el programa de un tipo de núcleo a otro entre mediciones. Por eso en ese barrido se lee la pendiente global y no la de los últimos tres puntos.
+  \item \emph{El caso al azar queda muy por debajo del peor caso.} Con $r=n/10$ el peor caso crecería como $n^3$; al azar la pendiente es \EtresCardAzar{} y \EtresPondAzar, porque cada elección cubre varias categorías y el voraz da pocas vueltas. La cota $O(n\cdot r\cdot\min(n,r))$ es de peor caso y la familia construida muestra que se alcanza.
+\end{itemize}
+La corrida completa de e3 tarda unos \EtresSegundos~s.
+
+\subsection{La cota $H(d)$ del voraz (e4)}\label{sec:exp-e4}
+
+Se comprueba la garantía $|J_g|\le H(d)\,|J^*|$ del Teorema~\ref{teo:cota} (sin costos) y $a(J_g)\le H(d)\,a(J^*)$ del Teorema~\ref{teo:v1-cota} (con costos). El óptimo se calcula con el código del verificador, que es aparte de los algoritmos: programación dinámica sobre las categorías cubiertas o enumeración de subconjuntos, la que salga más barata. Las comparaciones contra la cota se hacen con fracciones exactas.
+
+\textbf{Instancias al azar.} $2\cdot\EcuatroInstancias$ instancias con $r$ entre $2$ y $10$, $n$ entre $2$ y $14$ y conjuntos de tamaño entre $1$ y $\lceil r/2\rceil$; la mitad sin costos (Parte~2) y la mitad con costos entre $1$ y $20$ (variante~1).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& Violaciones & Voraz $=$ óptimo & Razón máx. & Razón media\\
+\midrule
+Sin costos (Parte~2) & \EcuatroViolaciones & \EcuatroSinOptimo\,\% & \EcuatroSinMax & \EcuatroSinMedia\\
+Con costos (variante~1) & \EcuatroViolaciones & \EcuatroConOptimo\,\% & \EcuatroConMax & \EcuatroConMedia\\
+\bottomrule
+\end{tabular}
+\caption{e4: razón entre el voraz y el óptimo en \EcuatroInstancias{} instancias al azar de cada tipo.}
+\label{tab:e4}
+\end{table}
+
+\textbf{Familias que muestran que la cota es ajustada.} En la familia del Ejemplo~\ref{ej:v1-ajustada}, con $k$ categorías, el voraz ponderado paga $L\,H(k)$ y el óptimo $L+1$, con $L=k!$. La razón medida es $\frac{L}{L+1}H(k)$, que para $k=10$ coincide con $H(10)\approx 2{,}929$ en las seis cifras reportadas. En la familia clásica para el voraz sin costos, el voraz usa $m-1$ interacciones y el óptimo $2$, con $r=2(2^m-2)$ categorías: la razón crece como $\tfrac12\log_2 r$ y llega a $3{,}5$ con $r=508$, siempre por debajo de su $H(d)$ (Figura~\ref{fig:e4}).
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{0.49\textwidth}\centering\FiguraExp{e4_cota}{\textwidth}\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering\FiguraExp{e4_adversa_cardinal}{\textwidth}\end{minipage}
+\caption{e4. Izquierda: razón máxima observada para cada $d$ y la familia ajustada, contra la curva $H(d)$ (línea negra). Derecha: familia clásica sin costos; la razón crece con $\log r$ sin pasar de $H(d)$.}
+\label{fig:e4}
+\end{figure}
+
+\textbf{Lectura.} No hubo ninguna violación de la cota. En instancias al azar el voraz suele quedar muy cerca del óptimo (razón media \EcuatroSinMedia{} y \EcuatroConMedia), y lejos de la cota en el peor de los casos observados. Con costos acierta menos veces (\EcuatroConOptimo\,\% contra \EcuatroSinOptimo\,\%), porque elegir por costo por categoría puede llevar a pagar varias auditorías baratas donde una más cara cubría todo, como en el Ejemplo~\ref{ej:v1-ajustada}. Las familias construidas muestran que esa diferencia puede llegar a casi $H(d)$ veces el óptimo, pero no más.
+
+\subsection{Resumen y límites}\label{sec:exp-resumen}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+Exp. & Qué se comprueba & Esperado & Obtenido\\
+\midrule
+e0 & El método recupera pendientes conocidas & 1, 2 y $\approx 1{,}1$ & \EceroLineal, \EceroCuadratica{} y \EceroOrdenar\\
+e3 & Voraz (Parte~2 y V1): $T=O(n\,r\min(n,r))$ en el peor caso & 1, 2 y 3 por barrido & $\approx 1{,}1$; \EtresCardRUlt{} y \EtresPondRUlt; \EtresCardNRUlt{} y \EtresPondNRUlt{} (últimos 3)\\
+e3 & Conteo del ciclo interno & igual a la fórmula & igual en los \EtresPuntosConteo{} puntos\\
+e4 & Cota $H(d)$ sin y con costos & 0 violaciones & \EcuatroViolaciones{} violaciones; razón media \EcuatroSinMedia{} y \EcuatroConMedia\\
+e4 & La cota es ajustada (con costos) & razón $\to H(k)$ & $2{,}929$ con $k=10$ ($H(10)\approx 2{,}929$)\\
+\ifdefined\FilasResumenA\FilasResumenA\fi
+\bottomrule
+\end{tabular}
+\caption{Resumen de la validación experimental.}
+\label{tab:exp-resumen}
+\end{table}
+
+\textbf{Límites de la evidencia.}
+\begin{itemize}[nosep]
+  \item Una pendiente medida no demuestra una cota $O$: solo muestra que, en los tamaños probados, el tiempo crece como predice el análisis. Las demostraciones son las de las secciones anteriores.
+  \item Los tiempos dependen de la máquina y del intérprete; sirven para comparar tamaños entre sí, no como valores absolutos. Los conteos sí son exactos y se repiten igual en cualquier máquina.
+  \item Las instancias al azar son pequeñas porque el óptimo se calcula exhaustivamente; la cota se comprueba ahí y en las familias construidas, que cubren los peores casos conocidos.
+\end{itemize}

@@ -1,0 +1,258 @@
+% =====================================================================
+% Variante 1: auditoría con costos (responsable B). Se incluye desde Informe_Tecnico.tex con \input.
+% =====================================================================
+\providecommand{\AUDC}{\textsf{AUDC-DEC}}
+
+\section{Variante 1: auditoría con costos}\label{sec:v1}
+
+En la Parte~2 todas las auditorías cuestan lo mismo y se minimiza cuántas se hacen. En la práctica auditar una interacción larga cuesta más que auditar una corta. La variante~1 le asigna a cada interacción $j$ un costo de auditoría $a_j$ y busca la cobertura más barata. Con todos los $a_j=1$ se recupera exactamente la Parte~2.
+
+\subsection{Formalización}\label{sec:v1-form}
+
+\textbf{Entrada.}
+\begin{itemize}[nosep]
+  \item Un entero $r\ge 1$ y el universo de categorías $U=\{1,2,\dots,r\}$.
+  \item Una familia $S_1,\dots,S_n$ con $S_j\subseteq U$, igual que en la Parte~2.
+  \item Costos enteros $a_j\ge 0$, uno por interacción.
+\end{itemize}
+
+\textbf{Salida.} Un conjunto $J\subseteq[n]$ de interacciones a auditar.
+
+\textbf{Restricción.} $\bigcup_{j\in J}S_j=U$ (toda categoría queda revisada).
+
+\textbf{Objetivo.} Minimizar el costo total $a(J)=\sum_{j\in J}a_j$.
+
+\textbf{Datos del archivo.} En cada etapa, $a_j$ es el \texttt{costo} de la variación de auditoría con identificador \texttt{completa}; si la etapa no la trae, se usa el campo \texttt{costo\_auditoria}. Debe ser un entero mayor o igual que cero. Si alguna etapa no trae costo, la variante no aplica a ese caso y el programa lo informa sin error, porque el caso sigue sirviendo para la Parte~2.
+
+\textbf{Factibilidad.} Los costos no cambian qué conjuntos son coberturas, así que la condición es la misma de la Parte~2: existe solución si y solo si $\bigcup_{j=1}^{n}S_j=U$, y se comprueba en $O(r+s)$ con $s=\sum_j|S_j|$.
+
+\textbf{Qué se pondera.} Se ponderan las interacciones y no las categorías. Si las categorías tuvieran pesos distintos pero hubiera que cubrirlas todas, cualquier cobertura cubriría el mismo peso total, y los pesos no cambiarían cuál es la mejor. El costo de auditar, en cambio, sí distingue una cobertura de otra.
+
+\textbf{Tamaño de la entrada.} Además de los $n$ conjuntos sobre $r$ categorías, ahora hay $n$ números. Los algoritmos de esta sección solo los suman y los multiplican por enteros menores o iguales que $r$, y nunca usan su \emph{valor} para decidir cuántas operaciones hacer. A diferencia de la Parte~1, el tiempo no depende de lo grandes que sean los $a_j$, salvo por el costo de cada suma o producto, que es $O(1)$ con enteros de tamaño de palabra.
+
+\begin{definicion}[\AUDC]
+Dados $r$, $S_1,\dots,S_n$, costos $a_1,\dots,a_n$ y un entero $k\ge 0$: ¿existe $J\subseteq[n]$ con $\bigcup_{j\in J}S_j=U$ y $a(J)\le k$?
+\end{definicion}
+
+\begin{lema}
+$\AUDC$ es $\NP$-completo, y hallar la cobertura de costo mínimo es $\NP$-difícil.
+\end{lema}
+\begin{proof}
+\emph{Está en $\NP$:} el certificado es $J$; se suman sus costos en $O(n)$ y se revisa la cobertura en $O(n\cdot r)$, como en la Parte~2.
+
+\emph{Es $\NP$-difícil:} se reduce $\AUD\pol\AUDC$ dejando los conjuntos y el umbral $k$ iguales y poniendo $a_j=1$ para todo $j$, en tiempo $O(n)$. Con costos unitarios, $a(J)=|J|$, así que una instancia es SÍ en \AUD{} si y solo si su imagen es SÍ en \AUDC{}. Como \AUD{} es $\NP$-completo (corolario del Teorema~\ref{teo:p2}), \AUDC{} también es $\NP$-difícil.
+\end{proof}
+
+\subsection{Algoritmo voraz ponderado}\label{sec:v1-voraz}
+
+\textbf{Idea.} Mientras falten categorías, elegir la interacción que cubre las categorías nuevas más baratas: la de menor \emph{costo por categoría nueva}
+\[
+\rho_j=\frac{a_j}{g_j},\qquad g_j=|S_j\setminus\text{cubiertas}| .
+\]
+Las interacciones con $g_j=0$ no aportan nada (su $\rho_j$ sería infinito) y no se consideran.
+
+\textbf{Comparación sin decimales.} Para $g_j,g_k>0$,
+\[
+\frac{a_j}{g_j}<\frac{a_k}{g_k}\iff a_j\,g_k<a_k\,g_j ,
+\]
+así que se comparan productos de enteros y nunca se divide. No hay errores de redondeo aunque dos razones se diferencien en la duodécima cifra decimal.
+
+\textbf{Desempate.} Igual que en la Parte~2: entre razones iguales gana la interacción que aparece primero en la entrada, porque solo se cambia de candidata con desigualdad estricta.
+
+\textbf{Preparación.} Si una lista $S_j$ trae una categoría repetida, se deja una sola copia, para no contarla dos veces en $g_j$. Cuesta $O(s)$.
+
+\begin{algorithm}[ht]
+\caption{Voraz ponderado (variante 1). Entrada: $r$, $S_1,\dots,S_n$ sin repetidos y costos $a_1,\dots,a_n$ (instancia factible). Salida: $J$ con $\bigcup_{j\in J}S_j=U$. Solo cambian las líneas 7 y 13 respecto del Algoritmo~\ref{alg:voraz}.}
+\label{alg:voraz-ponderado}
+\small
+\begin{tabular}{@{}r@{\hspace{1em}}l@{}}
+1 & \textbf{para} $k\gets 1$ \textbf{hasta} $r$ \\
+2 & \quad $cubierta[k]\gets\text{falso}$ \\
+3 & \textbf{para} $j\gets 1$ \textbf{hasta} $n$ \\
+4 & \quad $elegida[j]\gets\text{falso}$ \\
+5 & $faltan\gets r$;\quad $J\gets\emptyset$ \\
+6 & \textbf{mientras} $faltan>0$ \\
+7 & \quad $mejor\gets\text{nulo}$;\quad $g^*\gets 0$;\quad $a^\circ\gets 0$ \\
+8 & \quad \textbf{para} $j\gets 1$ \textbf{hasta} $n$ \\
+9 & \quad\quad \textbf{si} $elegida[j]$: pasar al siguiente $j$ \\
+10 & \quad\quad $g\gets 0$ \\
+11 & \quad\quad \textbf{para cada} $k\in S_j$ \\
+12 & \quad\quad\quad \textbf{si no} $cubierta[k]$: $g\gets g+1$ \\
+13 & \quad\quad \textbf{si} $g>0$ \textbf{y} ($mejor=\text{nulo}$ \textbf{o} $a_j\cdot g^*<a^\circ\cdot g$): $mejor\gets j$;\ $g^*\gets g$;\ $a^\circ\gets a_j$ \\
+14 & \quad $elegida[mejor]\gets\text{verdadero}$;\quad $J\gets J\cup\{mejor\}$ \\
+15 & \quad \textbf{para cada} $k\in S_{mejor}$ \\
+16 & \quad\quad \textbf{si no} $cubierta[k]$ \\
+17 & \quad\quad\quad $cubierta[k]\gets\text{verdadero}$;\quad $faltan\gets faltan-1$ \\
+18 & \textbf{devolver} $J$ \\
+\end{tabular}
+\end{algorithm}
+
+En la línea~13, $g^*$ y $a^\circ$ son la ganancia y el costo de la mejor candidata de la vuelta, así que $a_j\cdot g^*<a^\circ\cdot g$ dice exactamente que $\rho_j$ es menor que la razón de la mejor.
+
+\begin{lema}\label{lema:voraz-ponderado}
+Si la instancia es factible, el Algoritmo~\ref{alg:voraz-ponderado} termina, devuelve una cobertura y hace $p\le\min(n,r)$ vueltas.
+\end{lema}
+\begin{proof}
+Es el mismo argumento del Lema~\ref{lema:voraz}. Mientras falte una categoría $k$, alguna interacción no elegida la contiene, así que en la vuelta hay al menos una candidata con $g>0$ y $mejor$ deja de ser nulo. La elegida cubre al menos una categoría nueva, lo que da a lo sumo $r$ vueltas, y nunca se elige dos veces la misma, lo que da a lo sumo $n$.
+\end{proof}
+
+\begin{observacion}\label{obs:v1-iguales}
+Si todos los costos son iguales a un $c>0$, entonces $\rho_j=c/g_j$ y la menor razón es la mayor ganancia, con el mismo desempate: el voraz ponderado elige exactamente lo mismo que el de la Parte~2. Si hay costos cero, $\rho_j=0$ para toda interacción gratuita que aporte algo, así que las gratuitas se eligen primero.
+\end{observacion}
+
+\begin{ejemplo}[caso de la profesora]\label{ej:v1-profe}
+Con $r=12$ categorías, $n=20$ interacciones y los costos de la auditoría completa del archivo ($a_j$ entre $6$ y $8$), el voraz hace cuatro vueltas:
+\begin{center}
+\small
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+Vuelta & Elegida & $a_j$ & Categorías nuevas & $g$ & $\rho=a_j/g$ & Costo acumulado\\
+\midrule
+1 & E01 & 6 & R01, R02, R03, R10 & 4 & $3/2$ & 6\\
+2 & E16 & 7 & R04, R05, R09, R12 & 4 & $7/4$ & 13\\
+3 & E06 & 8 & R07, R08, R11 & 3 & $8/3$ & 21\\
+4 & E13 & 6 & R06 & 1 & $6$ & 27\\
+\bottomrule
+\end{tabular}
+\end{center}
+En la primera vuelta E18 también da $3/2$ y pierde por el desempate. El costo del voraz es $27$. La cobertura más barata es $\{\text{E11},\text{E12},\text{E13},\text{E14}\}$, con costos $6+7+6+7=26$ (Sección~\ref{sec:v1-exacto}). El voraz de la Parte~2, que no mira costos, elige E01, E16, E06 y E03, que suman $29$. Aquí $d=4$ y la garantía del Teorema~\ref{teo:v1-cota} permite hasta $H(4)\cdot 26=\tfrac{25}{12}\cdot 26\approx 54{,}2$.
+\end{ejemplo}
+
+\subsection{Cota de aproximación con costos}\label{sec:v1-cota}
+
+\begin{teorema}[Chvátal, 1979]\label{teo:v1-cota}
+Sean $J^*$ una cobertura de costo mínimo y $J_g$ la que devuelve el Algoritmo~\ref{alg:voraz-ponderado}. Con $d=\max_j|S_j|$,
+\[
+a(J_g)\le H(d)\,a(J^*),\qquad H(d)=1+\tfrac12+\dots+\tfrac1d\le\ln d+1 .
+\]
+\end{teorema}
+\begin{proof}
+\emph{Precios.} Cuando el voraz elige una interacción $j$ que cubre $g_j$ categorías nuevas, a cada una de ellas se le asigna el precio $\mathrm{precio}(e)=a_j/g_j$. Cada categoría recibe precio exactamente una vez (cuando se cubre por primera vez), y la vuelta reparte $a_j$ entre sus $g_j$ categorías nuevas. Sumando sobre todas las vueltas,
+\[
+a(J_g)=\sum_{e\in U}\mathrm{precio}(e).
+\]
+
+\emph{Lo que paga una interacción del óptimo.} Sea $S=S_m$ con $m\in J^*$, de tamaño $t=|S|\le d$. Se ordenan sus categorías $e_1,\dots,e_t$ según la vuelta en que el voraz las cubre (las cubiertas en la misma vuelta, en cualquier orden). Considérese la vuelta en que se cubre $e_q$. Justo antes de esa vuelta siguen sin cubrir al menos $e_q,e_{q+1},\dots,e_t$, es decir, al menos $t-q+1$ categorías de $S$. Hay dos casos:
+\begin{itemize}[nosep]
+  \item Si el voraz elige justamente $m$ en esa vuelta, entonces $\mathrm{precio}(e_q)=a_m/g_m\le a_m/(t-q+1)$, porque $g_m\ge t-q+1$.
+  \item Si elige otra interacción $j$, entonces $m$ no estaba elegida todavía (sus categorías $e_q,\dots,e_t$ seguían sin cubrir) y era candidata con $g_m\ge t-q+1>0$. El voraz eligió la menor razón, así que $\mathrm{precio}(e_q)=a_j/g_j\le a_m/g_m\le a_m/(t-q+1)$.
+\end{itemize}
+Sumando sobre las categorías de $S$:
+\[
+\sum_{e\in S}\mathrm{precio}(e)\le a_m\Bigl(\frac1t+\frac1{t-1}+\dots+\frac11\Bigr)=a_m\,H(t)\le a_m\,H(d).
+\]
+
+\emph{Sumando sobre el óptimo.} Como $J^*$ cubre $U$, cada categoría está en algún $S_m$ con $m\in J^*$, y todos los precios son mayores o iguales que cero porque $a_j\ge 0$. Entonces
+\[
+a(J_g)=\sum_{e\in U}\mathrm{precio}(e)\le\sum_{m\in J^*}\ \sum_{e\in S_m}\mathrm{precio}(e)\le\sum_{m\in J^*}a_m\,H(d)=H(d)\,a(J^*).
+\]
+Si $a(J^*)=0$, la desigualdad dice que el voraz también cuesta $0$, y así ocurre por la Observación~\ref{obs:v1-iguales}: siempre queda una interacción gratuita que aporta algo.
+\end{proof}
+
+La prueba es la del Teorema~\ref{teo:cota} con el precio $a_j/g_j$ en lugar de $1/g_j$. Por eso la cota $H(d)$ de la Parte~2 se conserva al agregar costos.
+
+\begin{ejemplo}[la cota es ajustada]\label{ej:v1-ajustada}
+Sean $k\ge 2$ categorías y $L=k!$. Para $j=1,\dots,k$, la interacción $j$ cubre solo la categoría $j$ y cuesta $L/(k-j+1)$; una última interacción cubre las $k$ y cuesta $L+1$. Antes de la vuelta $j$ faltan $k-j+1$ categorías: la interacción $j$ tiene razón $L/(k-j+1)$ y la grande $(L+1)/(k-j+1)$, que es mayor. El voraz elige siempre la pequeña y paga
+\[
+\frac{L}{k}+\frac{L}{k-1}+\dots+\frac{L}{1}=L\,H(k),
+\]
+mientras que el óptimo es la interacción grande, de costo $L+1$. La razón $\frac{L}{L+1}H(k)$ se acerca a $H(k)$ tanto como se quiera: no se puede garantizar un factor menor que $H(d)$ para este voraz. El caso propio \texttt{13\_auditoria\_con\_costos} es esta familia con $k=4$ y $L=24$: el voraz paga $6+8+12+24=50$ y el óptimo $25$, razón $2\le H(4)\approx 2{,}08$.
+\end{ejemplo}
+
+\subsection{Análisis de eficiencia}\label{sec:v1-ef}
+
+Se usa la misma convención y la misma notación de la Sección~\ref{sec:p2-ef}: $p$ vueltas, $u_t=n-t+1$ interacciones sin elegir en la vuelta $t$, $s_t\le s$ el tamaño total de sus listas y $\sigma_t=|S_{mejor_t}|\le d$. A eso se suma la preparación (quitar repetidos) y la comprobación de factibilidad.
+
+\begin{center}
+\small
+\begin{tabular}{@{}clcl@{}}
+\toprule
+Línea & Instrucción & Costo & Veces\\
+\midrule
+0a & quitar repetidos de cada $S_j$ & $C_{0a}$ & $s+n$\\
+0b & comprobar factibilidad & $C_{0b}$ & $r+s$\\
+1--5 & inicializar $cubierta$, $elegida$, $faltan$, $J$ & $C_1,\dots,C_5$ & $O(n+r)$\\
+6 & \textbf{mientras} $faltan>0$ & $C_6$ & $p+1$\\
+7 & $mejor\gets\text{nulo}$;\ $g^*\gets 0$;\ $a^\circ\gets 0$ & $C_7$ & $p$\\
+8 & \textbf{para} $j\gets 1$ \textbf{hasta} $n$ & $C_8$ & $p(n+1)$\\
+9 & \textbf{si} $elegida[j]$ & $C_9$ & $p\,n$\\
+10 & $g\gets 0$ & $C_{10}$ & $\sum_{t}u_t\le p\,n$\\
+11 & \textbf{para cada} $k\in S_j$ & $C_{11}$ & $\sum_t(s_t+u_t)\le p\,(s+n)$\\
+12 & \textbf{si no} $cubierta[k]$: $g\gets g+1$ & $C_{12}$ & $\sum_t s_t\le p\,s$\\
+13 & comparar $a_j\cdot g^*$ con $a^\circ\cdot g$ y actualizar & $C_{13}$ & $\sum_t u_t\le p\,n$\\
+14 & marcar $elegida[mejor]$; $J\gets J\cup\{mejor\}$ & $C_{14}$ & $p$\\
+15 & \textbf{para cada} $k\in S_{mejor}$ & $C_{15}$ & $\sum_t(\sigma_t+1)\le p\,(d+1)$\\
+16 & \textbf{si no} $cubierta[k]$ & $C_{16}$ & $\sum_t\sigma_t\le p\,d$\\
+17 & $cubierta[k]\gets\text{verdadero}$;\ $faltan\gets faltan-1$ & $C_{17}$ & $r$\\
+18 & \textbf{devolver} $J$ & $C_{18}$ & $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Las líneas~1 a~5 son idénticas a las de la Parte~2 y cuestan $O(n+r)$ en total. La línea~13 hace dos multiplicaciones y una comparación en lugar de una sola comparación, pero sigue siendo una cantidad constante de operaciones: solo cambia la constante $C_{13}$. Sumando costo por veces, con las mismas constantes $\alpha,\beta,\gamma,\delta,\varepsilon,\zeta,\eta$ de la Parte~2 (ahora $\beta$ incluye el nuevo $C_{13}$) y $\theta=C_{0a}+C_{0b}$:
+\[
+T(n,r)\ \le\ \alpha\,p\,s+\beta\,p\,n+\gamma\,p\,d+\delta\,p+\varepsilon\,r+\zeta\,n+\theta\,(n+r+2s)+\eta .
+\]
+Con $p\le\min(n,r)$ (Lema~\ref{lema:voraz-ponderado}), $s\le n\,r$ y $d\le r$, el término dominante sigue siendo el primero:
+\[
+\boxed{T(n,r)=O\bigl(n\cdot r\cdot\min(n,r)\bigr)}
+\]
+Los términos que se agregaron (preparación y factibilidad) son $O(s)\subseteq O(n\cdot r)$ y no cambian el orden. Si los costos no caben en una palabra de máquina, cada producto de la línea~13 cuesta lo que multiplicar un número de $\log_2 a_{\max}$ bits por uno de $\log_2 r$ bits, y la cota se multiplica por ese factor, que es polinomial en el tamaño de la entrada.
+
+\textbf{Mejor caso.} Una interacción lo cubre todo y es la más barata por categoría: $p=1$ y $T=\Theta(n+r+s)$.
+
+\textbf{Memoria.} $O(n+r)$ además de la entrada, igual que en la Parte~2.
+
+\subsection{Solución exacta para comparar}\label{sec:v1-exacto}
+
+Para medir qué tan lejos queda el voraz, y para obtener el costo mínimo $a^*$ que usa la variante~2 (Sección~\ref{sec:v2}), se calcula también la cobertura de costo mínimo con ramificación y acotamiento.
+
+\textbf{Reducción por dominancia.} Si $S_j\subseteq S_k$ y $a_k\le a_j$, la interacción $j$ sobra: en cualquier cobertura que la use se puede cambiar $j$ por $k$ sin dejar categorías sin cubrir y sin aumentar el costo. Se quitan esas interacciones antes de buscar (si dos son idénticas, se queda la primera de la entrada). Cuesta $O(n^2\,r)$ comparando las listas como máscaras de bits.
+
+\textbf{Ramificación.} En cada nodo se toma la categoría pendiente que cubren menos interacciones. Alguna de ellas tiene que estar en la solución, así que se abre una rama por cada una. En la rama $i$ se prohíben las interacciones de las ramas anteriores, de modo que ningún conjunto se explora dos veces.
+
+\begin{lema}[cota inferior]\label{lema:v1-cota-inferior}
+Sean $P$ las categorías pendientes de un nodo y $c$ el costo ya gastado. Toda cobertura que complete el nodo con interacciones permitidas cuesta al menos
+\[
+c+\sum_{e\in P}\ \min\Bigl\{\frac{a_j}{|S_j\cap P|}\ :\ e\in S_j,\ j\text{ permitida}\Bigr\}.
+\]
+\end{lema}
+\begin{proof}
+Sea $K$ un conjunto de interacciones permitidas que cubre $P$. A cada $e\in P$ se le asigna una interacción de $K$ que la contiene. La interacción $j$ recibe a lo sumo $|S_j\cap P|$ categorías, así que $a_j\ge\sum_{e\text{ asignada a }j}\frac{a_j}{|S_j\cap P|}$. Sumando sobre $K$, $a(K)\ge\sum_{e\in P}\frac{a_{j(e)}}{|S_{j(e)}\cap P|}$, y cada término es al menos el mínimo del enunciado.
+\end{proof}
+
+Si $c$ más esa cota ya iguala o supera el costo de la mejor cobertura encontrada, el nodo se poda. Como los costos son enteros, basta con redondear la cota hacia arriba. La primera mejor cobertura es la del voraz.
+
+\textbf{Tope y certificado.} Como las ramas de un nodo no comparten conjuntos, hay a lo sumo un nodo por subconjunto de interacciones, es decir, $2^n$; calcular la cota de un nodo cuesta $O(n\cdot r)$. En el peor caso el método es $O\bigl(2^n\,n\,r\bigr)$, lo esperable para un problema $\NP$-difícil. Por eso hay un tope de nodos (20\,000 por defecto). Si la búsqueda termina antes del tope, la salida dice \texttt{optimo\_probado: true}; si llega al tope, devuelve la mejor cobertura encontrada con \texttt{optimo\_probado: false} y nunca la presenta como óptima.
+
+En el caso de la profesora la búsqueda prueba el óptimo $26$ en $88$ nodos, con $69$ podas, y encuentra la mejora en el nodo $55$.
+
+\subsection{Implementación y verificación}\label{sec:v1-impl}
+
+\textbf{Código.} Todo está en \texttt{src/ada/ponderada.py}: \texttt{voraz\_ponderado} (Algoritmo~\ref{alg:voraz-ponderado}, con traza por vuelta), \texttt{cobertura\_exacta} (ramificación y acotamiento) y \texttt{resolver}/\texttt{resolver\_exacto}, que reciben la instancia leída. El voraz de la Parte~2 (\texttt{auditoria.py}) no se modificó. \texttt{ejecutar\_casos.py} escribe por cada caso \texttt{variante1\_salida.json} (voraz, exacto y comparación) y \texttt{variante1\_traza.json} (las vueltas del voraz y los nodos, podas y mejoras del exacto).
+
+\textbf{Verificador independiente.} \texttt{verificar\_variante1} relee el archivo original con su propio código, recalcula el costo de cada solución, revisa que cubra todas las categorías y calcula el óptimo por un método distinto: programación dinámica sobre los subconjuntos de categorías cubiertas, en $O(2^r\cdot n)$, o enumeración de los $2^n$ subconjuntos de interacciones si eso sale más barato. Con ese óptimo comprueba que el exacto lo alcance cuando dice estar probado y que el voraz cumpla $a(J_g)\le H(d)\,a(J^*)$ con fracciones exactas.
+
+\textbf{Pruebas.} Además de las pruebas automáticas del repositorio, se compararon el voraz y el exacto contra fuerza bruta en $30\,000$ instancias al azar (incluidos costos cero, costos de $10^{15}$, listas con categorías repetidas y la familia del Ejemplo~\ref{ej:v1-ajustada}). En todas, el exacto dio el óptimo y el voraz cumplió la cota.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+Caso & $n$ & $r$ & $d$ & Voraz & Exacto & Óptimo probado\\
+\midrule
+Profesora (\texttt{entrada\_G3\_mochila\_20\_nodos}) & 20 & 12 & 4 & 27 & 26 & sí (88 nodos)\\
+Monitor (\texttt{variante\_1}) & 10 & 8 & 3 & 14 & 13 & sí\\
+\texttt{02\_voraz\_no\_optimo} & 3 & 6 & 4 & 18 & 13 & sí\\
+\texttt{04\_rutas\_paralelas\_20} & 20 & 12 & 4 & 27 & 22 & sí\\
+\texttt{06\_cadena\_200} & 200 & 30 & 6 & 38 & 35 & sí (16\,389 nodos)\\
+\texttt{07\_cadena\_500} & 500 & 60 & 8 & 61 & 61 & no (tope de 20\,000)\\
+\texttt{13\_auditoria\_con\_costos} & 6 & 4 & 4 & 50 & 25 & sí\\
+\bottomrule
+\end{tabular}
+\caption{Variante 1 en los casos donde el voraz y el exacto difieren o el tamaño es grande. En los demás casos propios el voraz da el óptimo; \texttt{08\_infactible} se reporta como infactible en la variante~1 igual que en la Parte~2. Todos pasan el verificador independiente.}
+\label{tab:v1}
+\end{table}
+
+En todos los casos de la Tabla~\ref{tab:v1} el voraz queda dentro de su garantía; la razón más alta es la del caso \texttt{13}, que está construido para eso (Ejemplo~\ref{ej:v1-ajustada}). En \texttt{07\_cadena\_500} el exacto llega al tope sin mejorar al voraz, y la salida lo marca como no probado.

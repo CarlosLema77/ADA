@@ -6,11 +6,13 @@
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs,array,enumitem}
 \usepackage{algorithm}
+\usepackage{graphicx}
 \usepackage[margin=2.5cm]{geometry}
 
 % Sin babel-spanish en este sistema: nombres en español definidos a mano.
 % Sin patrones de silabeo en español, se usa texto alineado a la izquierda.
 \renewcommand{\tablename}{Tabla}
+\renewcommand{\figurename}{Figura}
 \renewcommand{\proofname}{Demostración}
 \raggedright
 \emergencystretch=2em
@@ -40,11 +42,11 @@
 \newcommand{\pol}{\le_p}
 \input{tablas_resultados.tex}
 
-\title{Informe técnico: primera entrega\\[0.3em]
+\title{Informe técnico: segunda entrega\\[0.3em]
 \large Proyecto de Análisis y Diseño de Algoritmos 2026-B, Grupo 3 (Ruta)}
 \author{Alejandro Duque Muñoz \and Carlos Felipe Lema Ríos\\[0.3em]
 Universidad de Caldas}
-\date{6 de noviembre de 2026}
+\date{diciembre de 2026}
 
 \begin{document}
 \maketitle
@@ -52,21 +54,26 @@ Universidad de Caldas}
 % =====================================================================
 \section{Introducción}
 
-Este informe formaliza los dos problemas del proyecto y demuestra que ambos son difíciles.
+Este informe estudia los dos problemas del proyecto y tres variantes de ellos:
 
 \begin{itemize}[nosep]
-  \item \textbf{Parte 1: aceleración de una cadena de etapas con presupuesto.} Se decide qué etapas acelerar, sin pasar de un presupuesto, para que la cadena termine lo antes posible.
-  \item \textbf{Parte 2: cobertura mínima de auditoría.} Se escoge el menor número de interacciones que hay que auditar para que todas las categorías de riesgo queden revisadas.
+  \item \textbf{Parte 1: aceleración de una cadena de etapas con presupuesto} (Sección~\ref{sec:p1}). Se decide qué etapas acelerar, sin pasar de un presupuesto, para que la cadena termine lo antes posible.
+  \item \textbf{Parte 2: cobertura mínima de auditoría} (Sección~\ref{sec:p2}). Se escoge el menor número de interacciones que hay que auditar para que todas las categorías de riesgo queden revisadas.
+  \item \textbf{Variante 1: auditoría con costos} (Sección~\ref{sec:v1}). Como la Parte~2, pero cada auditoría tiene un costo y se busca la cobertura más barata.
+  \item \textbf{Variante 2: un solo presupuesto} (Sección~\ref{sec:v2}). El mismo presupuesto paga la auditoría y la aceleración.
+  \item \textbf{Variante 3: rutas paralelas} (Sección~\ref{sec:v3}). La Parte~1 en un flujo con ramas que corren en paralelo, donde la duración es la de la ruta más larga.
 \end{itemize}
 
-Para cada parte se fijan la entrada, la salida, las restricciones y el objetivo. Después se define la versión de decisión del problema, se demuestra que está en $\NP$ y se demuestra que es $\NP$-difícil mediante una reducción polinomial desde un problema $\NP$-completo conocido. En las dos partes la reducción va \emph{desde} el problema conocido \emph{hacia} el nuestro.
+Para las dos partes se fijan la entrada, la salida, las restricciones y el objetivo, se define la versión de decisión, se demuestra que está en $\NP$ y que es $\NP$-difícil mediante una reducción polinomial desde un problema $\NP$-completo conocido (en las dos, la reducción va \emph{desde} el problema conocido \emph{hacia} el nuestro), y se da un algoritmo con su análisis de corrección y de eficiencia. Para cada variante se explica qué cambia en la formalización, se da un algoritmo exacto y uno rápido, y se analiza cuánto puede perder el rápido.
 
-Este informe corresponde a la versión \texttt{\VersionEntrega} del repositorio, que contiene el código, los casos y los resultados citados en la Sección~\ref{sec:resultados}.
+Después viene la evidencia. La Sección~\ref{sec:experimentos} mide los algoritmos con instancias generadas y compara cómo crece el tiempo con lo que predice el análisis. La Sección~\ref{sec:resultados} muestra qué responde cada algoritmo en el caso de la profesora, en los casos propios y en los del monitor. La Sección~\ref{sec:conclusiones} resume lo aprendido.
+
+Este informe corresponde a la versión \texttt{\VersionEntrega} del repositorio, que contiene el código, los casos y los resultados citados. El manual técnico explica cómo está hecho el programa y cómo usarlo.
 
 \textbf{Notación.} $[n]=\{1,2,\dots,n\}$. Se escribe $A\pol B$ cuando el problema $A$ se reduce en tiempo polinomial al problema $B$: si $B$ se resolviera en tiempo polinomial, $A$ también.
 
 % =====================================================================
-\section{Parte 1: aceleración de una cadena con presupuesto}
+\section{Parte 1: aceleración de una cadena con presupuesto}\label{sec:p1}
 
 \subsection{Formalización}
 
@@ -374,7 +381,7 @@ Es exponencial en el peor caso, como corresponde a un problema $\NP$-difícil. E
 El programa decide solo qué método usar: si el flujo es una cadena aplica el Algoritmo~\ref{alg:dp}; si no, ramificación y acotamiento.
 
 % =====================================================================
-\section{Parte 2: cobertura mínima de auditoría}
+\section{Parte 2: cobertura mínima de auditoría}\label{sec:p2}
 
 \subsection{Formalización}
 
@@ -395,7 +402,7 @@ El programa decide solo qué método usar: si el flujo es una cadena aplica el A
 \forall k\in U:\ \sum_{j\,:\,k\in S_j}y_j\ge 1 .
 \]
 
-\textbf{Objetivo.} Minimizar $|J|=\sum_{j=1}^{n}y_j$.
+\textbf{Objetivo.} Minimizar $|J|=\sum_{j=1}^{n}y_j$. Todas las auditorías cuentan igual; si cada una tiene su propio costo, el problema es la variante~1 (Sección~\ref{sec:v1}).
 
 \textbf{Condición de factibilidad.} Existe al menos una solución si y solo si $\bigcup_{j=1}^{n}S_j=U$. Si se cumple, $J=[n]$ ya es una solución, así que existe un óptimo. Si no se cumple, alguna categoría $k$ no aparece en ningún $S_j$ y ninguna auditoría la cubre. Esta condición se comprueba antes de correr cualquier algoritmo: se marca en un arreglo de $r$ posiciones cada categoría que aparece en algún $S_j$ y después se listan las no marcadas. Cuesta $O(r+s)$ con $s=\sum_j|S_j|\le n\cdot r$, es decir, $O(n\cdot r)$.
 
@@ -600,111 +607,26 @@ El término dominante es el primero, y por lo tanto
 \[
 \boxed{T(n,r)=O\bigl(n\cdot r\cdot\min(n,r)\bigr)\subseteq O(n\cdot r^{2})}
 \]
-En términos del tamaño total $s$ de los conjuntos, la cota es $O\bigl(\min(n,r)\,(n+s)\bigr)$. Es una cota superior; no se afirma que sea ajustada para toda entrada.
+En términos del tamaño total $s$ de los conjuntos, la cota es $O\bigl(\min(n,r)\,(n+s)\bigr)$. Es una cota de peor caso, y hay entradas que la alcanzan: en las instancias de peor caso de la Sección~\ref{sec:exp-e3} el voraz hace $\min(n,\,r-\lfloor r/2\rfloor)$ vueltas y en cada una revisa las listas de los candidatos no elegidos, cada una con al menos $\lfloor r/2\rfloor$ categorías, así que hace $\Theta\bigl(n\cdot r\cdot\min(n,r)\bigr)$ pasos. El experimento de esa sección lo confirma contando las vueltas del ciclo interno.
 
 \textbf{Mejor caso.} La primera interacción cubre todo: $p=1$ y $T(n,r)=\Theta(n+r+s)$, porque aun así se revisan todos los candidatos en la primera vuelta. La comprobación de factibilidad cuesta $O(r+s)$ y queda absorbida.
 
 \textbf{Memoria.} Los arreglos $cubierta$ y $elegida$ ocupan $O(r+n)$, además de la propia entrada.
 
 
+\input{seccion_variante1}
 \input{seccion_variante2}
 \input{seccion_variante3}
-% =====================================================================
-\section{Resultados}\label{sec:resultados}
-
-\subsection{Cómo se obtuvieron}
-
-Todos los resultados salen de ejecutar, desde la raíz del repositorio y sin editar el código,
-\begin{center}
-\texttt{python ejecutar\_casos.py}\qquad y\qquad \texttt{python ejecutar\_casos.py casos\_propios -{}-salida resultados\_propios}
-\end{center}
-con la versión \texttt{\VersionEntrega} y Python \VersionPython. Para cada caso el programa guarda la salida, el tiempo y la traza en \texttt{resultados/caso\_XX\_<nombre>/}, y corre verificadores independientes que releen el archivo original y recalculan todo desde cero. El tiempo es el del algoritmo solo (sin leer el archivo ni escribir resultados), con la mediana de varias repeticiones; depende de la máquina, así que sirve para comparar entre casos y no como valor absoluto.
-
-\subsection{Caso de la profesora}
-
-El archivo \NombreCasoProfe{} tiene 20 etapas en cadena, $B=72$ y 12 categorías de riesgo. La Tabla~\ref{tab:profe} resume la salida y el tiempo; las Tablas~\ref{tab:trazadp} y~\ref{tab:trazavoraz} son las trazas.
-
-\begin{table}[ht]
-\centering
-\small
-\TablaProfe
-\caption{Salida y tiempo de la solución base sobre el caso de la profesora.}
-\label{tab:profe}
-\end{table}
-
-\begin{table}[ht]
-\centering
-\small
-\TablaTrazaDP
-\caption{Traza de la reconstrucción del DP en el caso de la profesora, de la última etapa a la primera. La columna $b$ antes es el presupuesto que queda al llegar a la etapa; $DP[i][b]$ es el ahorro óptimo con las etapas hasta esa y ese presupuesto. La tabla completa de $21\times 73$ celdas está en \texttt{parte1\_traza.json}.}
-\label{tab:trazadp}
-\end{table}
-
-La solución acelera seis etapas y gasta exactamente los $72$ del presupuesto. El verificador independiente probó los $2^{20}$ subconjuntos y confirmó que ninguno logra una duración menor que $446$.
-
-\begin{table}[ht]
-\centering
-\small
-\TablaTrazaVoraz
-\caption{Traza del voraz en el caso de la profesora: orden de elección, categorías nuevas por vuelta y cobertura acumulada de las $r=12$ categorías.}
-\label{tab:trazavoraz}
-\end{table}
-
-El voraz cubre las 12 categorías con 4 interacciones. La enumeración de todas las combinaciones confirma que 4 es el mínimo, así que en este caso el voraz es óptimo.
-
-\subsection{Casos propios}
-
-Los casos de la profesora no cubren flujos con rutas paralelas, cadenas grandes ni instancias infactibles. Por eso se generaron once casos propios con semilla fija (\texttt{generar\_casos.py}); la Tabla~\ref{tab:propios} los resume. En la columna P1, DP es programación dinámica y B\&B es ramificación y acotamiento; ``Nodos'' son los nodos explorados por B\&B.
-
-\begin{table}[ht]
-\centering
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\TablaPropios
-\caption{Casos propios (tiempos: mediana de 5 repeticiones). Todos pasan los verificadores independientes. El caso \texttt{08\_infactible} deja una categoría sin cubrir y la Parte 2 lo reporta como infactible, nombrando la categoría.}
-\label{tab:propios}
-\end{table}
-
-Tres observaciones sobre la tabla. (i) En \texttt{02\_voraz\_no\_optimo} el voraz elige 3 interacciones y el óptimo es 2 (Ejemplo~\ref{ej:voraz}); se cumple la cota $H(d)\,|J^*|$ del Teorema~\ref{teo:cota}. En \texttt{11\_reduccion\_grafo\_5\_vertices} se corre la instancia que produce la reducción del Ejemplo~\ref{ej:p2}: el voraz elige $b$, $c$ y $d$, y la enumeración confirma que el mínimo es $3$. (ii) En \texttt{03\_diamante} acelerar la rama corta no reduce la duración, y el solver general acelera solo la rama crítica. (iii) En \texttt{10\_paralelo\_40\_ancho8} el solver explora unos 50 mil nodos, frente a unos cientos en los casos de 20 y 30 etapas, y tarda alrededor de un segundo. Esa es la parte del costo que puede crecer de forma exponencial en el peor caso.
-
-\subsection{Escala del DP}
-
-El análisis de la Sección~\ref{sec:p1-alg} dice que el tiempo crece como $n\cdot B$. La Tabla~\ref{tab:escala} compara el tiempo medido con el número de celdas de la tabla en las cadenas disponibles.
-
-\begin{table}[ht]
-\centering
-\small
-\TablaEscalaDP
-\caption{Tiempo del DP frente al número de celdas $(n+1)(B+1)$.}
-\label{tab:escala}
-\end{table}
-
-Los nanosegundos por celda se mantienen del mismo orden al pasar de unas mil a unos dos millones y medio de celdas. Esto es coherente con $\Theta(nB)$; no es una demostración, solo una comprobación empírica del análisis.
-
-\subsection{Supuestos y límites de la evidencia}
-
-\begin{itemize}[nosep]
-  \item \textbf{Candidatos a auditar.} La profesora confirmó que cada etapa es un candidato a auditar con su propia lista de riesgos y que se usa la auditoría completa. El programa usa exactamente eso: lee solo \texttt{riesgos\_cubiertos\_auditoria\_completa} e ignora el campo \texttt{variaciones\_auditoria} del archivo.
-  \item \textbf{Casos futuros.} La profesora confirmó que habrá más casos en el mismo formato, posiblemente con más etapas, estaciones o caminos. Por eso el lector valida el archivo con mensajes de error claros, el orden de las etapas sale de \texttt{flujo} y no del orden de la lista, y la Parte 1 resuelve flujos con rutas paralelas. Se desconoce el tamaño máximo de esos casos.
-  \item \textbf{Alcance.} Esta entrega no incluye experimentos de escalamiento sistemáticos, las variantes ni la heurística; quedan para la segunda entrega.
-\end{itemize}
-
-\section{Conclusiones}
-
-Ambas partes del problema son $\NP$-difíciles: la Parte 1 por reducción desde la mochila $0/1$ y la Parte 2 por reducción desde la cobertura de vértices; las dos reducciones son polinomiales y se probaron en los dos sentidos. Sin embargo, esa dificultad se comporta distinto en cada parte.
-
-En la Parte 1 el algoritmo de programación dinámica es exacto y cuesta $\Theta(n\cdot B)$. Es pseudopolinomial: rápido mientras $B$ sea pequeño en valor, e inviable si $B$ crece exponencialmente respecto de su escritura. Cuando el flujo tiene rutas paralelas la estructura de mochila se pierde y se usa un método exacto exponencial en el peor caso, que en los casos probados terminó en tiempos pequeños.
-
-En la Parte 2 el voraz cuesta $O(n\cdot r\cdot\min(n,r))$ y no garantiza el óptimo, pero queda a un factor $H(d)\le\ln r+1$ de él. En el caso de la profesora coincide con el óptimo, y en un caso propio queda a una interacción de distancia.
-
-Quedan pendientes, para la segunda entrega, los experimentos de escalamiento, las variantes y una heurística para flujos grandes.
+\input{seccion_experimentos}
+\input{seccion_resultados}
+\input{seccion_conclusiones}
 
 % =====================================================================
 \section*{Referencias}
 
 \begin{itemize}[leftmargin=1.5em,itemsep=0.3em]
-  \item Cormen, T. H., Leiserson, C. E., Rivest, R. L. y Stein, C. (2022). \emph{Introduction to Algorithms} (4.ª ed.). MIT Press.
   \item Chvátal, V. (1979). A greedy heuristic for the set-covering problem. \emph{Mathematics of Operations Research}, 4(3), 233--235.
+  \item Cormen, T. H., Leiserson, C. E., Rivest, R. L. y Stein, C. (2022). \emph{Introduction to Algorithms} (4.ª ed.). MIT Press.
   \item Dantzig, G. B. (1957). Discrete-variable extremum problems. \emph{Operations Research}, 5(2), 266--288.
   \item De, P., Dunne, E. J., Ghosh, J. B. y Wells, C. E. (1997). Complexity of the discrete time-cost tradeoff problem for project networks. \emph{Operations Research}, 45(2), 302--306.
   \item Garey, M. R. y Johnson, D. S. (1979). \emph{Computers and Intractability: A Guide to the Theory of NP-Completeness}. W. H. Freeman.

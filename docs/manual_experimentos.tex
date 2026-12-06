@@ -1,0 +1,95 @@
+% =====================================================================
+% Manual: validación experimental (responsable B). Se incluye desde Manual_Tecnico.tex.
+% =====================================================================
+\section{Validación experimental}\label{sec:m-exp}
+
+\texttt{experimentos.py} mide los algoritmos con instancias generadas, ajusta cómo crece el tiempo y guarda datos, ajustes y gráficas. La lectura de los resultados está en la sección de validación experimental del informe; aquí se explica cómo usarlo.
+
+\textbf{Requisitos.} Lo mismo que el programa principal. \texttt{matplotlib} solo hace falta para las gráficas: sin él, los experimentos corren igual, escriben los \texttt{.csv} y \texttt{.json} y anotan en el \texttt{.json} que no hubo gráficas.
+
+\subsection{Cómo correrlo}
+
+\begin{Verbatim}
+python experimentos.py               # todos, con los tamaños completos
+python experimentos.py --lista       # qué experimentos hay
+python experimentos.py --solo e3 e4  # solo algunos
+python experimentos.py --rapido      # prueba en segundos que todo corre
+\end{Verbatim}
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{10.4cm}@{}}
+\toprule
+Opción & Qué hace\\
+\midrule
+\texttt{-{}-solo e0 e3 \dots} & corre solo esos experimentos (los demás que ya estaban en \texttt{resumen.json} se conservan)\\
+\texttt{-{}-rapido} & tamaños pequeños y 3 repeticiones; sirve para probar, no para el informe\\
+\texttt{-{}-repeticiones N} & repeticiones por medición (por defecto 7)\\
+\texttt{-{}-semilla S} & semilla base de las instancias al azar (por defecto 2026)\\
+\texttt{-{}-salida carpeta} & dónde se guardan los resultados (por defecto \texttt{resultados\_experimentos/})\\
+\texttt{-{}-sin-graficas} & no dibuja aunque \texttt{matplotlib} esté instalado\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Un experimento desconocido o una \texttt{-{}-salida} que apunta a un archivo terminan con código~2 y un mensaje claro.
+
+\subsection{Qué escribe}
+
+Por cada experimento \texttt{eN}, en la carpeta de salida:
+\begin{itemize}[nosep]
+  \item \texttt{eN.csv}: una fila por medición (tamaños, tiempo mínimo y mediano en segundos, repeticiones y, según el experimento, conteos);
+  \item \texttt{eN.json}: los ajustes (pendiente, constante y $R^2$ de cada recta en log-log, con 6 cifras significativas), notas para leer los resultados y los datos de la máquina (versión, Python, sistema, procesador y configuración usada);
+  \item \texttt{eN\_*.pdf} y \texttt{eN\_*.png}: las gráficas. El \texttt{.pdf} no lleva fecha, así que no cambia entre corridas si los datos no cambian.
+\end{itemize}
+Además, \texttt{resumen.json} junta los ajustes de todos los experimentos corridos. Si ese archivo está dañado, se empieza uno nuevo.
+
+\subsection{Experimentos de la Parte 2 y la variante 1}
+
+\begin{center}
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{9.2cm}r@{}}
+\toprule
+Exp. & Qué mide & Duración aprox.\\
+\midrule
+\texttt{e0} & calibración: pendientes de funciones lineal, cuadrática y $n\log n$ & 3 s\\
+\texttt{e3} & voraz de la Parte~2 y voraz ponderado: tiempo en el peor caso (barridos de $n$, de $r$ y de $n=r$), tiempo contra $n\cdot r\cdot\min(n,r)$, conteo del ciclo interno contra la fórmula, líneas ejecutadas y casos al azar & 1 min\\
+\texttt{e4} & cota $H(d)$ sin y con costos en 3000 instancias al azar (óptimo con el código del verificador) y en las familias que la alcanzan & 1 s\\
+\bottomrule
+\end{tabular}
+\end{center}
+Las duraciones son las de la PC de pruebas. \texttt{python experimentos.py -{}-lista} muestra todos los experimentos disponibles, también los de las demás partes.
+
+\textbf{Cómo se mide.} El tiempo es el del algoritmo solo: la instancia se arma antes. Se apaga el recolector de basura mientras se mide, una llamada que dura menos de 2~ms se repite en un ciclo y se divide, y de las repeticiones se reporta el mínimo (la mediana queda en el \texttt{.csv}). Los conteos de \texttt{e3} no dependen del reloj y salen iguales en cualquier máquina.
+
+\subsection{Generadores de instancias}
+
+\texttt{src/ada/sinteticas.py} arma casos en el mismo formato JSON de la profesora, así que también sirven para \texttt{ejecutar\_casos.py}. Los que usan azar reciben una semilla: la misma semilla da exactamente el mismo caso.
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{9.4cm}@{}}
+\toprule
+Función & Qué genera\\
+\midrule
+\texttt{cadena(n, B, semilla)} & cadena de $n$ etapas al azar (Parte~1)\\
+\texttt{capas(n, ancho, semilla)} & grafo por capas con rutas que se cruzan\\
+\texttt{ramas(n, k, semilla)} & inicio, $k$ ramas paralelas sin cruce y fin\\
+\texttt{cadena\_con\_cobertura(n, r, semilla, B\_conjunto)} & cadena más cobertura con costos y presupuesto conjunto (variante~2)\\
+\texttt{cobertura\_al\_azar(n, r, semilla)} & cobertura al azar con costos, siempre factible\\
+\texttt{peor\_caso\_voraz(n, r)} & peor caso del voraz; \texttt{trabajo\_voraz\_peor\_caso(n, r)} da su conteo exacto\\
+\texttt{familia\_adversa\_cardinal(m)} & el voraz usa $m-1$ etapas y el óptimo 2\\
+\texttt{familia\_adversa\_ponderada(k)} & el voraz ponderado paga casi $H(k)$ veces el óptimo\\
+\bottomrule
+\end{tabular}
+\end{center}
+Con parámetros fuera de rango (por ejemplo $n=0$) responden \texttt{ValueError} con un mensaje que dice cuál falla.
+
+\subsection{Cómo agregar un experimento}
+
+\begin{enumerate}[nosep]
+  \item Crear \texttt{src/ada/exp\_<tema>.py}. Se descubre solo: no hay que tocar \texttt{experimentos.py}.
+  \item Escribir una función que reciba la configuración y devuelva un \texttt{Resultado}, marcada con \texttt{@experimento("eN", "título")}.
+  \item Armar la instancia fuera de la función que se mide, medir con \texttt{cronometrar}, ajustar con \texttt{ajuste\_potencia} y devolver filas, ajustes y gráficas. \texttt{src/ada/exp\_calibracion.py} sirve de plantilla.
+  \item Agregar sus pruebas en \texttt{tests/} con \texttt{-{}-rapido} o tamaños pequeños.
+\end{enumerate}
