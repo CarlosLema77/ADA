@@ -567,39 +567,39 @@
       "titulo": "Heurística de la ruta crítica: tiempo O(n·(n + m)) y qué tan seguido es óptima",
       "ajustes": {
         "tiempo_contra_n": {
-          "pendiente": 2.02299,
-          "constante": 4.90799e-07,
-          "r2": 0.998568,
+          "pendiente": 1.93026,
+          "constante": 1.73468e-06,
+          "r2": 0.997534,
           "puntos": 5,
           "pendiente_esperada": "cerca de 2 (las vueltas crecen con n)",
-          "pendiente_ultimos_3": 2.15596
+          "pendiente_ultimos_3": 2.04978
         },
         "tiempo_contra_operaciones": {
-          "pendiente": 1.0221,
-          "constante": 1.83436e-07,
-          "r2": 0.999817,
+          "pendiente": 0.976929,
+          "constante": 3.36131e-07,
+          "r2": 0.999593,
           "puntos": 5,
           "pendiente_esperada": 1,
-          "pendiente_ultimos_3": 1.04719
+          "pendiente_ultimos_3": 1.00206
         },
         "calidad_capas_con_cruces": {
           "instancias": 300,
           "optima_porcentaje": 77.0,
-          "razon_media": 1.0128,
+          "razon_media": 1.01256,
           "razon_maxima": 1.25424,
           "nunca_mejor_que_el_exacto": true
         },
         "calidad_ramas_sin_cruce": {
           "instancias": 300,
-          "optima_porcentaje": 63.6667,
-          "razon_media": 1.00707,
+          "optima_porcentaje": 64.6667,
+          "razon_media": 1.00704,
           "razon_maxima": 1.07742,
           "nunca_mejor_que_el_exacto": true
         },
         "calidad_cadena": {
           "instancias": 300,
-          "optima_porcentaje": 61.3333,
-          "razon_media": 1.00225,
+          "optima_porcentaje": 64.0,
+          "razon_media": 1.00208,
           "razon_maxima": 1.02093,
           "nunca_mejor_que_el_exacto": true
         }
@@ -610,7 +610,7 @@
         "e8_tiempo.png",
         "e8.json"
       ],
-      "segundos": 18.1,
+      "segundos": 28.8,
       "rapido": false
     }
   },

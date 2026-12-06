@@ -9,7 +9,7 @@ Las herramientas de grafo (ruta más larga, forma de ramas) están en dag.py.
 from dataclasses import dataclass, field
 
 from .aceleracion import dp_cadena
-from .dag import duracion_con_aceleracion, ramas_sin_cruce, ruta_mas_larga
+from .dag import duracion_con_aceleracion, ramas_sin_cruce, ruta_critica_lexicografica, ruta_mas_larga
 
 LIMITE_CANDIDATAS_EXACTO = 20  # 2^20 ≈ 1 millón de subconjuntos
 LIMITE_PARES_RAMAS = 5_000_000  # tope de k·B² para la DP por ramas
@@ -116,11 +116,21 @@ class SolucionHeuristica:
     operaciones: int  # suma de (n + m) de cada ruta calculada
 
 
+def _es_mejor(i, j, c, d):
+    """Regla de la guía: mayor d/c (productos cruzados, sin decimales); empate: mayor d; luego menor índice."""
+    izquierda, derecha = d[i] * c[j], d[j] * c[i]
+    if izquierda != derecha:
+        return izquierda > derecha
+    if d[i] != d[j]:
+        return d[i] > d[j]
+    return i < j
+
+
 def heuristica_ruta_critica(t, c, d, B, sucesores, ids=None):
-    """En cada vuelta: calcula la ruta crítica y acelera, de sus etapas que aún caben en B, la de mayor
-    d_i / c_i (comparando d_i·c_j > d_j·c_i, sin decimales; empate: la primera de la ruta).
-    Para cuando ninguna etapa de la ruta crítica cabe. A lo sumo n vueltas de Θ(n + m): O(n·(n + m)).
-    No siempre es óptima (ver casos propios 12 y 14).
+    """En cada vuelta: toma la ruta crítica (si hay varias, la lexicográficamente menor) y acelera, de
+    sus etapas que aún caben en B, la de mayor d_i / c_i; empate: mayor d_i; luego menor índice.
+    Para cuando ninguna etapa de la ruta crítica cabe. Cada vuelta hace dos recorridos Θ(n + m) (ida
+    y vuelta) y hay a lo sumo n + 1 vueltas: O(n·(n + m)). No siempre es óptima (casos propios 12 y 14).
     """
     nombres = ids if ids is not None else list(range(len(t)))
     x = [0] * len(t)
@@ -129,20 +139,22 @@ def heuristica_ruta_critica(t, c, d, B, sucesores, ids=None):
     operaciones = 0
     duracion_normal = None
     while True:
-        r = duracion_con_aceleracion(t, d, x, sucesores, ids)
-        operaciones += r.operaciones["etapas_procesadas"] + r.operaciones["aristas_relajadas"]
+        pesos = [t[i] - d[i] * x[i] for i in range(len(t))]
+        r = ruta_mas_larga(pesos, sucesores, ids)
+        ruta = ruta_critica_lexicografica(pesos, sucesores, r.orden)
+        operaciones += 2 * (r.operaciones["etapas_procesadas"] + r.operaciones["aristas_relajadas"])
         if duracion_normal is None:
             duracion_normal = r.duracion
-        opciones = [i for i in r.ruta if not x[i] and d[i] > 0 and costo + c[i] <= B]
+        opciones = [i for i in ruta if not x[i] and d[i] > 0 and costo + c[i] <= B]
         elegida = None
         for i in opciones:
-            if elegida is None or d[i] * c[elegida] > d[elegida] * c[i]:
+            if elegida is None or _es_mejor(i, elegida, c, d):
                 elegida = i
         pasos.append(
             {
                 "paso": len(pasos) + 1,
                 "duracion": r.duracion,
-                "ruta_critica": [nombres[i] for i in r.ruta],
+                "ruta_critica": [nombres[i] for i in ruta],
                 "opciones": [{"etapa": nombres[i], "d": d[i], "c": c[i]} for i in opciones],
                 "elegida": None if elegida is None else nombres[elegida],
                 "costo_acumulado": costo + (0 if elegida is None else c[elegida]),
@@ -153,7 +165,7 @@ def heuristica_ruta_critica(t, c, d, B, sucesores, ids=None):
         x[elegida] = 1
         costo += c[elegida]
 
-    return SolucionHeuristica(x, costo, duracion_normal, r.duracion, r.ruta, pasos, operaciones)
+    return SolucionHeuristica(x, costo, duracion_normal, r.duracion, ruta, pasos, operaciones)
 
 
 # --------------------------------------------------------------------------------------------------

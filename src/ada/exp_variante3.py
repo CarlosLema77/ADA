@@ -216,8 +216,8 @@ def e8(cfg):
             "nunca_mejor_que_el_exacto": min(razones) >= 1,
         }
     notas = [
-        "Tiempo: capas de sinteticas.capas con B = la mitad de la suma de costos; operaciones = suma de n + m de "
-        "cada ruta más larga calculada (una por vuelta). Los puntos con n > 400 se miden con 3 repeticiones.",
+        "Tiempo: capas de sinteticas.capas con B = la mitad de la suma de costos; operaciones = 2(n + m) por vuelta (ruta "
+        "más larga hacia adelante y ruta crítica lexicográfica hacia atrás). Los puntos con n > 400 se miden con 3 repeticiones.",
         "Calidad: razón = duración de la heurística / duración óptima (>= 1). Exacto: Gray en las capas (12 etapas, "
         f"con cruces), DP por ramas en ramas sin cruce ({RAMAS} ramas, 30 etapas) y en cadenas (30 etapas, B = 150).",
     ]

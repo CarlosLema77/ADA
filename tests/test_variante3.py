@@ -191,11 +191,6 @@ def test_costo_cero_tiene_la_mejor_razon():
     assert h.pasos[0]["elegida"] == 1 and h.x == [1, 1] and h.duracion == 5
 
 
-def test_empate_de_razon_se_queda_con_la_primera_de_la_ruta():
-    h = variante3.heuristica_ruta_critica([5, 5], [2, 2], [3, 3], 2, [[1], []])
-    assert h.x == [1, 0]
-
-
 def test_traza_por_paso():
     h = variante3.heuristica_ruta_critica([5, 12, 7], [1, 5, 3], [3, 10, 2], 5, [[1], [2], []], ["E01", "E02", "E03"])
     assert [p["elegida"] for p in h.pasos] == ["E01", "E03", None]
@@ -227,7 +222,7 @@ def test_heuristica_nunca_mejora_al_exacto_y_respeta_el_presupuesto():
         assert h.costo == sum(c[k] for k in range(len(ids)) if h.x[k]) <= B
         assert h.duracion == dag.duracion_con_aceleracion(t, d, h.x, sucesores).duracion
         assert len(h.pasos) <= len(ids) + 1
-        assert h.operaciones == len(h.pasos) * (len(ids) + len(aristas))
+        assert h.operaciones == 2 * len(h.pasos) * (len(ids) + len(aristas))
 
 
 # ------------------------------------------------------------------ casos propios donde falla
@@ -377,3 +372,70 @@ def test_resolver_sin_presupuesto_no_aplica():
     inst.B = None
     salida, traza = variante3.resolver(inst)
     assert salida["aplica"] is False and traza == {}
+
+
+# ==================================================================================================
+# Reglas de desempate de la guía para la heurística
+# ==================================================================================================
+def test_empate_de_razon_gana_el_mayor_ahorro():
+    # razones 4/2 = 2/1: empatan; gana la de mayor d (la segunda), aunque vaya después en la ruta
+    h = variante3.heuristica_ruta_critica([5, 5], [1, 2], [2, 4], 2, [[1], []])
+    assert h.pasos[0]["elegida"] == 1
+
+
+def test_empate_total_gana_el_menor_indice():
+    h = variante3.heuristica_ruta_critica([5, 5], [2, 2], [3, 3], 2, [[1], []])
+    assert h.pasos[0]["elegida"] == 0
+
+
+def test_costo_cero_empatado_gana_el_mayor_ahorro():
+    h = variante3.heuristica_ruta_critica([5, 5], [0, 0], [1, 3], 0, [[1], []])
+    assert h.pasos[0]["elegida"] == 1
+
+
+def test_con_dos_rutas_criticas_usa_la_lexicografica():
+    # 0 -> {1, 2} -> 3, ramas de 10 y 10; la rama 2 es mejor negocio pero la ruta [0, 1, 3] va primero
+    h = variante3.heuristica_ruta_critica([1, 10, 10, 1], [9, 5, 1, 9], [0, 2, 8, 0], 5, [[2, 1], [3], [3], []])
+    assert h.pasos[0]["ruta_critica"] == [0, 1, 3] and h.pasos[0]["elegida"] == 1
+
+
+def _heuristica_literal(t, c, d, B, sucesores):
+    """La regla de la guía escrita aparte, con fracciones y enumerando todas las rutas."""
+    from fractions import Fraction
+
+    n = len(t)
+    con_pred = {s for u in range(n) for s in sucesores[u]}
+    rutas = []
+
+    def seguir(r):
+        if not sucesores[r[-1]]:
+            rutas.append(r)
+        for s in sucesores[r[-1]]:
+            seguir(r + [s])
+
+    for v in range(n):
+        if v not in con_pred:
+            seguir([v])
+    x, costo = [0] * n, 0
+    while True:
+        pesos = [t[i] - d[i] * x[i] for i in range(n)]
+        largo = max(sum(pesos[i] for i in r) for r in rutas)
+        ruta = min(r for r in rutas if sum(pesos[i] for i in r) == largo)
+        opciones = [i for i in ruta if not x[i] and d[i] > 0 and costo + c[i] <= B]
+        if not opciones:
+            return x, largo
+        clave = lambda i: (Fraction(d[i], c[i]) if c[i] else Fraction(10**18), d[i], -i)  # noqa: E731
+        elegida = max(opciones, key=clave)
+        x[elegida] = 1
+        costo += c[elegida]
+
+
+def test_la_heuristica_sigue_la_regla_literal_de_la_guia():
+    rng = random.Random(2061)
+    for _ in range(500):
+        ids, t, c, d, B, aristas = dag_aleatorio(rng, n_max=8)
+        c = [rng.choice([x, 2, 4]) for x in c]  # fuerza empates de razón
+        sucesores = dag.listas_de_adyacencia(ids, aristas)
+        h = variante3.heuristica_ruta_critica(t, c, d, B, sucesores)
+        x, largo = _heuristica_literal(t, c, d, B, sucesores)
+        assert (h.x, h.duracion) == (x, largo), (t, c, d, B, aristas)

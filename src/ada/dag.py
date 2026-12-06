@@ -91,6 +91,33 @@ def ruta_mas_larga(pesos, sucesores, ids=None):
     return RutaMasLarga(fin[final], ruta, fin, orden, operaciones)
 
 
+def ruta_critica_lexicografica(pesos, sucesores, orden):
+    """De todas las rutas críticas (de una etapa sin predecesores a una sin sucesores), la
+    lexicográficamente menor por índice. Θ(n + m): un recorrido hacia atrás.
+
+    cola[v] = peso[v] + max{ cola[s] : v -> s } es la ruta más larga que EMPIEZA en v. Se arranca en
+    la fuente de menor índice con cola = duración y en cada paso se sigue el sucesor de menor índice
+    que mantiene la ruta crítica. `orden` es un orden topológico (el de ruta_mas_larga).
+    """
+    n = len(pesos)
+    if n == 0:
+        return []
+    tiene_predecesor = [False] * n
+    cola = [0] * n
+    for v in reversed(orden):
+        cola[v] = pesos[v] + max((cola[s] for s in sucesores[v]), default=0)
+        for s in sucesores[v]:
+            tiene_predecesor[s] = True
+    duracion = max(cola)
+    actual = min(v for v in range(n) if not tiene_predecesor[v] and cola[v] == duracion)
+    ruta = [actual]
+    while sucesores[actual]:
+        falta = cola[actual] - pesos[actual]
+        actual = min(s for s in sucesores[actual] if cola[s] == falta)
+        ruta.append(actual)
+    return ruta
+
+
 def duracion_con_aceleracion(t, d, x, sucesores, ids=None):
     """Ruta más larga con las etapas x[i] = 1 aceleradas (duran t[i] - d[i])."""
     pesos = [t[i] - d[i] * x[i] for i in range(len(t))]
