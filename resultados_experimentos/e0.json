@@ -3,23 +3,23 @@
   "titulo": "Calibración del método de medición",
   "ajustes": {
     "lineal": {
-      "pendiente": 1.03896,
-      "constante": 2.11361e-08,
-      "r2": 0.980828,
+      "pendiente": 1.03136,
+      "constante": 1.30392e-08,
+      "r2": 0.999863,
       "puntos": 9,
       "pendiente_esperada": 1.0
     },
     "cuadratica": {
-      "pendiente": 1.93222,
-      "constante": 3.53065e-08,
-      "r2": 0.994851,
+      "pendiente": 2.08128,
+      "constante": 9.65992e-09,
+      "r2": 0.99944,
       "puntos": 6,
       "pendiente_esperada": 2.0
     },
     "ordenar": {
-      "pendiente": 1.1957,
-      "constante": 1.59935e-08,
-      "r2": 0.998223,
+      "pendiente": 1.21488,
+      "constante": 1.26969e-08,
+      "r2": 0.995735,
       "puntos": 9,
       "pendiente_esperada": "entre 1 y 1.2 (n log n)"
     }

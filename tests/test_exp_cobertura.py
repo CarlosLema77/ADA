@@ -120,3 +120,15 @@ def test_linea_de_referencia_se_dibuja(tmp_path):
                                          {"nombre": "cota", "x": [1, 2], "y": [2, 3], "estilo": "linea",
                                           "referencia": True}], log_x=False, log_y=False)
     assert ex.dibujar(g, tmp_path) == ["ref.pdf", "ref.png"]
+
+
+def test_e3_la_columna_del_modelo_es_n_r_min(e3_rapido):
+    assert all(f["modelo_n_r_min"] == f["n"] * f["r"] * min(f["n"], f["r"]) for f in e3_rapido.filas)
+
+
+def test_e4_cuenta_las_violaciones_cuando_las_hay():
+    filas = [{"costo_voraz": 3, "optimo": 1, "dentro_de_la_cota": False},
+             {"costo_voraz": 2, "optimo": 2, "dentro_de_la_cota": True}]
+    resumen = exp_cobertura._resumen(filas)
+    assert resumen["violaciones_de_la_cota"] == 1 and resumen["voraz_optimo_porcentaje"] == 50
+    assert resumen["razon_maxima"] == 3 and resumen["razon_media"] == 2

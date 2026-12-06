@@ -73,6 +73,13 @@ def _caso(descripcion, t, c, d, B, aristas, completas, r, costos_auditoria=None,
     }
 
 
+def _exigir(**condiciones):
+    """ValueError claro si algún parámetro está fuera de rango: _exigir(**{"n >= 1": n >= 1})."""
+    malas = [nombre for nombre, ok in condiciones.items() if not ok]
+    if malas:
+        raise ValueError("parámetros fuera de rango: se necesita " + ", ".join(malas))
+
+
 def _en_serie(n):
     return [(k, k + 1) for k in range(n - 1)]
 
@@ -91,6 +98,8 @@ def cadena(n, B, semilla, t_max=50, c_max=20, r=1):
     Para estudiar el efecto de los bits de B (e2) se sube c_max junto con B, así la cantidad de etapas
     que caben en el presupuesto no cambia y solo crece el valor numérico.
     """
+    _exigir(**{"n >= 1": n >= 1, "r >= 1": r >= 1, "B >= 0": B >= 0, "t_max >= 1": t_max >= 1,
+               "c_max >= 1": c_max >= 1})
     rng = random.Random(semilla)
     t = [rng.randint(1, t_max) for _ in range(n)]
     c = [rng.randint(1, c_max) for _ in range(n)]
@@ -98,6 +107,8 @@ def cadena(n, B, semilla, t_max=50, c_max=20, r=1):
     completas = [[rng.randrange(r)] for _ in range(n)]
     for k in range(min(r, n)):  # que toda categoría la cubra alguien
         completas[k] = [k]
+    for k in range(n, r):  # si hay más categorías que etapas, las que sobran se reparten en ronda
+        completas[k % n].append(k)
     return _caso(f"cadena n={n}, B={B}, semilla={semilla}", t, c, d, B, _en_serie(n), completas, r)
 
 
@@ -106,6 +117,8 @@ def capas(n, ancho, semilla, densidad=0.5, B=None, t_max=50, c_max=20):
     en la capa anterior (salvo la primera capa) y las demás aristas entre capas vecinas salen con
     probabilidad `densidad`. Por defecto B es la mitad de la suma de los costos.
     """
+    _exigir(**{"n >= 1": n >= 1, "ancho >= 1": ancho >= 1, "0 <= densidad <= 1": 0 <= densidad <= 1,
+               "B >= 0": B is None or B >= 0, "t_max >= 1": t_max >= 1, "c_max >= 1": c_max >= 1})
     rng = random.Random(semilla)
     t = [rng.randint(1, t_max) for _ in range(n)]
     c = [rng.randint(1, c_max) for _ in range(n)]
@@ -129,8 +142,8 @@ def ramas(n, k, semilla, B=None, t_max=50, c_max=20):
     Es la forma que reconoce dag.ramas_sin_cruce y que resuelve la DP por ramas.
     Por defecto B es la mitad de la suma de los costos.
     """
-    if k < 1 or n < k + 2:
-        raise ValueError("se necesita k >= 1 y n >= k + 2 (inicio, fin y al menos una etapa por rama)")
+    _exigir(**{"k >= 1": k >= 1, "n >= k + 2 (inicio, fin y al menos una etapa por rama)": n >= k + 2,
+               "B >= 0": B is None or B >= 0, "t_max >= 1": t_max >= 1, "c_max >= 1": c_max >= 1})
     rng = random.Random(semilla)
     t = [rng.randint(1, t_max) for _ in range(n)]
     c = [rng.randint(1, c_max) for _ in range(n)]
@@ -154,6 +167,7 @@ def cobertura_al_azar(n, r, semilla, d=None, costo_max=20):
     d = max(1, r // 4)) y cuesta entre 1 y costo_max. Siempre es factible: cada categoría que nadie
     cubre se le agrega a un candidato al azar que todavía tenga menos de d (o a cualquiera si no hay).
     """
+    _exigir(**{"n >= 1": n >= 1, "r >= 1": r >= 1, "costo_max >= 1": costo_max >= 1, "d >= 1": d is None or d >= 1})
     rng = random.Random(semilla)
     d = d or max(1, r // 4)
     completas, costos = _cobertura(rng, n, r, d, costo_max)
@@ -181,6 +195,9 @@ def cadena_con_cobertura(n, r, semilla, B_conjunto, B=None, d=None, costo_max=20
     Por defecto no trae presupuesto_aceleracion_B (B = None): el caso es solo de la variante 2 y el
     presupuesto de aceleración sale de B_conjunto menos lo que cueste la auditoría.
     """
+    _exigir(**{"n >= 1": n >= 1, "r >= 1": r >= 1, "B_conjunto >= 0": B_conjunto >= 0,
+               "B >= 0": B is None or B >= 0, "costo_max >= 1": costo_max >= 1, "d >= 1": d is None or d >= 1,
+               "t_max >= 1": t_max >= 1, "c_max >= 1": c_max >= 1})
     rng = random.Random(semilla)
     t = [rng.randint(1, t_max) for _ in range(n)]
     c = [rng.randint(1, c_max) for _ in range(n)]

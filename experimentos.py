@@ -25,6 +25,18 @@ sys.path.insert(0, str(RAIZ / "src"))
 from ada import experimentacion as ex  # noqa: E402
 
 
+def _resumen_anterior(ruta):
+    """El resumen.json ya escrito (con --solo se conservan los demás experimentos). Si falta o está
+    dañado se empieza de cero."""
+    try:
+        datos = json.loads(ruta.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"experimentos": {}}
+    if not isinstance(datos, dict) or not isinstance(datos.get("experimentos"), dict):
+        return {"experimentos": {}}
+    return datos
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Validación experimental del proyecto Ruta (ADA 2026-B).")
     ap.add_argument("--solo", nargs="+", metavar="EXP", help="experimentos a correr (por ejemplo: e0 e3)")
@@ -51,13 +63,11 @@ def main(argv=None):
     repeticiones = args.repeticiones or (3 if args.rapido else 7)
     cfg = ex.Configuracion(rapido=args.rapido, repeticiones=repeticiones, semilla=args.semilla)
     salida = Path(args.salida)
+    if salida.exists() and not salida.is_dir():
+        print(f"Error: --salida {salida} es un archivo, no una carpeta", file=sys.stderr)
+        return 2
     resumen_path = salida / "resumen.json"
-    resumen = {"experimentos": {}}
-    if resumen_path.exists():  # con --solo se conservan los demás ya corridos
-        try:
-            resumen = json.loads(resumen_path.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
-            pass
+    resumen = _resumen_anterior(resumen_path)
     for nombre in sorted(elegidos, key=ex.orden_natural):
         titulo, funcion = registro[nombre]
         print(f"{nombre}: {titulo} ...", flush=True)

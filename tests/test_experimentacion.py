@@ -164,3 +164,59 @@ def test_solo_conserva_en_el_resumen_lo_ya_corrido(tmp_path, monkeypatch):
     experimentos.main(["--solo", "e98", "--salida", str(tmp_path)])
     resumen = json.loads((tmp_path / "resumen.json").read_text(encoding="utf-8"))
     assert list(resumen["experimentos"]) == ["e0", "e98"]
+
+
+# ---------------------------------------------------------------- hallazgos de la batería del bloque 2
+
+
+@pytest.mark.parametrize("xs, ys", [([1, 2, float("nan")], [1, 2, 3]), ([1, 2, 3], [1, float("inf"), 3])])
+def test_ajustes_rechazan_valores_no_finitos(xs, ys):
+    with pytest.raises(ValueError, match="finitos"):
+        ex.ajuste_lineal(xs, ys)
+    with pytest.raises(ValueError, match="finitos"):
+        ex.ajuste_potencia(xs, ys)
+
+
+@pytest.mark.parametrize("xs, ys", [([1e-300, 1e300], [1, 2]), ([1, 1e300, 2], [1e300, 1, 3])])
+def test_valores_gigantes_desbordan_el_lineal_pero_no_el_log_log(xs, ys):
+    with pytest.raises(ValueError, match="grandes"):
+        ex.ajuste_lineal(xs, ys)
+    aj = ex.ajuste_potencia(xs, ys)  # en log son números normales (log 1e300 ≈ 690)
+    assert all(math.isfinite(aj[k]) for k in ("pendiente", "constante", "r2"))
+
+
+def test_el_json_siempre_es_estandar(tmp_path):
+    from fractions import Fraction
+
+    r = ex.Resultado("eX", "t", [{"n": 1}], {"a": float("nan"), "b": float("inf"), "c": Fraction(1, 3), "d": [2.0]})
+    ex.guardar(r, tmp_path, ex.Configuracion())
+    texto = (tmp_path / "eX.json").read_text(encoding="utf-8")
+    assert "NaN" not in texto and "Infinity" not in texto
+    assert json.loads(texto)["ajustes"] == {"a": None, "b": None, "c": 0.333333, "d": [2.0]}
+
+
+@pytest.mark.parametrize("contenido", ["{", "[]", "null", '"texto"', '{"experimentos": 5}'])
+def test_resumen_danado_no_tumba_la_corrida(tmp_path, contenido):
+    (tmp_path / "resumen.json").write_text(contenido, encoding="utf-8")
+    assert experimentos.main(["--solo", "e0", "--rapido", "--sin-graficas", "--salida", str(tmp_path)]) == 0
+    assert list(json.loads((tmp_path / "resumen.json").read_text(encoding="utf-8"))["experimentos"]) == ["e0"]
+
+
+def test_salida_que_es_un_archivo(tmp_path, capsys):
+    (tmp_path / "x").write_text("no soy carpeta", encoding="utf-8")
+    assert experimentos.main(["--solo", "e0", "--salida", str(tmp_path / "x")]) == 2
+    assert "no una carpeta" in capsys.readouterr().err
+
+
+def test_descubrir_importa_todo_modulo_exp_y_nada_mas(monkeypatch):
+    import importlib
+    import pkgutil
+    from collections import namedtuple
+
+    Modulo = namedtuple("Modulo", "name")
+    monkeypatch.setattr(pkgutil, "iter_modules",
+                        lambda ruta: [Modulo("exp_zeta"), Modulo("exp_alfa"), Modulo("experimentacion"), Modulo("dag")])
+    importados = []
+    monkeypatch.setattr(importlib, "import_module", lambda nombre: importados.append(nombre))
+    ex.descubrir()
+    assert importados == ["ada.exp_alfa", "ada.exp_zeta"]

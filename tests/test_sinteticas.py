@@ -209,3 +209,41 @@ def test_cadena_con_cobertura_comparte_la_cobertura_con_cobertura_al_azar():
 def test_parametros_fuera_de_rango(llamada):
     with pytest.raises(ValueError):
         llamada()
+
+
+# ---------------------------------------------------------------- hallazgos de la batería del bloque 2
+
+
+def test_cadena_con_mas_categorias_que_etapas_sigue_siendo_factible():
+    inst, conjuntos = candidatos(sinteticas.cadena(3, 10, 5, r=8))
+    assert inst.r == 8 and auditoria.categorias_sin_cubrir(inst.r, conjuntos) == []
+
+
+@pytest.mark.parametrize("llamada", [
+    lambda: sinteticas.cadena(0, 5, 1),
+    lambda: sinteticas.cadena(3, -1, 1),
+    lambda: sinteticas.cadena(3, 5, 1, r=0),
+    lambda: sinteticas.capas(0, 3, 1),
+    lambda: sinteticas.capas(5, 0, 1),
+    lambda: sinteticas.capas(5, 2, 1, densidad=1.5),
+    lambda: sinteticas.ramas(6, 2, 1, B=-1),
+    lambda: sinteticas.cobertura_al_azar(0, 3, 1),
+    lambda: sinteticas.cobertura_al_azar(3, 0, 1),
+    lambda: sinteticas.cobertura_al_azar(3, 3, 1, d=0),
+    lambda: sinteticas.cobertura_al_azar(3, 3, 1, costo_max=0),
+    lambda: sinteticas.cadena_con_cobertura(0, 3, 1, 10),
+    lambda: sinteticas.cadena_con_cobertura(3, 3, 1, -1),
+])
+def test_parametros_invalidos_dan_value_error_claro(llamada):
+    with pytest.raises(ValueError, match="fuera de rango"):
+        llamada()
+
+
+@pytest.mark.parametrize("semilla", range(20))
+def test_al_rellenar_cobertura_al_azar_solo_se_pasa_de_d_si_todos_estan_llenos(semilla):
+    # al principio varios candidatos pueden repetir categoría y gastar cupo: a veces hay que pasarse de d,
+    # pero solo cuando ya no queda ningún candidato con espacio
+    for n, r, d in ((10, 20, 2), (6, 30, 3), (25, 40, 2)):
+        _, conjuntos = candidatos(sinteticas.cobertura_al_azar(n, r, semilla, d=d))
+        tamanos = [len(S) for S in conjuntos]
+        assert max(tamanos) <= d or min(tamanos) >= d

@@ -26,6 +26,7 @@ import statistics
 import sys
 import time
 from dataclasses import asdict, dataclass, field
+from fractions import Fraction
 from pathlib import Path
 
 from . import VERSION
@@ -145,28 +146,39 @@ def cronometrar(funcion, repeticiones=5, minimo_por_medicion_s=0.002):
 
 
 def _recta(xs, ys):
-    """Mínimos cuadrados y = a·x + b. Devuelve (a, b, r2)."""
+    """Mínimos cuadrados y = a·x + b. Devuelve (a, b, r2). ValueError si los datos no sirven."""
     n = len(xs)
     if n < 2 or n != len(ys):
         raise ValueError("hacen falta al menos 2 puntos (x, y)")
-    mx, my = sum(xs) / n, sum(ys) / n
-    sxx = sum((x - mx) ** 2 for x in xs)
-    if sxx == 0:
-        raise ValueError("todos los x son iguales: no se puede ajustar una recta")
-    a = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
-    b = my - a * mx
-    sst = sum((y - my) ** 2 for y in ys)
-    sse = sum((y - (a * x + b)) ** 2 for x, y in zip(xs, ys))
+    if not all(math.isfinite(v) for v in (*xs, *ys)):
+        raise ValueError("hay valores que no son números finitos (NaN o infinito)")
+    try:
+        mx, my = sum(xs) / n, sum(ys) / n
+        sxx = sum((x - mx) ** 2 for x in xs)
+        if sxx == 0:
+            raise ValueError("todos los x son iguales: no se puede ajustar una recta")
+        a = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
+        b = my - a * mx
+        sst = sum((y - my) ** 2 for y in ys)
+        sse = sum((y - (a * x + b)) ** 2 for x, y in zip(xs, ys))
+    except OverflowError:
+        raise ValueError("valores demasiado grandes para ajustar") from None
     r2 = 1.0 if sst == 0 else 1 - sse / sst
+    if not all(math.isfinite(v) for v in (a, b, r2)):
+        raise ValueError("valores demasiado grandes o demasiado pequeños para ajustar")
     return a, b, r2
 
 
 def ajuste_potencia(xs, ys):
     """y ≈ C · x^p por recta en log-log. Devuelve {"pendiente", "constante", "r2", "puntos"}."""
-    if any(x <= 0 for x in xs) or any(y <= 0 for y in ys):
-        raise ValueError("el ajuste log-log necesita x > 0 y y > 0")
+    if not all(math.isfinite(v) and v > 0 for v in (*xs, *ys)):
+        raise ValueError("el ajuste log-log necesita x > 0 y y > 0 (números finitos)")
     p, logc, r2 = _recta([math.log(x) for x in xs], [math.log(y) for y in ys])
-    return {"pendiente": p, "constante": math.exp(logc), "r2": r2, "puntos": len(xs)}
+    try:
+        constante = math.exp(logc)
+    except OverflowError:
+        raise ValueError("la constante del ajuste es demasiado grande") from None
+    return {"pendiente": p, "constante": constante, "r2": r2, "puntos": len(xs)}
 
 
 def ajuste_lineal(xs, ys):
@@ -204,8 +216,11 @@ def leer_csv(ruta):
 
 
 def _redondear(valor):
+    """6 cifras significativas; fracciones a decimal; NaN e infinito a None (JSON estándar)."""
+    if isinstance(valor, Fraction):
+        valor = float(valor)
     if isinstance(valor, float):
-        return float(f"{valor:.6g}")
+        return float(f"{valor:.6g}") if math.isfinite(valor) else None
     if isinstance(valor, dict):
         return {k: _redondear(v) for k, v in valor.items()}
     if isinstance(valor, list):
@@ -236,7 +251,7 @@ def guardar(resultado, carpeta, configuracion, con_graficas=True):
         "metadatos": metadatos(configuracion),
     }
     (carpeta / f"{resultado.nombre}.json").write_text(
-        json.dumps(datos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(datos, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
     escritos.append(f"{resultado.nombre}.json")
     return escritos

@@ -3,110 +3,110 @@
   "titulo": "Voraz de cobertura: tiempo y conteo de líneas",
   "ajustes": {
     "cardinal_n_con_r_fijo": {
-      "pendiente": 1.03799,
-      "constante": 1.21789e-05,
-      "r2": 0.99817,
+      "pendiente": 1.08419,
+      "constante": 1.16252e-05,
+      "r2": 0.975067,
       "puntos": 7,
       "pendiente_esperada": 1,
       "pendientes_locales": [
-        1.218,
-        1.13,
-        0.978,
-        1.042,
-        0.921,
-        1.011
+        1.179,
+        1.781,
+        1.049,
+        1.032,
+        0.485,
+        1.002
       ],
-      "pendiente_ultimos_3": 0.966001
+      "pendiente_ultimos_3": 0.743173
     },
     "cardinal_r_con_n_fijo": {
-      "pendiente": 1.83352,
-      "constante": 8.45414e-06,
-      "r2": 0.999397,
+      "pendiente": 1.87469,
+      "constante": 7.71845e-06,
+      "r2": 0.998639,
       "puntos": 6,
       "pendiente_esperada": 2,
       "pendientes_locales": [
-        1.667,
-        1.788,
-        1.86,
-        1.912,
-        1.899
+        1.701,
+        1.721,
+        1.921,
+        2.069,
+        1.901
       ],
-      "pendiente_ultimos_3": 1.90539
+      "pendiente_ultimos_3": 1.98523
     },
     "cardinal_n_igual_r": {
-      "pendiente": 2.82911,
-      "constante": 7.32145e-09,
-      "r2": 0.998774,
+      "pendiente": 2.74443,
+      "constante": 1.34103e-08,
+      "r2": 0.996652,
       "puntos": 7,
       "pendiente_esperada": 3,
       "pendientes_locales": [
-        2.422,
-        2.695,
-        2.798,
-        2.971,
-        2.979,
-        2.99
+        1.92,
+        2.508,
+        3.411,
+        2.617,
+        2.68,
+        2.995
       ],
-      "pendiente_ultimos_3": 2.98444
+      "pendiente_ultimos_3": 2.8371
     },
     "ponderado_n_con_r_fijo": {
-      "pendiente": 1.05166,
-      "constante": 1.15807e-05,
-      "r2": 0.999299,
+      "pendiente": 1.11772,
+      "constante": 8.40336e-06,
+      "r2": 0.993628,
       "puntos": 7,
       "pendiente_esperada": 1,
       "pendientes_locales": [
-        1.14,
-        1.072,
-        1.116,
-        0.995,
-        1.0,
-        1.001
+        1.137,
+        1.023,
+        1.042,
+        1.684,
+        0.705,
+        0.962
       ],
-      "pendiente_ultimos_3": 1.00035
+      "pendiente_ultimos_3": 0.833532
     },
     "ponderado_r_con_n_fijo": {
-      "pendiente": 1.78127,
-      "constante": 1.12963e-05,
-      "r2": 0.998926,
+      "pendiente": 1.78568,
+      "constante": 1.21159e-05,
+      "r2": 0.999281,
       "puntos": 6,
       "pendiente_esperada": 2,
       "pendientes_locales": [
-        1.585,
-        1.705,
-        1.809,
-        1.9,
-        1.86
+        1.663,
+        1.829,
+        1.702,
+        2.029,
+        1.6
       ],
-      "pendiente_ultimos_3": 1.8798
+      "pendiente_ultimos_3": 1.81486
     },
     "ponderado_n_igual_r": {
-      "pendiente": 2.77984,
-      "constante": 9.92019e-09,
-      "r2": 0.998311,
+      "pendiente": 2.7784,
+      "constante": 9.94379e-09,
+      "r2": 0.997899,
       "puntos": 7,
       "pendiente_esperada": 3,
       "pendientes_locales": [
-        2.367,
-        2.576,
-        2.762,
-        2.905,
-        2.973,
-        2.998
+        2.312,
+        2.558,
+        2.75,
+        2.92,
+        3.014,
+        2.993
       ],
-      "pendiente_ultimos_3": 2.98529
+      "pendiente_ultimos_3": 3.0035
     },
     "cardinal_tiempo_vs_modelo": {
-      "pendiente": 0.951736,
-      "constante": 7.40225e-09,
-      "r2": 0.996485,
+      "pendiente": 0.935715,
+      "constante": 1.12751e-08,
+      "r2": 0.991512,
       "puntos": 20,
       "pendiente_esperada": 1
     },
     "ponderado_tiempo_vs_modelo": {
-      "pendiente": 0.93666,
-      "constante": 9.76384e-09,
-      "r2": 0.995338,
+      "pendiente": 0.943334,
+      "constante": 9.35715e-09,
+      "r2": 0.991662,
       "puntos": 20,
       "pendiente_esperada": 1
     },
@@ -129,16 +129,16 @@
       "pendiente_esperada": 1
     },
     "cardinal_azar_vs_n": {
-      "pendiente": 1.87985,
-      "constante": 6.2737e-09,
-      "r2": 0.993798,
+      "pendiente": 1.88519,
+      "constante": 5.98631e-09,
+      "r2": 0.993957,
       "puntos": 7,
       "pendiente_peor_caso_con_r_proporcional_a_n": 3
     },
     "ponderado_azar_vs_n": {
-      "pendiente": 1.79971,
-      "constante": 1.93955e-08,
-      "r2": 0.997348,
+      "pendiente": 1.8143,
+      "constante": 1.72633e-08,
+      "r2": 0.997406,
       "puntos": 7,
       "pendiente_peor_caso_con_r_proporcional_a_n": 3
     }
