@@ -1,0 +1,65 @@
+{
+  "experimento": "e8",
+  "titulo": "Heurística de la ruta crítica: tiempo y calidad",
+  "ajustes": {
+    "tiempo_contra_n": {
+      "pendiente": 2.02299,
+      "constante": 4.90799e-07,
+      "r2": 0.998568,
+      "puntos": 5,
+      "pendiente_esperada": "cerca de 2 (las vueltas crecen con n)",
+      "pendiente_ultimos_3": 2.15596
+    },
+    "tiempo_contra_operaciones": {
+      "pendiente": 1.0221,
+      "constante": 1.83436e-07,
+      "r2": 0.999817,
+      "puntos": 5,
+      "pendiente_esperada": 1,
+      "pendiente_ultimos_3": 1.04719
+    },
+    "calidad_capas_con_cruces": {
+      "instancias": 300,
+      "optima_porcentaje": 77.0,
+      "razon_media": 1.0128,
+      "razon_maxima": 1.25424,
+      "nunca_mejor_que_el_exacto": true
+    },
+    "calidad_ramas_sin_cruce": {
+      "instancias": 300,
+      "optima_porcentaje": 63.6667,
+      "razon_media": 1.00707,
+      "razon_maxima": 1.07742,
+      "nunca_mejor_que_el_exacto": true
+    },
+    "calidad_cadena": {
+      "instancias": 300,
+      "optima_porcentaje": 61.3333,
+      "razon_media": 1.00225,
+      "razon_maxima": 1.02093,
+      "nunca_mejor_que_el_exacto": true
+    }
+  },
+  "notas": [
+    "Tiempo: capas de sinteticas.capas con B = la mitad de la suma de costos; operaciones = suma de n + m de cada ruta más larga calculada (una por vuelta). Los puntos con n > 400 se miden con 3 repeticiones.",
+    "Calidad: razón = duración de la heurística / duración óptima (>= 1). Exacto: Gray en las capas (12 etapas, con cruces), DP por ramas en ramas sin cruce (3 ramas, 30 etapas) y en cadenas (30 etapas, B = 150)."
+  ],
+  "archivos": [
+    "e8.csv",
+    "e8_tiempo.pdf",
+    "e8_tiempo.png",
+    "e8.json"
+  ],
+  "metadatos": {
+    "version": "entrega1-1.1",
+    "python": "3.12.9",
+    "implementacion": "CPython",
+    "sistema": "Windows 11",
+    "procesador": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+    "configuracion": {
+      "rapido": false,
+      "repeticiones": 7,
+      "semilla": 2026
+    }
+  }
+}

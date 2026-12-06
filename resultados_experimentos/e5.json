@@ -1,0 +1,102 @@
+{
+  "experimento": "e5",
+  "titulo": "Variante 2: pérdida del voraz según la holgura",
+  "ajustes": {
+    "holgura_0": {
+      "instancias": 200,
+      "voraz_no_alcanza_porcentaje": 73.0,
+      "voraz_optimo_porcentaje": 100.0,
+      "perdida_media": 0.0,
+      "perdida_maxima": 0,
+      "cota_media": 39.0185,
+      "perdida_sobre_cota_maxima": 0.0,
+      "violaciones_de_la_cota": 0
+    },
+    "holgura_5": {
+      "instancias": 200,
+      "voraz_no_alcanza_porcentaje": 8.5,
+      "voraz_optimo_porcentaje": 40.9836,
+      "perdida_media": 14.847,
+      "perdida_maxima": 85,
+      "cota_media": 71.5001,
+      "perdida_sobre_cota_maxima": 0.59322,
+      "violaciones_de_la_cota": 0
+    },
+    "holgura_10": {
+      "instancias": 200,
+      "voraz_no_alcanza_porcentaje": 1.0,
+      "voraz_optimo_porcentaje": 32.8283,
+      "perdida_media": 12.8081,
+      "perdida_maxima": 101,
+      "cota_media": 83.2511,
+      "perdida_sobre_cota_maxima": 0.537234,
+      "violaciones_de_la_cota": 0
+    },
+    "holgura_20": {
+      "instancias": 200,
+      "voraz_no_alcanza_porcentaje": 0.0,
+      "voraz_optimo_porcentaje": 42.5,
+      "perdida_media": 7.995,
+      "perdida_maxima": 59,
+      "cota_media": 78.35,
+      "perdida_sobre_cota_maxima": 0.367347,
+      "violaciones_de_la_cota": 0
+    },
+    "holgura_40": {
+      "instancias": 200,
+      "voraz_no_alcanza_porcentaje": 0.0,
+      "voraz_optimo_porcentaje": 35.5,
+      "perdida_media": 5.8,
+      "perdida_maxima": 31,
+      "cota_media": 83.5289,
+      "perdida_sobre_cota_maxima": 0.309524,
+      "violaciones_de_la_cota": 0
+    },
+    "holgura_80": {
+      "instancias": 200,
+      "voraz_no_alcanza_porcentaje": 0.0,
+      "voraz_optimo_porcentaje": 36.0,
+      "perdida_media": 3.98,
+      "perdida_maxima": 20,
+      "cota_media": 80.9373,
+      "perdida_sobre_cota_maxima": 0.22,
+      "violaciones_de_la_cota": 0
+    },
+    "holgura_160": {
+      "instancias": 200,
+      "voraz_no_alcanza_porcentaje": 0.0,
+      "voraz_optimo_porcentaje": 47.5,
+      "perdida_media": 1.75,
+      "perdida_maxima": 11,
+      "cota_media": 75.4962,
+      "perdida_sobre_cota_maxima": 0.136054,
+      "violaciones_de_la_cota": 0
+    },
+    "violaciones_totales": 0
+  },
+  "notas": [
+    "Cadenas de 30 etapas, 12 categorías, cada interacción cubre de 1 a 4; 200 instancias por holgura, B = a* + h.",
+    "perdida = T(B − a_g) − T(B − a*) (solo cuando el voraz alcanza a auditar); cota = ρ_max·(a_g − a*) + d_max.",
+    "violaciones_totales debe ser 0 (Teorema de la cota de la variante 2)."
+  ],
+  "archivos": [
+    "e5.csv",
+    "e5_perdida.pdf",
+    "e5_perdida.png",
+    "e5_alcanza.pdf",
+    "e5_alcanza.png",
+    "e5.json"
+  ],
+  "metadatos": {
+    "version": "entrega1-1.1",
+    "python": "3.12.9",
+    "implementacion": "CPython",
+    "sistema": "Windows 11",
+    "procesador": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+    "configuracion": {
+      "rapido": false,
+      "repeticiones": 7,
+      "semilla": 2026
+    }
+  }
+}
