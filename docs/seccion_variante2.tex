@@ -1,0 +1,107 @@
+% =====================================================================
+% Variante 2 (responsable A). Se incluye desde Informe_Tecnico.tex con \input{seccion_variante2}.
+% =====================================================================
+\section{Variante 2: un solo presupuesto para auditar y acelerar}\label{sec:v2}
+
+\subsection{Formalización}
+
+\textbf{Escenario.} Las dos partes del proyecto se juntan: hay que auditar para que todas las categorías de riesgo queden revisadas y, con lo que sobre, acelerar etapas. Auditar la interacción $j$ cuesta $a_j$, como en la variante 1, y las dos cosas se pagan con un \emph{único} presupuesto $B$.
+
+\textbf{Entrada.} Las de la Parte~1 ($n$, $t_i,c_i,d_i$ y el flujo) y las de la Parte~2 ($r$ y $S_1,\dots,S_n$), más los costos de auditoría $a_j\ge 0$ y el presupuesto conjunto $B\ge 0$.
+
+\textbf{Salida.} Dos vectores: $y\in\{0,1\}^n$ (qué se audita) y $x\in\{0,1\}^n$ (qué se acelera).
+
+\textbf{Problema.}
+\[
+\min\ \Tfin(x)\quad\text{sujeto a}\quad
+\bigcup_{j:\,y_j=1}S_j=U,\qquad
+\sum_{j=1}^{n}a_j\,y_j+\sum_{i=1}^{n}c_i\,x_i\le B .
+\]
+$\Tfin$ es la duración de la Parte~1: la suma en una cadena y la ruta más larga en un flujo con rutas paralelas.
+
+\textbf{Factibilidad.} Sea $a^*$ el costo de una cobertura de costo mínimo (el óptimo de la variante 1). Hay solución si y solo si las categorías se pueden cubrir y $a^*\le B$: en ese caso basta esa cobertura con $x=0$.
+
+\textbf{Dificultad.} Con $a_j=0$ para todo $j$ el problema es la Parte~1, y con $t=d=0$ decidir si existe solución es decidir si hay una cobertura de costo a lo sumo $B$. Por lo tanto la variante es $\NP$-difícil por las dos reducciones ya probadas.
+
+\subsection{El exacto se descompone en dos problemas}
+
+Sea $T(b)$ la menor duración que se logra acelerando con presupuesto $b$ (el óptimo de la Parte~1 con presupuesto $b$). Más presupuesto nunca empeora: si $b\le b'$, toda solución de costo a lo sumo $b$ también cabe en $b'$, así que $T(b')\le T(b)$.
+
+\begin{teorema}\label{teo:v2-desc}
+Si $a^*\le B$, el óptimo de la variante 2 es $T(B-a^*)$. Se alcanza auditando una cobertura de costo $a^*$ y acelerando de forma óptima con $B-a^*$.
+\end{teorema}
+\begin{proof}
+Esa pareja es factible: la cobertura cubre todo y el costo total es $a^*+(B-a^*)=B$ como máximo. Sea ahora $(y,x)$ cualquier solución factible y $a(y)=\sum_j a_j y_j$. Como $y$ es una cobertura, $a(y)\ge a^*$, y entonces $\sum_i c_i x_i\le B-a(y)\le B-a^*$. Es decir, $x$ es una aceleración con presupuesto $B-a^*$, y por definición de $T$ se tiene $\Tfin(x)\ge T(B-a^*)$.
+\end{proof}
+
+La auditoría solo influye en \emph{cuánto presupuesto queda}. Por eso el algoritmo exacto hace dos pasos: calcula $a^*$ con la cobertura exacta de la variante 1 y resuelve la Parte~1 con $B-a^*$, con la programación dinámica de la Sección~\ref{sec:p1-alg} en una cadena y con el método exacto de la Sección~\ref{sec:p1-general} en un flujo con rutas paralelas.
+
+\textbf{El voraz.} Cambia la cobertura exacta por el voraz ponderado de la variante 1 (elige la interacción con menor $a_j/g_j$, donde $g_j$ es cuántas categorías nuevas cubre). Su costo $a_g$ cumple $a^*\le a_g\le H(d)\,a^*$ (Chvátal, 1979, versión con costos). Después acelera de forma óptima con $B-a_g$ y logra $T(B-a_g)\ge T(B-a^*)$.
+
+Hay tres situaciones:
+\begin{itemize}[nosep]
+  \item $a^*>B$: no existe solución.
+  \item $a^*\le B<a_g$: el exacto encuentra solución y el voraz ni siquiera alcanza a auditar (caso propio 13: $a^*=25$, $a_g=50$, $B=45$).
+  \item $a_g\le B$: los dos alcanzan y el voraz pierde $T(B-a_g)-T(B-a^*)\ge 0$.
+\end{itemize}
+
+\subsection{Una sola tabla para las dos soluciones}
+
+En una cadena $T(b)=\sum_i t_i-DP[n][b]$. La tabla de la Sección~\ref{sec:p1-alg} calculada con capacidad $B-a^*$ ya contiene $DP[n][b]$ para \emph{todo} $b\le B-a^*$, porque la columna $b$ no depende del ancho de la tabla. Como $B-a_g\le B-a^*$, las dos soluciones se leen en la última fila:
+\[
+\text{exacto: } DP[n][B-a^*],\qquad \text{voraz: } DP[n][B-a_g].
+\]
+Se llena una sola tabla de $(n+1)\times(B-a^*+1)$ en $\Theta(n\,(B-a^*))$, en vez de dos. Para reconstruir desde cualquier columna $b$ se recorre $i=n,\dots,1$ y se acelera la etapa $i$ si $DP[i][b]>DP[i-1][b]$, restando $c_i$ a $b$. Es el mismo desempate de la Parte~1 (ante un empate no se acelera), así que se obtiene exactamente la solución que daría correr la Parte~1 con presupuesto $b$.
+
+La misma fila da la tabla \emph{ahorro según lo que cueste auditar}: con costo de auditoría $a\ge a^*$ el ahorro es $DP[n][B-a]$. El programa la guarda en \texttt{variante2\_traza.json}.
+
+\subsection{Cuánto puede perder el voraz}
+
+Sea $\rho_{\max}=\max\{d_i/c_i : c_i>0,\ d_i>0\}$ la mejor razón ahorro/costo y $d_{\max}$ el mayor $d_i$ entre esas etapas.
+
+\begin{teorema}\label{teo:v2-cota}
+En una cadena, para $0\le\Delta\le b$,
+\[
+DP[n][b]-DP[n][b-\Delta]\le\rho_{\max}\,\Delta+d_{\max}.
+\]
+En particular, la pérdida del voraz cumple $T(B-a_g)-T(B-a^*)\le\rho_{\max}\,(a_g-a^*)+d_{\max}\le\rho_{\max}\,(H(d)-1)\,a^*+d_{\max}$.
+\end{teorema}
+\begin{proof}
+Las etapas con $c_i=0$ se aceleran gratis en todas las columnas y suman lo mismo a los dos lados, así que se pueden ignorar. Sea $L(b)$ el óptimo de la mochila \emph{fraccionaria} (se permite $0\le x_i\le 1$) con capacidad $b$. Se usan tres hechos:
+\begin{enumerate}[nosep]
+  \item $DP[n][b]\le L(b)$, porque toda solución entera es fraccionaria.
+  \item $L(b)-L(b-\Delta)\le\rho_{\max}\,\Delta$: $L$ se obtiene llenando la mochila por razón $d_i/c_i$ decreciente (Dantzig, 1957), así que cada unidad extra de capacidad aporta a lo sumo $\rho_{\max}$.
+  \item $L(b-\Delta)\le DP[n][b-\Delta]+d_{\max}$: la solución de Dantzig tiene a lo sumo una etapa fraccionaria; quitándola queda una solución entera factible que pierde menos de $d_{\max}$.
+\end{enumerate}
+Juntando: $DP[n][b]\le L(b)\le L(b-\Delta)+\rho_{\max}\Delta\le DP[n][b-\Delta]+\rho_{\max}\Delta+d_{\max}$. Para la pérdida se toma $b=B-a^*$ y $\Delta=a_g-a^*$, y se usa $a_g\le H(d)\,a^*$.
+\end{proof}
+
+La cota no depende de $n$ ni de $B$: aunque el presupuesto sea enorme, el voraz pierde a lo sumo lo que se compra con el sobrecosto de su auditoría, más una etapa.
+
+\subsection{Ejemplos}
+
+\textbf{Caso del monitor (variante 2).} Una cadena de $10$ etapas con $r=6$, $B=30$ y sin presupuesto de aceleración aparte. La cobertura mínima es $\{E01,E02\}$ con $a^*=3+4=7$. El voraz ponderado elige $E03$ (razón $3/4$), luego $E01$ (cubre $R3$, razón $3$) y luego $E02$ (cubre $R6$, razón $4$), con $a_g=10\le H(4)\cdot 7\approx 14{,}6$.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Costo de auditoría $a$ & Presupuesto $B-a$ & Ahorro $DP[10][B-a]$ & Duración & \\
+\midrule
+$7=a^*$ & 23 & 31 & 89 & exacto\\
+8 & 22 & 29 & 91 & \\
+9 & 21 & 28 & 92 & \\
+$10=a_g$ & 20 & 27 & 93 & voraz\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Las dos soluciones salen de una sola tabla de $11\times 24$ (columnas $23$ y $20$). El voraz pierde $4$ unidades de duración; con $\rho_{\max}=3/2$, $\Delta=3$ y $d_{\max}=9$ la cota del Teorema~\ref{teo:v2-cota} es $3/2\cdot 3+9=13{,}5$.
+
+\textbf{Caso de la profesora.} Con $B=100$: $a^*=26$ ($E11$, $E12$, $E13$, $E14$) deja $74$ para acelerar y la duración baja de $501$ a $445$. El voraz paga $a_g=27$ ($E01$, $E16$, $E06$, $E13$), le quedan $73$ y termina en $446$. La tabla es de $21\times 75$, la pérdida es $1$ y la cota es $4/5\cdot 1+13=13{,}8$.
+
+\subsection{Implementación y verificación}
+
+El módulo \texttt{conjunta.py} solo combina piezas que ya existen: la auditoría viene de la variante 1 (\texttt{ponderada.py}) y la aceleración de la Parte~1 (\texttt{aceleracion.py}). En una cadena arma la tabla una sola vez; en un flujo con rutas paralelas corre la Parte~1 general con cada presupuesto y no reporta cota. Un caso que trae el presupuesto conjunto pero no \texttt{presupuesto\_aceleracion\_B} se lee igual, y la Parte~1 y la variante 3 dicen que no aplican.
+
+El verificador recalcula todo por su cuenta: que la auditoría cubra todo, los costos, que el total quepa en $B$ y la duración. También calcula $a^*$ por programación dinámica sobre subconjuntos de categorías y la mejor aceleración con $B-a^*$ (mochila propia en una cadena, enumeración si hay pocas etapas candidatas), y exige que el exacto la alcance. Las pruebas comparan el exacto contra una fuerza bruta que recorre todos los pares $(y,x)$ en $150$ instancias al azar, y comprueban el Teorema~\ref{teo:v2-cota} para todo $b$ y todo $\Delta$ en $300$ cadenas al azar.
