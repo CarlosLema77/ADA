@@ -1,0 +1,162 @@
+{
+  "experimento": "e4",
+  "titulo": "La cota H(d) del voraz",
+  "ajustes": {
+    "sin_costos": {
+      "instancias": 1500,
+      "violaciones_de_la_cota": 0,
+      "voraz_optimo_porcentaje": 91.4,
+      "razon_maxima": 1.66667,
+      "razon_media": 1.03644
+    },
+    "con_costos": {
+      "instancias": 1500,
+      "violaciones_de_la_cota": 0,
+      "voraz_optimo_porcentaje": 63.0667,
+      "razon_maxima": 2.1875,
+      "razon_media": 1.08248
+    },
+    "adversa_cardinal": [
+      {
+        "r": 12,
+        "d": 8,
+        "costo_voraz": 2,
+        "optimo": 2,
+        "razon": 1.0,
+        "H_d": 2.71786
+      },
+      {
+        "r": 28,
+        "d": 16,
+        "costo_voraz": 3,
+        "optimo": 2,
+        "razon": 1.5,
+        "H_d": 3.38073
+      },
+      {
+        "r": 60,
+        "d": 32,
+        "costo_voraz": 4,
+        "optimo": 2,
+        "razon": 2.0,
+        "H_d": 4.05849
+      },
+      {
+        "r": 124,
+        "d": 64,
+        "costo_voraz": 5,
+        "optimo": 2,
+        "razon": 2.5,
+        "H_d": 4.74389
+      },
+      {
+        "r": 252,
+        "d": 128,
+        "costo_voraz": 6,
+        "optimo": 2,
+        "razon": 3.0,
+        "H_d": 5.43315
+      },
+      {
+        "r": 508,
+        "d": 256,
+        "costo_voraz": 7,
+        "optimo": 2,
+        "razon": 3.5,
+        "H_d": 6.12434
+      }
+    ],
+    "adversa_ponderada": [
+      {
+        "d": 2,
+        "costo_voraz": 3,
+        "optimo": 3,
+        "razon": 1.0,
+        "H_d": 1.5
+      },
+      {
+        "d": 3,
+        "costo_voraz": 11,
+        "optimo": 7,
+        "razon": 1.57143,
+        "H_d": 1.83333
+      },
+      {
+        "d": 4,
+        "costo_voraz": 50,
+        "optimo": 25,
+        "razon": 2.0,
+        "H_d": 2.08333
+      },
+      {
+        "d": 5,
+        "costo_voraz": 274,
+        "optimo": 121,
+        "razon": 2.26446,
+        "H_d": 2.28333
+      },
+      {
+        "d": 6,
+        "costo_voraz": 1764,
+        "optimo": 721,
+        "razon": 2.4466,
+        "H_d": 2.45
+      },
+      {
+        "d": 7,
+        "costo_voraz": 13068,
+        "optimo": 5041,
+        "razon": 2.59234,
+        "H_d": 2.59286
+      },
+      {
+        "d": 8,
+        "costo_voraz": 109584,
+        "optimo": 40321,
+        "razon": 2.71779,
+        "H_d": 2.71786
+      },
+      {
+        "d": 9,
+        "costo_voraz": 1026576,
+        "optimo": 362881,
+        "razon": 2.82896,
+        "H_d": 2.82897
+      },
+      {
+        "d": 10,
+        "costo_voraz": 10628640,
+        "optimo": 3628801,
+        "razon": 2.92897,
+        "H_d": 2.92897
+      }
+    ],
+    "violaciones_totales": 0
+  },
+  "notas": [
+    "El óptimo se calcula con verificadores.py (aparte de los algoritmos): DP sobre categorías o enumeración de subconjuntos, la que sea más barata.",
+    "La línea negra es la cota teórica H(d), no un ajuste.",
+    "Familia adversa ponderada: el voraz paga L·H(k) y el óptimo L+1 (L = k!), así que la razón tiende a H(k).",
+    "Familia adversa de cardinalidad: voraz m-1 contra óptimo 2, con r = 2(2^m - 2): la razón crece como log2(r)/2."
+  ],
+  "archivos": [
+    "e4.csv",
+    "e4_cota.pdf",
+    "e4_cota.png",
+    "e4_adversa_cardinal.pdf",
+    "e4_adversa_cardinal.png",
+    "e4.json"
+  ],
+  "metadatos": {
+    "version": "entrega1-1.1",
+    "python": "3.13.0",
+    "implementacion": "CPython",
+    "sistema": "Windows 11",
+    "procesador": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "configuracion": {
+      "rapido": false,
+      "repeticiones": 7,
+      "semilla": 2026
+    }
+  }
+}

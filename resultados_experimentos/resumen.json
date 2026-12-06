@@ -1,0 +1,356 @@
+{
+  "experimentos": {
+    "e0": {
+      "titulo": "Calibración: el método recupera pendientes conocidas (1, 2 y n log n)",
+      "ajustes": {
+        "lineal": {
+          "pendiente": 1.03136,
+          "constante": 1.30392e-08,
+          "r2": 0.999863,
+          "puntos": 9,
+          "pendiente_esperada": 1.0
+        },
+        "cuadratica": {
+          "pendiente": 2.08128,
+          "constante": 9.65992e-09,
+          "r2": 0.99944,
+          "puntos": 6,
+          "pendiente_esperada": 2.0
+        },
+        "ordenar": {
+          "pendiente": 1.21488,
+          "constante": 1.26969e-08,
+          "r2": 0.995735,
+          "puntos": 9,
+          "pendiente_esperada": "entre 1 y 1.2 (n log n)"
+        }
+      },
+      "archivos": [
+        "e0.csv",
+        "e0_calibracion.pdf",
+        "e0_calibracion.png",
+        "e0.json"
+      ],
+      "segundos": 2.8,
+      "rapido": false
+    },
+    "e3": {
+      "titulo": "Voraz de cobertura: tiempo y conteo de líneas contra T(n,r) = O(n·r·min(n,r))",
+      "ajustes": {
+        "cardinal_n_con_r_fijo": {
+          "pendiente": 1.08419,
+          "constante": 1.16252e-05,
+          "r2": 0.975067,
+          "puntos": 7,
+          "pendiente_esperada": 1,
+          "pendientes_locales": [
+            1.179,
+            1.781,
+            1.049,
+            1.032,
+            0.485,
+            1.002
+          ],
+          "pendiente_ultimos_3": 0.743173
+        },
+        "cardinal_r_con_n_fijo": {
+          "pendiente": 1.87469,
+          "constante": 7.71845e-06,
+          "r2": 0.998639,
+          "puntos": 6,
+          "pendiente_esperada": 2,
+          "pendientes_locales": [
+            1.701,
+            1.721,
+            1.921,
+            2.069,
+            1.901
+          ],
+          "pendiente_ultimos_3": 1.98523
+        },
+        "cardinal_n_igual_r": {
+          "pendiente": 2.74443,
+          "constante": 1.34103e-08,
+          "r2": 0.996652,
+          "puntos": 7,
+          "pendiente_esperada": 3,
+          "pendientes_locales": [
+            1.92,
+            2.508,
+            3.411,
+            2.617,
+            2.68,
+            2.995
+          ],
+          "pendiente_ultimos_3": 2.8371
+        },
+        "ponderado_n_con_r_fijo": {
+          "pendiente": 1.11772,
+          "constante": 8.40336e-06,
+          "r2": 0.993628,
+          "puntos": 7,
+          "pendiente_esperada": 1,
+          "pendientes_locales": [
+            1.137,
+            1.023,
+            1.042,
+            1.684,
+            0.705,
+            0.962
+          ],
+          "pendiente_ultimos_3": 0.833532
+        },
+        "ponderado_r_con_n_fijo": {
+          "pendiente": 1.78568,
+          "constante": 1.21159e-05,
+          "r2": 0.999281,
+          "puntos": 6,
+          "pendiente_esperada": 2,
+          "pendientes_locales": [
+            1.663,
+            1.829,
+            1.702,
+            2.029,
+            1.6
+          ],
+          "pendiente_ultimos_3": 1.81486
+        },
+        "ponderado_n_igual_r": {
+          "pendiente": 2.7784,
+          "constante": 9.94379e-09,
+          "r2": 0.997899,
+          "puntos": 7,
+          "pendiente_esperada": 3,
+          "pendientes_locales": [
+            2.312,
+            2.558,
+            2.75,
+            2.92,
+            3.014,
+            2.993
+          ],
+          "pendiente_ultimos_3": 3.0035
+        },
+        "cardinal_tiempo_vs_modelo": {
+          "pendiente": 0.935715,
+          "constante": 1.12751e-08,
+          "r2": 0.991512,
+          "puntos": 20,
+          "pendiente_esperada": 1
+        },
+        "ponderado_tiempo_vs_modelo": {
+          "pendiente": 0.943334,
+          "constante": 9.35715e-09,
+          "r2": 0.991662,
+          "puntos": 20,
+          "pendiente_esperada": 1
+        },
+        "ciclo_interno_igual_a_la_formula": {
+          "puntos_revisados": 13,
+          "todos_iguales": true
+        },
+        "cardinal_lineas_vs_modelo": {
+          "pendiente": 0.945868,
+          "constante": 1.10852,
+          "r2": 0.989961,
+          "puntos": 10,
+          "pendiente_esperada": 1
+        },
+        "ponderado_lineas_vs_modelo": {
+          "pendiente": 0.942757,
+          "constante": 1.16053,
+          "r2": 0.989765,
+          "puntos": 10,
+          "pendiente_esperada": 1
+        },
+        "cardinal_azar_vs_n": {
+          "pendiente": 1.88519,
+          "constante": 5.98631e-09,
+          "r2": 0.993957,
+          "puntos": 7,
+          "pendiente_peor_caso_con_r_proporcional_a_n": 3
+        },
+        "ponderado_azar_vs_n": {
+          "pendiente": 1.8143,
+          "constante": 1.72633e-08,
+          "r2": 0.997406,
+          "puntos": 7,
+          "pendiente_peor_caso_con_r_proporcional_a_n": 3
+        }
+      },
+      "archivos": [
+        "e3.csv",
+        "e3_barridos_cardinal.pdf",
+        "e3_barridos_cardinal.png",
+        "e3_barridos_ponderado.pdf",
+        "e3_barridos_ponderado.png",
+        "e3_modelo.pdf",
+        "e3_modelo.png",
+        "e3_lineas.pdf",
+        "e3_lineas.png",
+        "e3_azar.pdf",
+        "e3_azar.png",
+        "e3.json"
+      ],
+      "segundos": 55.3,
+      "rapido": false
+    },
+    "e4": {
+      "titulo": "La cota H(d) del voraz nunca se viola (con y sin costos) y es ajustada",
+      "ajustes": {
+        "sin_costos": {
+          "instancias": 1500,
+          "violaciones_de_la_cota": 0,
+          "voraz_optimo_porcentaje": 91.4,
+          "razon_maxima": 1.66667,
+          "razon_media": 1.03644
+        },
+        "con_costos": {
+          "instancias": 1500,
+          "violaciones_de_la_cota": 0,
+          "voraz_optimo_porcentaje": 63.0667,
+          "razon_maxima": 2.1875,
+          "razon_media": 1.08248
+        },
+        "adversa_cardinal": [
+          {
+            "r": 12,
+            "d": 8,
+            "costo_voraz": 2,
+            "optimo": 2,
+            "razon": 1.0,
+            "H_d": 2.71786
+          },
+          {
+            "r": 28,
+            "d": 16,
+            "costo_voraz": 3,
+            "optimo": 2,
+            "razon": 1.5,
+            "H_d": 3.38073
+          },
+          {
+            "r": 60,
+            "d": 32,
+            "costo_voraz": 4,
+            "optimo": 2,
+            "razon": 2.0,
+            "H_d": 4.05849
+          },
+          {
+            "r": 124,
+            "d": 64,
+            "costo_voraz": 5,
+            "optimo": 2,
+            "razon": 2.5,
+            "H_d": 4.74389
+          },
+          {
+            "r": 252,
+            "d": 128,
+            "costo_voraz": 6,
+            "optimo": 2,
+            "razon": 3.0,
+            "H_d": 5.43315
+          },
+          {
+            "r": 508,
+            "d": 256,
+            "costo_voraz": 7,
+            "optimo": 2,
+            "razon": 3.5,
+            "H_d": 6.12434
+          }
+        ],
+        "adversa_ponderada": [
+          {
+            "d": 2,
+            "costo_voraz": 3,
+            "optimo": 3,
+            "razon": 1.0,
+            "H_d": 1.5
+          },
+          {
+            "d": 3,
+            "costo_voraz": 11,
+            "optimo": 7,
+            "razon": 1.57143,
+            "H_d": 1.83333
+          },
+          {
+            "d": 4,
+            "costo_voraz": 50,
+            "optimo": 25,
+            "razon": 2.0,
+            "H_d": 2.08333
+          },
+          {
+            "d": 5,
+            "costo_voraz": 274,
+            "optimo": 121,
+            "razon": 2.26446,
+            "H_d": 2.28333
+          },
+          {
+            "d": 6,
+            "costo_voraz": 1764,
+            "optimo": 721,
+            "razon": 2.4466,
+            "H_d": 2.45
+          },
+          {
+            "d": 7,
+            "costo_voraz": 13068,
+            "optimo": 5041,
+            "razon": 2.59234,
+            "H_d": 2.59286
+          },
+          {
+            "d": 8,
+            "costo_voraz": 109584,
+            "optimo": 40321,
+            "razon": 2.71779,
+            "H_d": 2.71786
+          },
+          {
+            "d": 9,
+            "costo_voraz": 1026576,
+            "optimo": 362881,
+            "razon": 2.82896,
+            "H_d": 2.82897
+          },
+          {
+            "d": 10,
+            "costo_voraz": 10628640,
+            "optimo": 3628801,
+            "razon": 2.92897,
+            "H_d": 2.92897
+          }
+        ],
+        "violaciones_totales": 0
+      },
+      "archivos": [
+        "e4.csv",
+        "e4_cota.pdf",
+        "e4_cota.png",
+        "e4_adversa_cardinal.pdf",
+        "e4_adversa_cardinal.png",
+        "e4.json"
+      ],
+      "segundos": 0.8,
+      "rapido": false
+    }
+  },
+  "metadatos": {
+    "version": "entrega1-1.1",
+    "python": "3.13.0",
+    "implementacion": "CPython",
+    "sistema": "Windows 11",
+    "procesador": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "configuracion": {
+      "rapido": false,
+      "repeticiones": 7,
+      "semilla": 2026
+    }
+  }
+}
