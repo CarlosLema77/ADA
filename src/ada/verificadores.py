@@ -353,3 +353,110 @@ def verificar_variante3(ruta_json, salida, exhaustivo_hasta=16):
     chequeos["exacto_es_optimo"] = mejor == chequeos["exacto"]["duracion_final_recalculada"]
     ok = ok and chequeos["exacto_es_optimo"]
     return {"ok": bool(ok), "chequeos": chequeos}
+
+
+def _ahorro_maximo_cadena(c, d, presupuesto):
+    """Mochila 0/1 en una dimensión (independiente de la DP de la Parte 1)."""
+    mejor = [0] * (presupuesto + 1)
+    for ci, di in zip(c, d):
+        for b in range(presupuesto, ci - 1, -1):
+            mejor[b] = max(mejor[b], mejor[b - ci] + di)
+    return mejor[presupuesto]
+
+
+def verificar_variante2(ruta_json, salida, limite_operaciones=3_000_000, exhaustivo_hasta=16):
+    """Comprueba la salida de la variante 2 (un solo presupuesto para auditar y acelerar).
+
+    Para cada solución factible: la auditoría cubre todo y su costo coincide; lo acelerado cabe en
+    B − costo de auditoría; el costo total cabe en B y la duración recalculada coincide. El voraz no
+    le gana al exacto. Si el tamaño lo permite calcula el óptimo aparte: a* por máscaras de categorías
+    y la mejor aceleración con B − a* (mochila si es cadena, enumeración si hay pocas candidatas).
+    """
+    raw, etapas, aristas = _cargar(ruta_json)
+    B = raw["parametros"]["presupuesto_conjunto_aceleracion_y_auditoria"]
+    universo = [x["id"] if isinstance(x, dict) else x for x in raw.get("categorias_riesgo", [])]
+    cubre = {e["id"]: set(e.get("riesgos_cubiertos_auditoria_completa", [])) for e in etapas}
+    if not universo:
+        universo = sorted(set().union(*cubre.values()))
+    a = _costos_auditoria(etapas)
+    ids = [e["id"] for e in etapas]
+    t = {e["id"]: e["duracion_normal"] for e in etapas}
+    c = {e["id"]: e["costo_aceleracion"] for e in etapas}
+    d = {e["id"]: e["reduccion_tiempo_si_acelera"] for e in etapas}
+
+    chequeos, ok = {}, True
+    for nombre in ("exacto", "voraz"):
+        sol = salida[nombre]
+        if not sol["factible"]:
+            ch = {"costo_auditoria_recalculado": sum(a.get(i, 0) for i in sol["auditoria"]["interacciones"])}
+            ch["de_verdad_no_cabe"] = ch["costo_auditoria_recalculado"] > B
+            ok = ok and ch["de_verdad_no_cabe"]
+            chequeos[nombre] = ch
+            continue
+        auditadas = sol["auditoria"]["interacciones"]
+        aceleradas = sol["aceleracion"]["etapas_aceleradas"]
+        ch = {"ids_validos_sin_repetidos": all(i in t for i in auditadas + aceleradas)
+              and len(set(auditadas)) == len(auditadas) and len(set(aceleradas)) == len(aceleradas)}
+        chequeos[nombre] = ch
+        if not ch["ids_validos_sin_repetidos"]:
+            ok = False
+            continue
+        cubiertas = set().union(*[cubre[i] for i in auditadas]) if auditadas else set()
+        ch["cubre_todas"] = all(u in cubiertas for u in universo)
+        ch["costo_auditoria_recalculado"] = sum(a[i] for i in auditadas)
+        ch["costo_aceleracion_recalculado"] = sum(c[i] for i in aceleradas)
+        ch["costo_total_recalculado"] = ch["costo_auditoria_recalculado"] + ch["costo_aceleracion_recalculado"]
+        ch["costos_coinciden_con_la_salida"] = (
+            ch["costo_auditoria_recalculado"] == sol["auditoria"]["costo"]
+            and ch["costo_total_recalculado"] == sol["costo_total"]
+            and sol["presupuesto_aceleracion"] == B - ch["costo_auditoria_recalculado"]
+        )
+        ch["respeta_presupuesto"] = ch["costo_total_recalculado"] <= B
+        ch["duracion_final_recalculada"] = _duracion(ids, t, aristas,
+                                                     {i: t[i] - (d[i] if i in aceleradas else 0) for i in ids})
+        ch["duracion_coincide_con_la_salida"] = ch["duracion_final_recalculada"] == sol["duracion_final"]
+        ok = ok and all(ch[k] for k in ("cubre_todas", "costos_coinciden_con_la_salida", "respeta_presupuesto",
+                                        "duracion_coincide_con_la_salida"))
+    if not ok or not salida["exacto"]["factible"]:
+        return {"ok": bool(ok), "chequeos": chequeos}
+    if salida["voraz"]["factible"]:
+        chequeos["voraz_no_le_gana_al_exacto"] = (
+            chequeos["voraz"]["duracion_final_recalculada"] >= chequeos["exacto"]["duracion_final_recalculada"]
+        )
+        ok = ok and chequeos["voraz_no_le_gana_al_exacto"]
+
+    # óptimo calculado aparte
+    indice = {u: k for k, u in enumerate(universo)}
+    mascaras = [sum(1 << indice[x] for x in cubre[i] if x in indice) for i in ids]
+    if (1 << len(universo)) * len(ids) > limite_operaciones:
+        chequeos["optimo"] = "no calculado (demasiadas categorías)"
+        return {"ok": bool(ok), "chequeos": chequeos}
+    a_estrella = _costo_minimo_por_mascaras(len(universo), mascaras, [a[i] for i in ids])
+    resto = B - a_estrella
+    normal = _duracion(ids, t, aristas, dict(t))
+    cadena = len(aristas) == len(ids) - 1 and all(
+        sum(1 for o, _ in aristas if o == i) <= 1 and sum(1 for _, x in aristas if x == i) <= 1 for i in ids
+    )
+    candidatas = [i for i in ids if d[i] > 0 and c[i] <= resto]
+    if cadena:
+        optimo = normal - _ahorro_maximo_cadena([c[i] for i in ids], [d[i] for i in ids], resto)
+    elif len(candidatas) <= exhaustivo_hasta:
+        optimo = normal
+        for tam in range(1, len(candidatas) + 1):
+            for sub in combinations(candidatas, tam):
+                if sum(c[i] for i in sub) <= resto:
+                    optimo = min(optimo, _duracion(ids, t, aristas, {i: t[i] - (d[i] if i in sub else 0) for i in ids}))
+    else:
+        chequeos["optimo"] = "no calculado (demasiadas etapas candidatas para enumerar)"
+        return {"ok": bool(ok), "chequeos": chequeos}
+    chequeos["a_estrella"] = a_estrella
+    chequeos["duracion_optima"] = optimo
+    exacto = salida["exacto"]
+    if exacto["auditoria"].get("optimo_probado") is not False and exacto["aceleracion"].get("optimo_probado") is not False:
+        chequeos["exacto_es_optimo"] = (chequeos["exacto"]["duracion_final_recalculada"] == optimo
+                                        and chequeos["exacto"]["costo_auditoria_recalculado"] == a_estrella)
+        ok = ok and chequeos["exacto_es_optimo"]
+    else:
+        chequeos["exacto_es_optimo"] = "el algoritmo no lo declara probado (llegó a un tope)"
+        ok = ok and chequeos["exacto"]["duracion_final_recalculada"] >= optimo
+    return {"ok": bool(ok), "chequeos": chequeos}
