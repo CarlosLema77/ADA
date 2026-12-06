@@ -6,7 +6,7 @@ from itertools import product
 
 from ada import conjunta
 from ada.entrada import leer_instancia
-from helpers import CASO_PROFE, RAIZ, caso_dict, dag_aleatorio, duracion_dag
+from helpers import CASO_PROFE, RAIZ, cadena_aleatoria, caso_dict, dag_aleatorio, duracion_dag
 
 
 def _caso(t, c, d, a, completas, B_conjunto, aristas=None, ids=None):
@@ -134,3 +134,85 @@ def test_el_voraz_nunca_gana_y_respeta_el_presupuesto():
         if s["voraz"]["factible"]:
             assert s["exacto"]["factible"] and comp["perdida_duracion"] >= 0
             assert s["voraz"]["costo_total"] <= B
+
+
+# ==================================================================================================
+# Una sola tabla: última fila DP[n][·] y cota de la pérdida
+# ==================================================================================================
+def test_monitor_v2_lee_las_dos_soluciones_de_una_tabla():
+    s, traza = conjunta.resolver(_monitor_v2())
+    tabla = traza["una_sola_tabla"]
+    assert tabla["dimension"] == {"filas": 11, "columnas": 24}  # ancho B − a* + 1 = 30 − 7 + 1
+    assert tabla["lectura"] == {"exacto": {"columna": 23, "ahorro": 31}, "voraz": {"columna": 20, "ahorro": 27}}
+    assert s["exacto"]["aceleracion"]["metodo"] == conjunta.METODO_ULTIMA_FILA
+    assert s["comparacion"]["cota_perdida"] == {"rho_max": "3/2", "delta": 3, "d_max": 9, "valor": 13.5,
+                                                "se_cumple": True}
+    filas = tabla["ahorro_segun_costo_auditoria"]
+    assert filas[0] == {"costo_auditoria": 7, "presupuesto_aceleracion": 23, "ahorro": 31}
+    assert filas[-1] == {"costo_auditoria": 30, "presupuesto_aceleracion": 0, "ahorro": 0}
+
+
+def test_leer_de_la_tabla_es_lo_mismo_que_correr_la_parte_1():
+    rng = random.Random(2052)
+    for _ in range(150):
+        t, c, d, B = cadena_aleatoria(rng)
+        inst = leer_instancia(caso_dict(t, c, d, B))
+        tabla = conjunta.tabla_dp(inst, B)
+        for b in range(B + 1):
+            leida = conjunta.leer_de_la_tabla(inst, tabla, b)
+            corrida = conjunta.acelerar_con(inst, b)
+            assert leida["ahorro"] == tabla[-1][b]
+            assert {k: leida[k] for k in leida if k != "metodo"} == {k: corrida[k] for k in corrida if k != "metodo"}
+
+
+def test_la_cota_se_cumple_en_cadenas_al_azar():
+    # OPT(b) − OPT(b − Δ) <= ρ_max·Δ + d_max para todo b y todo Δ
+    rng = random.Random(2053)
+    for _ in range(300):
+        t, c, d, B = cadena_aleatoria(rng)
+        inst = leer_instancia(caso_dict(t, c, d, B))
+        fila = conjunta.tabla_dp(inst, B)[-1]
+        for b in range(B + 1):
+            for delta in range(b + 1):
+                cota, _, _ = conjunta.cota_perdida(inst, delta)
+                assert 0 <= fila[b] - fila[b - delta] <= cota
+
+
+def test_la_ultima_fila_nunca_baja_si_auditar_cuesta_menos():
+    s, traza = conjunta.resolver(leer_instancia(CASO_PROFE))
+    ahorros = [f["ahorro"] for f in traza["una_sola_tabla"]["ahorro_segun_costo_auditoria"]]
+    assert ahorros == sorted(ahorros, reverse=True)
+    assert s["comparacion"]["cota_perdida"]["se_cumple"]
+
+
+def test_perdida_dentro_de_la_cota_en_instancias_conjuntas_al_azar():
+    rng = random.Random(2054)
+    revisadas = 0
+    for _ in range(300):
+        n = rng.randint(1, 7)
+        t = [rng.randint(1, 20) for _ in range(n)]
+        d = [rng.randint(0, x) for x in t]
+        c = [rng.randint(0, 10) for _ in range(n)]
+        a = [rng.randint(0, 9) for _ in range(n)]
+        completas = [[f"R{k + 1}" for k in range(3) if rng.random() < 0.5] or ["R1"] for _ in range(n)]
+        s, _ = conjunta.resolver(_caso(t, c, d, a, completas, rng.randint(0, 50)))
+        cota = s.get("comparacion", {}).get("cota_perdida")
+        if cota is not None:
+            revisadas += 1
+            assert cota["se_cumple"] and s["comparacion"]["perdida_duracion"] >= 0
+    assert revisadas > 100
+
+
+def test_en_un_dag_no_hay_tabla_ni_cota():
+    inst = _caso([2, 6, 9, 1], [5, 1, 4, 5], [1, 5, 5, 0], [1, 1, 1, 1], [["R1"], ["R2"], ["R1"], ["R2"]],
+                 B_conjunto=8, aristas=[("E01", "E02"), ("E01", "E03"), ("E02", "E04"), ("E03", "E04")])
+    s, traza = conjunta.resolver(inst)
+    assert traza["una_sola_tabla"] is None and s["comparacion"]["cota_perdida"] is None
+    assert s["exacto"]["aceleracion"]["metodo"] != conjunta.METODO_ULTIMA_FILA
+    assert s["exacto"]["duracion_final"] == 7  # a* = 2; con 6 acelera E02 y E03: 2 + max(1, 4) + 1
+
+
+def test_si_a_estrella_no_cabe_no_se_arma_la_tabla():
+    inst = _caso([5, 6], [1, 1], [2, 2], [4, 4], [["R1"], ["R2"]], B_conjunto=7)
+    _, traza = conjunta.resolver(inst)
+    assert traza["una_sola_tabla"] is None
