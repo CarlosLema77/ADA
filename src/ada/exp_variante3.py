@@ -1,4 +1,4 @@
-"""e6 y e7 · Experimentos de la variante 3 (flujo con rutas paralelas).
+"""e6, e7 y e8 · Experimentos de la variante 3 (flujo con rutas paralelas).
 
 e6 — Ruta más larga contra n + m en grafos por capas (con cruces). T = Θ(n + m): pendiente 1, y el
      conteo de operaciones es exactamente n + m. Se compara con el orden topológico de la entrega 1
@@ -8,6 +8,9 @@ e7 — Los dos exactos:
        T = O(2^k · (n + m)), pendiente 1 contra ese modelo;
      · DP por ramas (sin cruce) contra B con n fijo (T = O(n·B + k·B²): pendiente que sube hacia 2)
        y contra n con B fijo (pendiente 1): polinomial en n, a diferencia del Gray.
+e8 — La heurística de la ruta crítica: tiempo contra n (O(n·(n + m)): pendiente cercana a 2, y
+     pendiente 1 contra las operaciones contadas) y calidad contra el exacto en tres familias
+     (grafos chicos con cruces contra el Gray, ramas sin cruce y cadenas contra la DP).
 """
 
 from . import dag, grafo, sinteticas, variante3
@@ -143,3 +146,79 @@ def e7(cfg):
         "calculada (Gray).",
     ]
     return Resultado("e7", "Exactos de la variante 3: código Gray y DP por ramas", filas, ajustes, graficas, notas)
+
+
+# ---------------------------------------------------------------- e8
+
+
+def _calidad(familia, caso):
+    t, c, d, B, sucesores = _datos(caso)
+    h = variante3.heuristica_ruta_critica(t, c, d, B, sucesores)
+    if familia == "capas_con_cruces":
+        exacto = variante3.exacto_enumeracion(t, c, d, B, sucesores, limite_candidatas=None).duracion
+    else:
+        exacto = variante3.exacto_ramas(t, c, d, B, sucesores).duracion
+    return h, exacto
+
+
+@experimento("e8", "Heurística de la ruta crítica: tiempo O(n·(n + m)) y qué tan seguido es óptima")
+def e8(cfg):
+    filas, ajustes, graficas = [], {}, []
+    vacio = {"duracion_heuristica": "", "duracion_exacta": "", "razon": "", "optima": ""}
+
+    # ----- tiempo contra n
+    xs, ys, xs_ops = [], [], []
+    for j, n in enumerate(tamanos(cfg.rapido, [100 * 2**i for i in range(5)], [50, 100, 200])):
+        caso = sinteticas.capas(n, ANCHO_CAPAS, cfg.semilla + j)
+        t, c, d, B, sucesores = _datos(caso)
+        h = variante3.heuristica_ruta_critica(t, c, d, B, sucesores)
+        rep = cfg.repeticiones if n <= 400 else min(cfg.repeticiones, 3)
+        tiempo = cronometrar(lambda: variante3.heuristica_ruta_critica(t, c, d, B, sucesores), rep)
+        filas.append({"parte": "tiempo", "familia": "capas_con_cruces", "n": n, "m": len(caso["flujo"]),
+                      "semilla": cfg.semilla + j, "vueltas": len(h.pasos), "operaciones": h.operaciones,
+                      "tiempo_min_s": tiempo["minimo_s"], **vacio})
+        xs.append(n)
+        xs_ops.append(h.operaciones)
+        ys.append(tiempo["minimo_s"])
+    ajustes["tiempo_contra_n"] = ajuste_con_cola(xs, ys, "cerca de 2 (las vueltas crecen con n)")
+    ajustes["tiempo_contra_operaciones"] = ajuste_con_cola(xs_ops, ys, 1)
+    graficas.append(Grafica("e8_tiempo", "Heurística de la ruta crítica: tiempo contra n", "n",
+                            "tiempo mínimo (s)", [
+                                {"nombre": f"capas de ancho {ANCHO_CAPAS}", "x": xs, "y": ys, "estilo": "puntos"},
+                                serie_del_ajuste(ajustes["tiempo_contra_n"], xs,
+                                                 f"ajuste: pendiente {ajustes['tiempo_contra_n']['pendiente']:.2f}"),
+                            ]))
+
+    # ----- calidad contra el exacto
+    cantidad = 30 if cfg.rapido else 300
+    familias = {
+        "capas_con_cruces": lambda s: sinteticas.capas(12, 3, s),
+        "ramas_sin_cruce": lambda s: sinteticas.ramas(30, RAMAS, s),
+        "cadena": lambda s: sinteticas.cadena(30, 150, s),
+    }
+    for familia, generar in familias.items():
+        razones = []
+        for i in range(cantidad):
+            semilla = cfg.semilla + 10_000 + i
+            caso = generar(semilla)
+            h, exacto = _calidad(familia, caso)
+            razon = h.duracion / exacto if exacto else 1.0
+            razones.append(razon)
+            filas.append({"parte": "calidad", "familia": familia, "n": len(caso["etapas"]),
+                          "m": len(caso["flujo"]), "semilla": semilla, "vueltas": len(h.pasos),
+                          "operaciones": h.operaciones, "tiempo_min_s": "", "duracion_heuristica": h.duracion,
+                          "duracion_exacta": exacto, "razon": razon, "optima": h.duracion == exacto})
+        ajustes[f"calidad_{familia}"] = {
+            "instancias": cantidad,
+            "optima_porcentaje": 100 * sum(r == 1 for r in razones) / cantidad,
+            "razon_media": sum(razones) / cantidad,
+            "razon_maxima": max(razones),
+            "nunca_mejor_que_el_exacto": min(razones) >= 1,
+        }
+    notas = [
+        "Tiempo: capas de sinteticas.capas con B = la mitad de la suma de costos; operaciones = suma de n + m de "
+        "cada ruta más larga calculada (una por vuelta). Los puntos con n > 400 se miden con 3 repeticiones.",
+        "Calidad: razón = duración de la heurística / duración óptima (>= 1). Exacto: Gray en las capas (12 etapas, "
+        f"con cruces), DP por ramas en ramas sin cruce ({RAMAS} ramas, 30 etapas) y en cadenas (30 etapas, B = 150).",
+    ]
+    return Resultado("e8", "Heurística de la ruta crítica: tiempo y calidad", filas, ajustes, graficas, notas)

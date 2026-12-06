@@ -51,3 +51,33 @@ def test_e7_dp_por_ramas_en_los_dos_barridos(e7_rapido):
 def test_e6_y_e7_estan_registrados():
     registro = ex.descubrir()
     assert "e6" in registro and "e7" in registro
+
+
+# ---------------------------------------------------------------- e8
+
+
+@pytest.fixture(scope="module")
+def e8_rapido():
+    return exp_variante3.e8(ex.Configuracion(rapido=True, repeticiones=1))
+
+
+def test_e8_las_operaciones_son_una_ruta_por_vuelta(e8_rapido):
+    tiempo = [f for f in e8_rapido.filas if f["parte"] == "tiempo"]
+    assert tiempo and all(f["operaciones"] == f["vueltas"] * (f["n"] + f["m"]) for f in tiempo)
+    assert e8_rapido.ajustes["tiempo_contra_operaciones"]["pendiente_esperada"] == 1
+
+
+def test_e8_la_heuristica_nunca_le_gana_al_exacto(e8_rapido):
+    calidad = [f for f in e8_rapido.filas if f["parte"] == "calidad"]
+    assert {f["familia"] for f in calidad} == {"capas_con_cruces", "ramas_sin_cruce", "cadena"}
+    assert all(f["duracion_heuristica"] >= f["duracion_exacta"] for f in calidad)
+    assert all(f["optima"] == (f["duracion_heuristica"] == f["duracion_exacta"]) for f in calidad)
+    for familia in ("capas_con_cruces", "ramas_sin_cruce", "cadena"):
+        aj = e8_rapido.ajustes[f"calidad_{familia}"]
+        assert aj["instancias"] == 30 and aj["nunca_mejor_que_el_exacto"] is True
+        assert 1 <= aj["razon_media"] <= aj["razon_maxima"]
+    assert len({tuple(f) for f in e8_rapido.filas}) == 1  # mismas columnas (CSV)
+
+
+def test_e8_esta_registrado():
+    assert "e8" in ex.descubrir()

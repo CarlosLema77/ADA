@@ -407,6 +407,92 @@
       "segundos": 0.8,
       "rapido": false
     },
+    "e5": {
+      "titulo": "Variante 2: pérdida del voraz según la holgura del presupuesto conjunto",
+      "ajustes": {
+        "holgura_0": {
+          "instancias": 200,
+          "voraz_no_alcanza_porcentaje": 73.0,
+          "voraz_optimo_porcentaje": 100.0,
+          "perdida_media": 0.0,
+          "perdida_maxima": 0,
+          "cota_media": 39.0185,
+          "perdida_sobre_cota_maxima": 0.0,
+          "violaciones_de_la_cota": 0
+        },
+        "holgura_5": {
+          "instancias": 200,
+          "voraz_no_alcanza_porcentaje": 8.5,
+          "voraz_optimo_porcentaje": 40.9836,
+          "perdida_media": 14.847,
+          "perdida_maxima": 85,
+          "cota_media": 71.5001,
+          "perdida_sobre_cota_maxima": 0.59322,
+          "violaciones_de_la_cota": 0
+        },
+        "holgura_10": {
+          "instancias": 200,
+          "voraz_no_alcanza_porcentaje": 1.0,
+          "voraz_optimo_porcentaje": 32.8283,
+          "perdida_media": 12.8081,
+          "perdida_maxima": 101,
+          "cota_media": 83.2511,
+          "perdida_sobre_cota_maxima": 0.537234,
+          "violaciones_de_la_cota": 0
+        },
+        "holgura_20": {
+          "instancias": 200,
+          "voraz_no_alcanza_porcentaje": 0.0,
+          "voraz_optimo_porcentaje": 42.5,
+          "perdida_media": 7.995,
+          "perdida_maxima": 59,
+          "cota_media": 78.35,
+          "perdida_sobre_cota_maxima": 0.367347,
+          "violaciones_de_la_cota": 0
+        },
+        "holgura_40": {
+          "instancias": 200,
+          "voraz_no_alcanza_porcentaje": 0.0,
+          "voraz_optimo_porcentaje": 35.5,
+          "perdida_media": 5.8,
+          "perdida_maxima": 31,
+          "cota_media": 83.5289,
+          "perdida_sobre_cota_maxima": 0.309524,
+          "violaciones_de_la_cota": 0
+        },
+        "holgura_80": {
+          "instancias": 200,
+          "voraz_no_alcanza_porcentaje": 0.0,
+          "voraz_optimo_porcentaje": 36.0,
+          "perdida_media": 3.98,
+          "perdida_maxima": 20,
+          "cota_media": 80.9373,
+          "perdida_sobre_cota_maxima": 0.22,
+          "violaciones_de_la_cota": 0
+        },
+        "holgura_160": {
+          "instancias": 200,
+          "voraz_no_alcanza_porcentaje": 0.0,
+          "voraz_optimo_porcentaje": 47.5,
+          "perdida_media": 1.75,
+          "perdida_maxima": 11,
+          "cota_media": 75.4962,
+          "perdida_sobre_cota_maxima": 0.136054,
+          "violaciones_de_la_cota": 0
+        },
+        "violaciones_totales": 0
+      },
+      "archivos": [
+        "e5.csv",
+        "e5_perdida.pdf",
+        "e5_perdida.png",
+        "e5_alcanza.pdf",
+        "e5_alcanza.png",
+        "e5.json"
+      ],
+      "segundos": 5.6,
+      "rapido": false
+    },
     "e6": {
       "titulo": "Ruta más larga: tiempo contra n + m (Θ(n + m))",
       "ajustes": {
@@ -475,6 +561,56 @@
         "e7.json"
       ],
       "segundos": 45.0,
+      "rapido": false
+    },
+    "e8": {
+      "titulo": "Heurística de la ruta crítica: tiempo O(n·(n + m)) y qué tan seguido es óptima",
+      "ajustes": {
+        "tiempo_contra_n": {
+          "pendiente": 2.02299,
+          "constante": 4.90799e-07,
+          "r2": 0.998568,
+          "puntos": 5,
+          "pendiente_esperada": "cerca de 2 (las vueltas crecen con n)",
+          "pendiente_ultimos_3": 2.15596
+        },
+        "tiempo_contra_operaciones": {
+          "pendiente": 1.0221,
+          "constante": 1.83436e-07,
+          "r2": 0.999817,
+          "puntos": 5,
+          "pendiente_esperada": 1,
+          "pendiente_ultimos_3": 1.04719
+        },
+        "calidad_capas_con_cruces": {
+          "instancias": 300,
+          "optima_porcentaje": 77.0,
+          "razon_media": 1.0128,
+          "razon_maxima": 1.25424,
+          "nunca_mejor_que_el_exacto": true
+        },
+        "calidad_ramas_sin_cruce": {
+          "instancias": 300,
+          "optima_porcentaje": 63.6667,
+          "razon_media": 1.00707,
+          "razon_maxima": 1.07742,
+          "nunca_mejor_que_el_exacto": true
+        },
+        "calidad_cadena": {
+          "instancias": 300,
+          "optima_porcentaje": 61.3333,
+          "razon_media": 1.00225,
+          "razon_maxima": 1.02093,
+          "nunca_mejor_que_el_exacto": true
+        }
+      },
+      "archivos": [
+        "e8.csv",
+        "e8_tiempo.pdf",
+        "e8_tiempo.png",
+        "e8.json"
+      ],
+      "segundos": 18.1,
       "rapido": false
     }
   },
