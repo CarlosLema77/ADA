@@ -1,0 +1,39 @@
+{
+  "experimento": "e2",
+  "titulo": "Programación dinámica: tiempo contra los bits de B",
+  "ajustes": {
+    "contra_B": {
+      "pendiente": 1.04407,
+      "constante": 1.10214e-05,
+      "r2": 0.999489,
+      "puntos": 10,
+      "pendiente_esperada": 1,
+      "pendiente_ultimos_3": 1.06952,
+      "factor_por_bit": 2.06204,
+      "factor_por_bit_ultimos_3": 2.09874
+    }
+  },
+  "notas": [
+    "n = 200 fijo; B = 2^bits y c_max = B/10, así el número de etapas que caben no cambia con B.",
+    "Contra B la pendiente es 1 (lineal en el valor); contra los bits la curva es una recta en escala logarítmica: exponencial en el tamaño de la entrada. Por eso la DP es pseudopolinomial.",
+    "factor_por_bit = 2^pendiente: cuánto se multiplica el tiempo al agregar un bit a B (esperado 2)."
+  ],
+  "archivos": [
+    "e2.csv",
+    "e2_bits.pdf",
+    "e2_bits.png",
+    "e2.json"
+  ],
+  "metadatos": {
+    "version": "entrega1-1.1",
+    "python": "3.12.9",
+    "implementacion": "CPython",
+    "sistema": "Windows 11",
+    "procesador": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+    "configuracion": {
+      "rapido": false,
+      "repeticiones": 7,
+      "semilla": 2026
+    }
+  }
+}

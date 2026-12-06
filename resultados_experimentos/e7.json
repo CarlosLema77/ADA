@@ -1,0 +1,56 @@
+{
+  "experimento": "e7",
+  "titulo": "Exactos de la variante 3: código Gray y DP por ramas",
+  "ajustes": {
+    "gray_contra_modelo": {
+      "pendiente": 0.965692,
+      "constante": 4.71251e-07,
+      "r2": 0.99921,
+      "puntos": 12,
+      "pendiente_esperada": 1,
+      "pendiente_ultimos_3": 1.05558
+    },
+    "gray_factor_por_candidata": 2.16262,
+    "ramas_contra_B": {
+      "pendiente": 1.92222,
+      "constante": 3.40042e-07,
+      "r2": 0.999251,
+      "puntos": 6,
+      "pendiente_esperada": "sube hacia 2 (k·B² domina)",
+      "pendiente_ultimos_3": 2.0135
+    },
+    "ramas_contra_n": {
+      "pendiente": 0.745244,
+      "constante": 4.71896e-05,
+      "r2": 0.974351,
+      "puntos": 7,
+      "pendiente_esperada": 1,
+      "pendiente_ultimos_3": 1.01601
+    }
+  },
+  "notas": [
+    "Gray: grafos por capas de ancho 3 con B enorme, así todos los 2^k subconjuntos caben y a cada uno se le calcula la ruta más larga. gray_factor_por_candidata es 2^pendiente contra 2^k (esperado ≈ 2).",
+    "DP por ramas: sinteticas.ramas con 3 ramas. Contra B el término k·B² hace que la pendiente suba de 1 hacia 2; contra n con B fijo es lineal.",
+    "operaciones = celdas de las mochilas + parejas revisadas al combinar (DP) o la suma de n + m de cada ruta calculada (Gray)."
+  ],
+  "archivos": [
+    "e7.csv",
+    "e7_gray.pdf",
+    "e7_gray.png",
+    "e7_ramas.pdf",
+    "e7_ramas.png",
+    "e7.json"
+  ],
+  "metadatos": {
+    "version": "entrega1-1.1",
+    "python": "3.12.9",
+    "implementacion": "CPython",
+    "sistema": "Windows 11",
+    "procesador": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+    "configuracion": {
+      "rapido": false,
+      "repeticiones": 7,
+      "semilla": 2026
+    }
+  }
+}

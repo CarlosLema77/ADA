@@ -279,6 +279,7 @@ def leer_instancia(origen, nombre=None):
             )
         flujo_raw = []
     ids = [e.id for e in etapas]
+    conocidos = set(ids)  # buscar en un conjunto: leer el flujo cuesta O(n + m), no O(n·m)
     aristas, vistas = [], set()
     for k, a in enumerate(flujo_raw):
         ruta = f"{clave_flujo}[{k}]"
@@ -290,7 +291,11 @@ def leer_instancia(origen, nombre=None):
         else:
             raise ErrorDeEntrada(f"{ruta}: cada arista necesita 'origen' y 'destino'")
         for extremo, nombre_extremo in ((origen_a, "origen"), (destino_a, "destino")):
-            if extremo not in ids:
+            try:
+                desconocido = extremo not in conocidos
+            except TypeError:  # un id que no es texto (p. ej. una lista) no es una etapa conocida
+                desconocido = True
+            if desconocido:
                 raise ErrorDeEntrada(f"{ruta}: el {nombre_extremo} '{extremo}' no es una etapa conocida")
         if origen_a == destino_a:
             raise ErrorDeEntrada(f"{ruta}: la etapa '{origen_a}' no puede ir hacia sí misma")

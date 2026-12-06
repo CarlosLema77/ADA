@@ -34,6 +34,73 @@
       "segundos": 2.8,
       "rapido": false
     },
+    "e1": {
+      "titulo": "Programación dinámica de la Parte 1: tiempo contra n y contra B",
+      "ajustes": {
+        "n_con_B_fijo": {
+          "pendiente": 0.931498,
+          "constante": 6.77298e-05,
+          "r2": 0.999482,
+          "puntos": 8,
+          "pendiente_esperada": 1,
+          "pendiente_ultimos_3": 1.01747
+        },
+        "B_con_n_fijo": {
+          "pendiente": 1.13392,
+          "constante": 1.61227e-05,
+          "r2": 0.999629,
+          "puntos": 8,
+          "pendiente_esperada": 1,
+          "pendiente_ultimos_3": 1.08431
+        },
+        "contra_celdas": {
+          "pendiente": 1.02699,
+          "constante": 5.61578e-08,
+          "r2": 0.989425,
+          "puntos": 16,
+          "pendiente_esperada": 1
+        },
+        "contra_celdas_lineal": {
+          "a": 7.59715e-08,
+          "b": 0.0205246,
+          "r2": 0.936119,
+          "puntos": 16
+        }
+      },
+      "archivos": [
+        "e1.csv",
+        "e1_barridos.pdf",
+        "e1_barridos.png",
+        "e1_celdas.pdf",
+        "e1_celdas.png",
+        "e1.json"
+      ],
+      "segundos": 41.6,
+      "rapido": false
+    },
+    "e2": {
+      "titulo": "Programación dinámica: el tiempo se duplica con cada bit de B (pseudopolinomial)",
+      "ajustes": {
+        "contra_B": {
+          "pendiente": 1.04407,
+          "constante": 1.10214e-05,
+          "r2": 0.999489,
+          "puntos": 10,
+          "pendiente_esperada": 1,
+          "pendiente_ultimos_3": 1.06952,
+          "factor_por_bit": 2.06204,
+          "factor_por_bit_ultimos_3": 2.09874
+        }
+      },
+      "archivos": [
+        "e2.csv",
+        "e2_bits.pdf",
+        "e2_bits.png",
+        "e2.json"
+      ],
+      "segundos": 21.8,
+      "rapido": false
+    },
     "e3": {
       "titulo": "Voraz de cobertura: tiempo y conteo de líneas contra T(n,r) = O(n·r·min(n,r))",
       "ajustes": {
@@ -339,14 +406,84 @@
       ],
       "segundos": 0.8,
       "rapido": false
+    },
+    "e6": {
+      "titulo": "Ruta más larga: tiempo contra n + m (Θ(n + m))",
+      "ajustes": {
+        "cola_fifo": {
+          "pendiente": 1.00784,
+          "constante": 1.94193e-07,
+          "r2": 0.999792,
+          "puntos": 7,
+          "pendiente_esperada": 1,
+          "pendiente_ultimos_3": 1.03257
+        },
+        "monticulo_entrega1": {
+          "pendiente": 1.10422,
+          "constante": 1.47015e-07,
+          "r2": 0.998543,
+          "puntos": 7,
+          "pendiente_esperada": "algo más de 1 (n log n + m)",
+          "pendiente_ultimos_3": 1.08626
+        },
+        "operaciones_igual_a_n_mas_m": true
+      },
+      "archivos": [
+        "e6.csv",
+        "e6_ruta_mas_larga.pdf",
+        "e6_ruta_mas_larga.png",
+        "e6.json"
+      ],
+      "segundos": 8.7,
+      "rapido": false
+    },
+    "e7": {
+      "titulo": "Exactos de la variante 3: código Gray (exponencial) y DP por ramas (polinomial en n)",
+      "ajustes": {
+        "gray_contra_modelo": {
+          "pendiente": 0.965692,
+          "constante": 4.71251e-07,
+          "r2": 0.99921,
+          "puntos": 12,
+          "pendiente_esperada": 1,
+          "pendiente_ultimos_3": 1.05558
+        },
+        "gray_factor_por_candidata": 2.16262,
+        "ramas_contra_B": {
+          "pendiente": 1.92222,
+          "constante": 3.40042e-07,
+          "r2": 0.999251,
+          "puntos": 6,
+          "pendiente_esperada": "sube hacia 2 (k·B² domina)",
+          "pendiente_ultimos_3": 2.0135
+        },
+        "ramas_contra_n": {
+          "pendiente": 0.745244,
+          "constante": 4.71896e-05,
+          "r2": 0.974351,
+          "puntos": 7,
+          "pendiente_esperada": 1,
+          "pendiente_ultimos_3": 1.01601
+        }
+      },
+      "archivos": [
+        "e7.csv",
+        "e7_gray.pdf",
+        "e7_gray.png",
+        "e7_ramas.pdf",
+        "e7_ramas.png",
+        "e7.json"
+      ],
+      "segundos": 45.0,
+      "rapido": false
     }
   },
   "metadatos": {
     "version": "entrega1-1.1",
-    "python": "3.13.0",
+    "python": "3.12.9",
     "implementacion": "CPython",
     "sistema": "Windows 11",
-    "procesador": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "procesador": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
     "configuracion": {
       "rapido": false,
       "repeticiones": 7,
