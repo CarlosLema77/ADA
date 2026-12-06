@@ -607,6 +607,7 @@ En términos del tamaño total $s$ de los conjuntos, la cota es $O\bigl(\min(n,r
 \textbf{Memoria.} Los arreglos $cubierta$ y $elegida$ ocupan $O(r+n)$, además de la propia entrada.
 
 
+\input{seccion_variante1}
 \input{seccion_variante2}
 \input{seccion_variante3}
 % =====================================================================
@@ -684,7 +685,7 @@ Los nanosegundos por celda se mantienen del mismo orden al pasar de unas mil a u
 \subsection{Supuestos y límites de la evidencia}
 
 \begin{itemize}[nosep]
-  \item \textbf{Candidatos a auditar.} La profesora confirmó que cada etapa es un candidato a auditar con su propia lista de riesgos y que se usa la auditoría completa. El programa usa exactamente eso: lee solo \texttt{riesgos\_cubiertos\_auditoria\_completa} e ignora el campo \texttt{variaciones\_auditoria} del archivo.
+  \item \textbf{Candidatos a auditar.} La profesora confirmó que cada etapa es un candidato a auditar con su propia lista de riesgos y que se usa la auditoría completa. El programa usa exactamente eso: las coberturas salen solo de \texttt{riesgos\_cubiertos\_auditoria\_completa}, y de \texttt{variaciones\_auditoria} solo se lee el costo de la variación \texttt{completa}, que usa la variante~1 (Sección~\ref{sec:v1-form}).
   \item \textbf{Casos futuros.} La profesora confirmó que habrá más casos en el mismo formato, posiblemente con más etapas, estaciones o caminos. Por eso el lector valida el archivo con mensajes de error claros, el orden de las etapas sale de \texttt{flujo} y no del orden de la lista, y la Parte 1 resuelve flujos con rutas paralelas. Se desconoce el tamaño máximo de esos casos.
   \item \textbf{Alcance.} Esta entrega no incluye experimentos de escalamiento sistemáticos, las variantes ni la heurística; quedan para la segunda entrega.
 \end{itemize}
