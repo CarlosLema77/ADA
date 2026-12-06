@@ -1,15 +1,13 @@
-"""Variante 3: aceleración en un flujo con rutas paralelas (DAG).
+"""Herramientas de grafo para la variante 3 (flujo con rutas paralelas, DAG).
 
 La duración del flujo es la de la ruta más larga (ruta crítica):
     fin[v] = peso[v] + max{ fin[u] : u -> v },   duración = max_v fin[v]
 """
 
-from collections import deque
-from dataclasses import dataclass, field
+from collections import Counter, deque
+from dataclasses import dataclass
 
 from .errores import ErrorDeEntrada
-
-LIMITE_CANDIDATAS_EXACTO = 20  # 2^20 ≈ 1 millón de subconjuntos
 
 
 @dataclass
@@ -100,138 +98,76 @@ def duracion_con_aceleracion(t, d, x, sucesores, ids=None):
 
 
 # --------------------------------------------------------------------------------------------------
-# Solución exacta: enumeración en código Gray
+# Forma «ramas sin cruce»
 # --------------------------------------------------------------------------------------------------
-def orden_gray(k):
-    """Bit que cambia en cada paso del código Gray de k bits (2^k - 1 pasos, uno por subconjunto)."""
-    for j in range(1, 1 << k):
-        yield (j & -j).bit_length() - 1
+def ramas_sin_cruce(sucesores):
+    """Reconoce la forma  inicio (cadena) -> k ramas (cadenas sin aristas entre sí) -> fin (cadena).
 
-
-@dataclass
-class SolucionExacta:
-    ejecutado: bool  # False si había demasiadas candidatas (ver aviso)
-    candidatas: list  # etapas con d > 0 y c <= B
-    aviso: str = ""
-    x: list = field(default_factory=list)
-    costo: int = 0
-    duracion_sin_acelerar: int = 0
-    duracion: int = 0
-    ruta_critica: list = field(default_factory=list)
-    subconjuntos_revisados: int = 0  # 2^k
-    subconjuntos_factibles: int = 0  # los que caben en B
-    operaciones: int = 0  # suma de (n + m) de cada ruta calculada
-
-
-def exacto_enumeracion(t, c, d, B, sucesores, ids=None, limite_candidatas=LIMITE_CANDIDATAS_EXACTO):
-    """Mínima duración con costo <= B, probando los 2^k subconjuntos de candidatas. O(2^k · (n + m)).
-
-    Gray: entre un subconjunto y el siguiente cambia una sola etapa, así costo y pesos se
-    actualizan en O(1). Empates: menor costo y, después, el primero encontrado.
+    Devuelve {"inicio": [...], "ramas": [[...], ...], "fin": [...]} con índices, o None si el grafo
+    no tiene esa forma. Una rama puede ser vacía (arista directa del inicio al fin). Sin inicio
+    común (varias fuentes) o sin fin común (varios sumideros), esa parte queda vacía. O(n + m).
     """
-    n = len(t)
-    candidatas = [i for i in range(n) if d[i] > 0 and c[i] <= B]
-    k = len(candidatas)
-    if limite_candidatas is not None and k > limite_candidatas:
-        return SolucionExacta(
-            ejecutado=False,
-            candidatas=candidatas,
-            aviso=(
-                f"hay {k} etapas candidatas y el exacto revisaría 2^{k} = {1 << k} subconjuntos; "
-                f"el tope es {limite_candidatas} candidatas, así que no se ejecuta"
-            ),
-        )
+    n = len(sucesores)
+    if n == 0:
+        return None
+    predecesores = [[] for _ in range(n)]
+    for u in range(n):
+        for v in sucesores[u]:
+            predecesores[v].append(u)
+    fuentes = [k for k in range(n) if not predecesores[k]]
+    if not fuentes:
+        return None
 
-    x = [0] * n
-    pesos = list(t)
-    costo = 0
-    normal = ruta_mas_larga(pesos, sucesores, ids)
-    operaciones = normal.operaciones["etapas_procesadas"] + normal.operaciones["aristas_relajadas"]
-    mejor = normal
-    mejor_x, mejor_costo = x[:], 0
-    factibles = 1  # el vacío
+    inicio = []
+    if len(fuentes) == 1:
+        u = fuentes[0]
+        inicio.append(u)
+        while len(sucesores[u]) == 1 and len(predecesores[sucesores[u][0]]) == 1:
+            u = sucesores[u][0]
+            inicio.append(u)
+        if not sucesores[u]:
+            return {"inicio": inicio, "ramas": [], "fin": []}  # una sola cadena
+        arranques = sucesores[u]
+    else:
+        arranques = fuentes
 
-    for bit in orden_gray(k):
-        i = candidatas[bit]
-        if x[i]:
-            x[i] = 0
-            pesos[i] += d[i]
-            costo -= c[i]
-        else:
-            x[i] = 1
-            pesos[i] -= d[i]
-            costo += c[i]
-        if costo > B:
-            continue
-        factibles += 1
-        r = ruta_mas_larga(pesos, sucesores, ids)
-        operaciones += r.operaciones["etapas_procesadas"] + r.operaciones["aristas_relajadas"]
-        if r.duracion < mejor.duracion or (r.duracion == mejor.duracion and costo < mejor_costo):
-            mejor, mejor_x, mejor_costo = r, x[:], costo
+    ramas, uniones = [], set()
+    for u in arranques:
+        rama = []
+        entrada = 0 if not inicio else 1
+        while len(predecesores[u]) == entrada:
+            rama.append(u)
+            if len(sucesores[u]) > 1:
+                return None
+            if not sucesores[u]:
+                u = None
+                break
+            u = sucesores[u][0]
+            entrada = 1
+        ramas.append(rama)
+        uniones.add(u)
+    if len(uniones) != 1:
+        return None
 
-    return SolucionExacta(
-        ejecutado=True,
-        candidatas=candidatas,
-        x=mejor_x,
-        costo=mejor_costo,
-        duracion_sin_acelerar=normal.duracion,
-        duracion=mejor.duracion,
-        ruta_critica=mejor.ruta,
-        subconjuntos_revisados=1 << k,
-        subconjuntos_factibles=factibles,
-        operaciones=operaciones,
-    )
+    fin = []
+    u = uniones.pop()
+    while u is not None:
+        fin.append(u)
+        if len(sucesores[u]) > 1:
+            return None
+        u = sucesores[u][0] if sucesores[u] else None
+        if u is not None and len(predecesores[u]) != 1:
+            return None
 
-
-# --------------------------------------------------------------------------------------------------
-# Heurística de la ruta crítica
-# --------------------------------------------------------------------------------------------------
-@dataclass
-class SolucionHeuristica:
-    x: list
-    costo: int
-    duracion_sin_acelerar: int
-    duracion: int
-    ruta_critica: list  # ruta crítica final
-    pasos: list  # traza: un registro por vuelta
-    operaciones: int  # suma de (n + m) de cada ruta calculada
-
-
-def heuristica_ruta_critica(t, c, d, B, sucesores, ids=None):
-    """En cada vuelta: calcula la ruta crítica y acelera, de sus etapas que aún caben en B, la de mayor
-    d_i / c_i (comparando d_i·c_j > d_j·c_i, sin decimales; empate: la primera de la ruta).
-    Para cuando ninguna etapa de la ruta crítica cabe. A lo sumo n vueltas de Θ(n + m): O(n·(n + m)).
-    No siempre es óptima (ver casos propios 12 y 14).
-    """
-    nombres = ids if ids is not None else list(range(len(t)))
-    x = [0] * len(t)
-    costo = 0
-    pasos = []
-    operaciones = 0
-    duracion_normal = None
-    while True:
-        r = duracion_con_aceleracion(t, d, x, sucesores, ids)
-        operaciones += r.operaciones["etapas_procesadas"] + r.operaciones["aristas_relajadas"]
-        if duracion_normal is None:
-            duracion_normal = r.duracion
-        opciones = [i for i in r.ruta if not x[i] and d[i] > 0 and costo + c[i] <= B]
-        elegida = None
-        for i in opciones:
-            if elegida is None or d[i] * c[elegida] > d[elegida] * c[i]:
-                elegida = i
-        pasos.append(
-            {
-                "paso": len(pasos) + 1,
-                "duracion": r.duracion,
-                "ruta_critica": [nombres[i] for i in r.ruta],
-                "opciones": [{"etapa": nombres[i], "d": d[i], "c": c[i]} for i in opciones],
-                "elegida": None if elegida is None else nombres[elegida],
-                "costo_acumulado": costo + (0 if elegida is None else c[elegida]),
-            }
-        )
-        if elegida is None:
-            break
-        x[elegida] = 1
-        costo += c[elegida]
-
-    return SolucionHeuristica(x, costo, duracion_normal, r.duracion, r.ruta, pasos, operaciones)
+    # comprobación final: las aristas de la forma son exactamente las del grafo
+    nodos = inicio + [v for rama in ramas for v in rama] + fin
+    if len(nodos) != n or len(set(nodos)) != n:
+        return None
+    esperadas = list(zip(inicio, inicio[1:])) + list(zip(fin, fin[1:]))
+    for rama in ramas:
+        cadena = inicio[-1:] + rama + fin[:1]
+        esperadas += list(zip(cadena, cadena[1:]))
+    reales = [(u, v) for u in range(n) for v in sucesores[u]]
+    if Counter(esperadas) != Counter(reales):
+        return None
+    return {"inicio": inicio, "ramas": ramas, "fin": fin}

@@ -104,3 +104,36 @@ def dag_aleatorio(rng, n_max=8):
             if posicion[a] < posicion[b] and rng.random() < 0.3:
                 aristas.append((nombres[a], nombres[b]))
     return nombres, t, c, d, B, aristas
+
+
+
+def armar_ramas(largo_inicio, largos_ramas, largo_fin):
+    """Sucesores de: inicio (cadena) -> ramas (cadenas) -> fin (cadena), numerando en ese orden."""
+    inicio = list(range(largo_inicio))
+    k = largo_inicio
+    ramas = []
+    for largo in largos_ramas:
+        ramas.append(list(range(k, k + largo)))
+        k += largo
+    fin = list(range(k, k + largo_fin))
+    n = k + largo_fin
+    sucesores = [[] for _ in range(n)]
+    for a, b in zip(inicio, inicio[1:]):
+        sucesores[a].append(b)
+    for a, b in zip(fin, fin[1:]):
+        sucesores[a].append(b)
+    for rama in ramas:
+        cadena = inicio[-1:] + rama + fin[:1]
+        for a, b in zip(cadena, cadena[1:]):
+            sucesores[a].append(b)
+    return sucesores, {"inicio": inicio, "ramas": ramas, "fin": fin}
+
+
+def ramas_al_azar(rng):
+    """Al menos 2 ramas; a lo sumo una vacía, y solo si hay inicio y fin que unir."""
+    while True:
+        largos = [rng.randint(0, 3) for _ in range(rng.randint(2, 4))]
+        inicio, fin = rng.randint(0, 2), rng.randint(0, 2)
+        vacias = largos.count(0)
+        if vacias == 0 or (vacias == 1 and inicio and fin):
+            return inicio, largos, fin
