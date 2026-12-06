@@ -1,0 +1,153 @@
+% =====================================================================
+% Resultados sobre los casos (responsable B). Se incluye desde Informe_Tecnico.tex con \input.
+% Las tablas y cifras de las variantes salen de docs/tablas_variantes.tex (generar_tablas_variantes.py);
+% los valores de abajo solo se usan si ese archivo no las trae.
+% =====================================================================
+\InputIfFileExists{tablas_variantes}{}{}
+\providecommand{\TablaPendiente}[1]{\fbox{\parbox{0.9\linewidth}{\centering\small Tabla pendiente: correr \texttt{python docs/#1} con los resultados de la versión actual.}}}
+\providecommand{\TablaVariantesProfe}{\TablaPendiente{generar\_tablas\_variantes.py}}
+\providecommand{\TablaVariantesPropios}{\TablaPendiente{generar\_tablas\_variantes.py}}
+\providecommand{\TablaVariantesMonitor}{\TablaPendiente{generar\_tablas\_variantes.py}}
+\providecommand{\NumCasosPropios}{14}
+\providecommand{\NumCasosMonitor}{4}
+\providecommand{\VUnoProfeVoraz}{27}
+\providecommand{\VUnoProfeExacto}{26}
+\providecommand{\VUnoProfeRazon}{1{,}038}
+\providecommand{\VUnoProfeD}{4}
+\providecommand{\VUnoProfeHd}{2{,}083}
+\providecommand{\VDosProfePresupuesto}{100}
+\providecommand{\VDosProfeExacto}{445}
+\providecommand{\VDosProfeVoraz}{446}
+\providecommand{\VTresProfeExacto}{446}
+\providecommand{\VTresProfeHeuristica}{446}
+
+\section{Resultados sobre los casos}\label{sec:resultados}
+
+\subsection{Cómo se obtuvieron}
+
+Todos los resultados salen de ejecutar, desde la raíz del repositorio y sin editar el código,
+\begin{center}
+\small
+\begin{tabular}{@{}l@{}}
+\texttt{python ejecutar\_casos.py}\\
+\texttt{python ejecutar\_casos.py casos\_propios -{}-salida resultados\_propios}\\
+\texttt{python ejecutar\_casos.py casos\_monitor -{}-salida resultados\_monitor}
+\end{tabular}
+\end{center}
+con la versión \texttt{\VersionEntrega} y Python \VersionPython. Para cada caso el programa resuelve las dos partes y las tres variantes, guarda la salida, el tiempo y la traza en \texttt{resultados/caso\_XX\_<nombre>/} y corre verificadores independientes que releen el archivo original y recalculan todo desde cero. Las tablas de esta sección las escriben \texttt{docs/generar\_tablas.py} y \texttt{docs/generar\_tablas\_variantes.py} a partir de esos archivos; ningún número se copia a mano. El tiempo es el del algoritmo solo (sin leer el archivo ni escribir resultados), con la mediana de varias repeticiones; depende de la máquina, así que sirve para comparar entre casos y no como valor absoluto. La medición sistemática del tiempo está en la Sección~\ref{sec:experimentos}; aquí se comprueba, caso por caso, qué responde cada algoritmo.
+
+\subsection{Caso de la profesora}
+
+El archivo \NombreCasoProfe{} tiene 20 etapas en cadena, $B=72$ y 12 categorías de riesgo. La Tabla~\ref{tab:profe} resume la salida y el tiempo de las dos partes; las Tablas~\ref{tab:trazadp} y~\ref{tab:trazavoraz} son sus trazas.
+
+\begin{table}[ht]
+\centering
+\small
+\TablaProfe
+\caption{Salida y tiempo de la solución base sobre el caso de la profesora.}
+\label{tab:profe}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\TablaTrazaDP
+\caption{Traza de la reconstrucción del DP en el caso de la profesora, de la última etapa a la primera. La columna $b$ antes es el presupuesto que queda al llegar a la etapa; $DP[i][b]$ es el ahorro óptimo con las etapas hasta esa y ese presupuesto. La tabla completa de $21\times 73$ celdas está en \texttt{parte1\_traza.json}.}
+\label{tab:trazadp}
+\end{table}
+
+La solución acelera seis etapas y gasta exactamente los $72$ del presupuesto. El verificador independiente probó los $2^{20}$ subconjuntos y confirmó que ninguno logra una duración menor que $446$.
+
+\begin{table}[ht]
+\centering
+\small
+\TablaTrazaVoraz
+\caption{Traza del voraz en el caso de la profesora: orden de elección, categorías nuevas por vuelta y cobertura acumulada de las $r=12$ categorías.}
+\label{tab:trazavoraz}
+\end{table}
+
+El voraz cubre las 12 categorías con 4 interacciones. La enumeración de todas las combinaciones confirma que 4 es el mínimo, así que en este caso el voraz es óptimo.
+
+\textbf{Las variantes.} La Tabla~\ref{tab:profe-variantes} resume las tres variantes sobre el mismo archivo.
+\begin{itemize}[nosep]
+  \item \emph{Variante 1.} Con los costos de la auditoría completa, el voraz ponderado paga $\VUnoProfeVoraz$ y la cobertura más barata cuesta $\VUnoProfeExacto$: la razón es $\VUnoProfeRazon$, muy lejos de la garantía $H(\VUnoProfeD)=\VUnoProfeHd$. Las dos coberturas tienen 4 interacciones, igual que la de la Parte~2, pero no son las mismas: minimizar cuántas auditorías no es lo mismo que minimizar cuánto cuestan (Ejemplo~\ref{ej:v1-profe}).
+  \item \emph{Variante 2.} Con un solo presupuesto de $\VDosProfePresupuesto$, el exacto audita con la cobertura más barata y le deja un poco más a la aceleración: termina en $\VDosProfeExacto$. El voraz paga una unidad más por la auditoría y termina en $\VDosProfeVoraz$. La pérdida queda muy por debajo de la cota del Teorema~\ref{teo:v2-cota}.
+  \item \emph{Variante 3.} El flujo es una cadena, así que la variante~3 coincide con la Parte~1: el exacto da $\VTresProfeExacto$ y la heurística de la ruta crítica, $\VTresProfeHeuristica$, con las mismas etapas que el DP.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\small
+\TablaVariantesProfe
+\caption{Las tres variantes sobre el caso de la profesora. En la variante~2 el presupuesto conjunto paga primero la auditoría y lo que sobra va a la aceleración.}
+\label{tab:profe-variantes}
+\end{table}
+
+\subsection{Casos propios}
+
+Los casos de la profesora no cubren flujos con rutas paralelas, cadenas grandes, instancias infactibles ni los casos en que un método se equivoca. Por eso se generaron \NumCasosPropios{} casos propios con semilla fija (\texttt{generar\_casos.py}). La Tabla~\ref{tab:propios} resume las dos partes y la Tabla~\ref{tab:propios-variantes} las variantes. En la columna P1, DP es programación dinámica y B\&B es ramificación y acotamiento; ``Nodos'' son los nodos explorados por B\&B.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\TablaPropios
+\caption{Casos propios, partes 1 y 2 (tiempos: mediana de las repeticiones). Todos pasan los verificadores independientes. El caso \texttt{08\_infactible} deja una categoría sin cubrir y la Parte 2 lo reporta como infactible, nombrando la categoría.}
+\label{tab:propios}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\TablaVariantesPropios
+\caption{Casos propios, variantes. V1: costo de la auditoría (voraz ponderado y cobertura exacta; $^{*}$ = el tope de nodos no alcanzó para probar el óptimo). V2: duración final con el presupuesto conjunto. V3: duración final con la heurística de la ruta crítica y con el exacto (``--'' = el exacto no se ejecuta porque el flujo no tiene la forma de ramas y hay más de 20 candidatas). ``infact.'' = alguna categoría no la cubre nadie.}
+\label{tab:propios-variantes}
+\end{table}
+
+\textbf{Partes 1 y 2.} (i) En \texttt{02\_voraz\_no\_optimo} el voraz elige 3 interacciones y el óptimo es 2 (Ejemplo~\ref{ej:voraz}); se cumple la cota $H(d)\,|J^*|$ del Teorema~\ref{teo:cota}. En \texttt{11\_reduccion\_grafo\_5\_vertices} se corre la instancia que produce la reducción del Ejemplo~\ref{ej:p2}: el voraz elige $b$, $c$ y $d$, y la enumeración confirma que el mínimo es $3$. (ii) En \texttt{03\_diamante} acelerar la rama corta no reduce la duración, y el solver general acelera solo la rama crítica. (iii) En \texttt{10\_paralelo\_40\_ancho8} el solver explora decenas de miles de nodos, frente a unos cientos en los casos de 20 y 30 etapas, y tarda alrededor de un segundo. Esa es la parte del costo que puede crecer de forma exponencial en el peor caso.
+
+\textbf{Variante 1.} El voraz ponderado no siempre es óptimo: pierde en \texttt{02}, \texttt{04}, \texttt{06} y \texttt{13}, siempre dentro de su garantía. El caso \texttt{13\_auditoria\_con\_costos} se construyó con la familia del Ejemplo~\ref{ej:v1-ajustada}, así que el voraz paga exactamente el doble del óptimo, cerca de $H(4)\approx 2{,}08$. En \texttt{07\_cadena\_500} (500 etapas, 60 categorías) la cobertura exacta llega al tope de nodos y devuelve la solución del voraz sin probar que sea óptima; es la única que queda sin probar.
+
+\textbf{Variante 2.} En casi todos los casos el voraz y el exacto terminan con la misma duración: la diferencia de costo de la auditoría es pequeña o no cambia lo que se puede acelerar. La excepción es otra vez \texttt{13}: el presupuesto conjunto queda entre el costo de la cobertura más barata y el de la del voraz, así que el voraz ni siquiera alcanza a auditar y solo el exacto da una respuesta (Sección~\ref{sec:v2}).
+
+\textbf{Variante 3.} La heurística de la ruta crítica nunca gana al exacto y a veces pierde: por un poco en \texttt{04\_rutas\_paralelas\_20}, y por bastante en \texttt{12\_heuristica\_ramas\_gemelas} y \texttt{14\_heuristica\_cadena}, que se construyeron para mostrar sus errores típicos (Sección~\ref{sec:v3}). En \texttt{05} y \texttt{10} el flujo tiene cruces y más de 20 candidatas, así que el exacto no se ejecuta y solo responde la heurística; para esos tamaños la Parte~1 (ramificación y acotamiento) sí da el óptimo.
+
+\textbf{Infactible.} En \texttt{08\_infactible} la Parte~2 y las variantes 1 y 2, que necesitan cubrir todas las categorías, reportan la categoría que nadie cubre; la Parte~1 y la variante~3 no dependen de la auditoría y responden normalmente.
+
+\subsection{Casos del monitor}
+
+El monitor entregó \NumCasosMonitor{} casos de prueba, uno pensado para cada variante (\texttt{casos\_monitor/}). La Tabla~\ref{tab:monitor} muestra lo que responde el programa; todos pasan los verificadores, y los de las variantes 2 y 3 se analizan paso a paso en las Secciones~\ref{sec:v2} y~\ref{sec:v3}. Donde aparece ``--'' el caso no trae el dato que esa variante necesita (por ejemplo, el presupuesto conjunto) y el programa lo dice sin error.
+
+\begin{table}[ht]
+\centering
+\small
+\TablaVariantesMonitor
+\caption{Casos del monitor, variantes (mismas columnas que la Tabla~\ref{tab:propios-variantes}).}
+\label{tab:monitor}
+\end{table}
+
+\subsection{Escala del DP}
+
+El análisis de la Sección~\ref{sec:p1-alg} dice que el tiempo crece como $n\cdot B$. La Tabla~\ref{tab:escala} compara el tiempo medido con el número de celdas de la tabla en las cadenas disponibles.
+
+\begin{table}[ht]
+\centering
+\small
+\TablaEscalaDP
+\caption{Tiempo del DP frente al número de celdas $(n+1)(B+1)$.}
+\label{tab:escala}
+\end{table}
+
+Los nanosegundos por celda se mantienen del mismo orden al pasar de unas mil a unos dos millones y medio de celdas. Esto es coherente con $\Theta(nB)$; no es una demostración. La medición con instancias generadas, barriendo $n$ y $B$ por separado, está en la Sección~\ref{sec:experimentos}.
+
+\subsection{Supuestos y límites de la evidencia}
+
+\begin{itemize}[nosep]
+  \item \textbf{Candidatos a auditar.} La profesora confirmó que cada etapa es un candidato a auditar con su propia lista de riesgos y que se usa la auditoría completa. El programa usa exactamente eso: las coberturas salen solo de \texttt{riesgos\_cubiertos\_auditoria\_completa}, y de \texttt{variaciones\_auditoria} solo se lee el costo de la variación \texttt{completa}, que usan las variantes~1 y~2 (Sección~\ref{sec:v1-form}).
+  \item \textbf{Casos futuros.} La profesora confirmó que habrá más casos en el mismo formato, posiblemente con más etapas, estaciones o caminos. Por eso el lector valida el archivo con mensajes de error claros, el orden de las etapas sale de \texttt{flujo} y no del orden de la lista, y una variante a la que le falta un dato dice que no aplica en lugar de fallar. Se desconoce el tamaño máximo de esos casos.
+  \item \textbf{Métodos exactos con tope.} La cobertura exacta de la variante~1 se detiene en $20\,000$ nodos y el exacto general de la variante~3 en $20$ candidatas. Cuando se detienen, el programa lo dice; nunca presenta como óptima una solución que no probó.
+  \item \textbf{Verificación.} Los verificadores comprueban factibilidad y cifras en todos los casos, pero el óptimo solo lo pueden recalcular en instancias pequeñas. En las grandes, la evidencia de optimalidad es la de los propios algoritmos exactos y las pruebas contra fuerza bruta en instancias pequeñas al azar.
+\end{itemize}
+
+% Las tablas de esta sección salen antes de las conclusiones.
+\clearpage

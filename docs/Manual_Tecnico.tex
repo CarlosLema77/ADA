@@ -230,10 +230,11 @@ pip install -r requirements.txt
 \begin{Verbatim}
 python ejecutar_casos.py
 \end{Verbatim}
-  \item Correr un solo caso, o los casos propios, o cambiar la carpeta de salida:
+  \item Correr un solo caso, los casos propios o los del monitor, o cambiar la carpeta de salida:
 \begin{Verbatim}
 python ejecutar_casos.py casos/entrada_G3_mochila_20_nodos.json
 python ejecutar_casos.py casos_propios --salida resultados_propios
+python ejecutar_casos.py casos_monitor --salida resultados_monitor
 python ejecutar_casos.py mis_casos/ --salida mis_resultados --repeticiones 3
 \end{Verbatim}
   \item Opciones útiles: \texttt{-{}-limite-nodos N} (tope del solver general de la Parte~1), \texttt{-{}-limite-nodos-cobertura N} (tope de la cobertura exacta de la variante~1), \texttt{-{}-sin-verificar} (omite los verificadores).
@@ -245,10 +246,11 @@ python -m pytest -q
 \begin{Verbatim}
 python experimentos.py
 \end{Verbatim}
-  \item (Opcional) Regenerar los casos propios y las tablas que usa el informe:
+  \item (Opcional) Regenerar los casos propios y las tablas que usa el informe (después de correr los casos de la profesora, los propios y los del monitor):
 \begin{Verbatim}
 python generar_casos.py
-python docs/generar_tablas.py
+python docs/generar_tablas.py              # partes 1 y 2
+python docs/generar_tablas_variantes.py    # variantes
 \end{Verbatim}
 \end{enumerate}
 
