@@ -1,0 +1,17 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_12_heuristica_ramas_gemelas",
+  "archivo": "propio_12_heuristica_ramas_gemelas.json",
+  "metodo": "voraz_mayor_ganancia",
+  "n_candidatos": 3,
+  "r_categorias": 3,
+  "factible": true,
+  "interacciones_elegidas": [
+    "A",
+    "B"
+  ],
+  "tamano": 2,
+  "d_max_categorias_por_candidato": 2,
+  "cubre_todas_las_categorias": true
+}

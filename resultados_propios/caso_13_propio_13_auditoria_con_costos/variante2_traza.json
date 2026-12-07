@@ -1,0 +1,328 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_13_auditoria_con_costos",
+  "archivo": "propio_13_auditoria_con_costos.json",
+  "cobertura_exacta": {
+    "nodos_explorados": 7,
+    "podas_por_cota": 1,
+    "optimo_probado": true
+  },
+  "voraz_ponderado": {
+    "metodo": "voraz_menor_costo_por_categoria_nueva",
+    "criterio": "menor a_j / g_j (costo por categoría nueva), comparado con productos cruzados de enteros",
+    "desempate": "gana el candidato que aparece primero en la entrada",
+    "vueltas": [
+      {
+        "vuelta": 1,
+        "elegida": "E01",
+        "costo": 6,
+        "ganancia": 1,
+        "costo_por_categoria_nueva": "6",
+        "categorias_nuevas": [
+          "R01"
+        ],
+        "costo_acumulado": 6,
+        "cubiertas_acumuladas": 1,
+        "faltan": 3,
+        "categorias_faltantes": [
+          "R02",
+          "R03",
+          "R04"
+        ],
+        "empatadas_que_perdieron_por_desempate": [],
+        "mejores_candidatos_de_la_vuelta": [
+          {
+            "candidato": "E01",
+            "costo": 6,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "6"
+          },
+          {
+            "candidato": "E05",
+            "costo": 25,
+            "ganancia": 4,
+            "costo_por_categoria_nueva": "25/4"
+          },
+          {
+            "candidato": "E02",
+            "costo": 8,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "8"
+          },
+          {
+            "candidato": "E03",
+            "costo": 12,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "12"
+          },
+          {
+            "candidato": "E06",
+            "costo": 30,
+            "ganancia": 2,
+            "costo_por_categoria_nueva": "15"
+          }
+        ]
+      },
+      {
+        "vuelta": 2,
+        "elegida": "E02",
+        "costo": 8,
+        "ganancia": 1,
+        "costo_por_categoria_nueva": "8",
+        "categorias_nuevas": [
+          "R02"
+        ],
+        "costo_acumulado": 14,
+        "cubiertas_acumuladas": 2,
+        "faltan": 2,
+        "categorias_faltantes": [
+          "R03",
+          "R04"
+        ],
+        "empatadas_que_perdieron_por_desempate": [],
+        "mejores_candidatos_de_la_vuelta": [
+          {
+            "candidato": "E02",
+            "costo": 8,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "8"
+          },
+          {
+            "candidato": "E05",
+            "costo": 25,
+            "ganancia": 3,
+            "costo_por_categoria_nueva": "25/3"
+          },
+          {
+            "candidato": "E03",
+            "costo": 12,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "12"
+          },
+          {
+            "candidato": "E04",
+            "costo": 24,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "24"
+          },
+          {
+            "candidato": "E06",
+            "costo": 30,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "30"
+          }
+        ]
+      },
+      {
+        "vuelta": 3,
+        "elegida": "E03",
+        "costo": 12,
+        "ganancia": 1,
+        "costo_por_categoria_nueva": "12",
+        "categorias_nuevas": [
+          "R03"
+        ],
+        "costo_acumulado": 26,
+        "cubiertas_acumuladas": 3,
+        "faltan": 1,
+        "categorias_faltantes": [
+          "R04"
+        ],
+        "empatadas_que_perdieron_por_desempate": [],
+        "mejores_candidatos_de_la_vuelta": [
+          {
+            "candidato": "E03",
+            "costo": 12,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "12"
+          },
+          {
+            "candidato": "E05",
+            "costo": 25,
+            "ganancia": 2,
+            "costo_por_categoria_nueva": "25/2"
+          },
+          {
+            "candidato": "E04",
+            "costo": 24,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "24"
+          }
+        ]
+      },
+      {
+        "vuelta": 4,
+        "elegida": "E04",
+        "costo": 24,
+        "ganancia": 1,
+        "costo_por_categoria_nueva": "24",
+        "categorias_nuevas": [
+          "R04"
+        ],
+        "costo_acumulado": 50,
+        "cubiertas_acumuladas": 4,
+        "faltan": 0,
+        "categorias_faltantes": [],
+        "empatadas_que_perdieron_por_desempate": [],
+        "mejores_candidatos_de_la_vuelta": [
+          {
+            "candidato": "E04",
+            "costo": 24,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "24"
+          },
+          {
+            "candidato": "E05",
+            "costo": 25,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "25"
+          }
+        ]
+      }
+    ]
+  },
+  "una_sola_tabla": {
+    "dimension": {
+      "filas": 7,
+      "columnas": 21
+    },
+    "ultima_fila": [
+      0,
+      0,
+      4,
+      4,
+      4,
+      6,
+      7,
+      9,
+      10,
+      10,
+      11,
+      12,
+      13,
+      15,
+      15,
+      15,
+      17,
+      18,
+      19,
+      19,
+      20
+    ],
+    "lectura": {
+      "exacto": {
+        "columna": 20,
+        "ahorro": 20
+      },
+      "voraz": null
+    },
+    "ahorro_segun_costo_auditoria": [
+      {
+        "costo_auditoria": 25,
+        "presupuesto_aceleracion": 20,
+        "ahorro": 20
+      },
+      {
+        "costo_auditoria": 26,
+        "presupuesto_aceleracion": 19,
+        "ahorro": 19
+      },
+      {
+        "costo_auditoria": 27,
+        "presupuesto_aceleracion": 18,
+        "ahorro": 19
+      },
+      {
+        "costo_auditoria": 28,
+        "presupuesto_aceleracion": 17,
+        "ahorro": 18
+      },
+      {
+        "costo_auditoria": 29,
+        "presupuesto_aceleracion": 16,
+        "ahorro": 17
+      },
+      {
+        "costo_auditoria": 30,
+        "presupuesto_aceleracion": 15,
+        "ahorro": 15
+      },
+      {
+        "costo_auditoria": 31,
+        "presupuesto_aceleracion": 14,
+        "ahorro": 15
+      },
+      {
+        "costo_auditoria": 32,
+        "presupuesto_aceleracion": 13,
+        "ahorro": 15
+      },
+      {
+        "costo_auditoria": 33,
+        "presupuesto_aceleracion": 12,
+        "ahorro": 13
+      },
+      {
+        "costo_auditoria": 34,
+        "presupuesto_aceleracion": 11,
+        "ahorro": 12
+      },
+      {
+        "costo_auditoria": 35,
+        "presupuesto_aceleracion": 10,
+        "ahorro": 11
+      },
+      {
+        "costo_auditoria": 36,
+        "presupuesto_aceleracion": 9,
+        "ahorro": 10
+      },
+      {
+        "costo_auditoria": 37,
+        "presupuesto_aceleracion": 8,
+        "ahorro": 10
+      },
+      {
+        "costo_auditoria": 38,
+        "presupuesto_aceleracion": 7,
+        "ahorro": 9
+      },
+      {
+        "costo_auditoria": 39,
+        "presupuesto_aceleracion": 6,
+        "ahorro": 7
+      },
+      {
+        "costo_auditoria": 40,
+        "presupuesto_aceleracion": 5,
+        "ahorro": 6
+      },
+      {
+        "costo_auditoria": 41,
+        "presupuesto_aceleracion": 4,
+        "ahorro": 4
+      },
+      {
+        "costo_auditoria": 42,
+        "presupuesto_aceleracion": 3,
+        "ahorro": 4
+      },
+      {
+        "costo_auditoria": 43,
+        "presupuesto_aceleracion": 2,
+        "ahorro": 4
+      },
+      {
+        "costo_auditoria": 44,
+        "presupuesto_aceleracion": 1,
+        "ahorro": 0
+      },
+      {
+        "costo_auditoria": 45,
+        "presupuesto_aceleracion": 0,
+        "ahorro": 0
+      }
+    ]
+  }
+}

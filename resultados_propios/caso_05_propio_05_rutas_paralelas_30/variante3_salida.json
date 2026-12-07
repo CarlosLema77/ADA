@@ -1,0 +1,49 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_05_rutas_paralelas_30",
+  "archivo": "propio_05_rutas_paralelas_30.json",
+  "aplica": true,
+  "presupuesto_B": 100,
+  "duracion_sin_acelerar": 264,
+  "exacto": {
+    "metodo": "enumeracion_codigo_gray",
+    "ejecutado": false,
+    "aviso": "hay 30 etapas candidatas y el exacto revisaría 2^30 = 1073741824 subconjuntos; el tope es 20 candidatas, así que no se ejecuta"
+  },
+  "heuristica": {
+    "metodo": "heuristica_ruta_critica",
+    "ejecutado": true,
+    "etapas_aceleradas": [
+      "E04",
+      "E07",
+      "E12",
+      "E15",
+      "E17",
+      "E18",
+      "E19",
+      "E20",
+      "E27",
+      "E28"
+    ],
+    "costo_usado": 96,
+    "duracion_final": 199,
+    "ahorro": 65,
+    "ruta_critica": [
+      "E01",
+      "E04",
+      "E09",
+      "E12",
+      "E15",
+      "E17",
+      "E20",
+      "E24",
+      "E27",
+      "E28"
+    ]
+  },
+  "comparacion": {
+    "diferencia": null,
+    "heuristica_es_optima": null
+  }
+}

@@ -1,0 +1,36 @@
+CASO propio_08_infactible  (versión entrega2-1.0)
+n = 3 etapas, r = 4 categorías, B = 4, aristas del flujo = 2
+
+== PARTE 1: aceleración ==
+método: programacion_dinamica_cadena
+recurrencia: DP[i][b] = max(DP[i-1][b], DP[i-1][b-c_i] + d_i) si c_i <= b; si no, DP[i-1][b]
+tabla DP: 4 filas x 5 columnas
+reconstrucción hacia atrás (de la última etapa a la primera):
+  etapa  presupuesto_antes  DP[i][b]  decisión   costo  ahorro  presupuesto_después
+  E03                    4         3  ACELERAR       4       3                   0
+  E02                    0         0  no              0       0                   0
+  E01                    0         0  no              0       0                   0
+etapas aceleradas: ['E03']
+costo usado = 4 de B = 4; duración 18 -> 15  (ahorro 3); óptimo probado: True
+
+== PARTE 2: cobertura de auditoría ==
+INFACTIBLE: instancia infactible: ningún candidato cubre las categorías ['R04']
+
+== VARIANTE 1: cobertura de auditoría con costos a_j ==
+INFACTIBLE: instancia infactible: ningún candidato cubre las categorías ['R04']
+
+== VARIANTE 2: un solo presupuesto para auditar y acelerar ==
+INFACTIBLE: instancia infactible: ningún candidato cubre las categorías ['R04']
+
+== VARIANTE 3: aceleración en un flujo con rutas paralelas ==
+duración sin acelerar: 18, B = 4
+exacto: programacion_dinamica_por_ramas
+  forma: inicio ['E01', 'E02', 'E03'] -> ramas [] -> fin []
+  presupuesto: serie 4, ramas []
+  acelera ['E03']  costo 4; duración 15; ruta crítica ['E01', 'E02', 'E03']
+enumeración (código Gray): acelera ['E03']  costo 4; duración 15
+heurística de la ruta crítica (mayor d/c; empate: mayor d, luego menor índice; ruta lexicográfica):
+  paso 1: duración 18, ruta ['E01', 'E02', 'E03'], elige E03 (costo acumulado 4)
+  paso 2: duración 15, ruta ['E01', 'E02', 'E03'], elige nada (ninguna etapa de la ruta cabe) (costo acumulado 4)
+  acelera ['E03']  costo 4; duración 15
+heurística - exacto = 0

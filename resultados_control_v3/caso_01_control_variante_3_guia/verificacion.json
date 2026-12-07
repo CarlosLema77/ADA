@@ -1,0 +1,97 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "control_variante_3_guia",
+  "archivo": "control_variante_3_guia.json",
+  "parte1": {
+    "ok": true,
+    "chequeos": {
+      "ids_validos_sin_repetidos": true,
+      "costo_recalculado": 4,
+      "respeta_presupuesto": true,
+      "costo_coincide_con_la_salida": true,
+      "duracion_sin_acelerar_recalculada": 39,
+      "duracion_final_recalculada": 28,
+      "duraciones_coinciden_con_la_salida": true,
+      "ahorro_coincide": true,
+      "duracion_optima_por_enumeracion": 28,
+      "es_optima": true
+    }
+  },
+  "parte2": {
+    "ok": true,
+    "chequeos": {
+      "ids_validos_sin_repetidos": true,
+      "categorias_sin_cubrir": [],
+      "cubre_todas": true,
+      "tamano_coincide": true,
+      "optimo_por_enumeracion": 1,
+      "brecha_voraz_menos_optimo": 0,
+      "cota_H(d)*optimo": 1.0,
+      "cumple_la_cota_de_aproximacion": true
+    }
+  },
+  "variante1": {
+    "ok": true,
+    "chequeos": {
+      "voraz": {
+        "ids_validos_sin_repetidos": true,
+        "categorias_sin_cubrir": [],
+        "cubre_todas": true,
+        "costo_recalculado": 1,
+        "costo_coincide_con_la_salida": true,
+        "tamano_coincide": true,
+        "cota_H(d)*optimo": 1.0,
+        "cumple_la_cota_de_aproximacion": true
+      },
+      "exacto": {
+        "ids_validos_sin_repetidos": true,
+        "categorias_sin_cubrir": [],
+        "cubre_todas": true,
+        "costo_recalculado": 1,
+        "costo_coincide_con_la_salida": true,
+        "tamano_coincide": true,
+        "no_baja_del_optimo": true,
+        "es_optimo": true
+      },
+      "optimo": 1,
+      "metodo_del_optimo": "programacion_dinamica_sobre_categorias"
+    }
+  },
+  "variante2": {
+    "ok": true,
+    "chequeos": {
+      "nota": "la variante 2 no aplica o no hay cobertura posible"
+    }
+  },
+  "variante3": {
+    "ok": true,
+    "chequeos": {
+      "duracion_sin_acelerar_recalculada": 39,
+      "exacto": {
+        "ids_validos_sin_repetidos": true,
+        "costo_recalculado": 4,
+        "respeta_presupuesto": true,
+        "costo_coincide_con_la_salida": true,
+        "duracion_final_recalculada": 28,
+        "duracion_coincide_con_la_salida": true
+      },
+      "heuristica": {
+        "ids_validos_sin_repetidos": true,
+        "costo_recalculado": 1,
+        "respeta_presupuesto": true,
+        "costo_coincide_con_la_salida": true,
+        "duracion_final_recalculada": 35,
+        "duracion_coincide_con_la_salida": true
+      },
+      "heuristica_no_mejora_al_exacto": true,
+      "enumeracion": {
+        "respeta_presupuesto": true,
+        "duracion_final_recalculada": 28,
+        "misma_duracion_que_el_exacto": true
+      },
+      "duracion_optima_por_enumeracion": 28,
+      "exacto_es_optimo": true
+    }
+  }
+}

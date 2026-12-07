@@ -1,0 +1,90 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "entrada_G3_mochila_20_nodos",
+  "archivo": "entrada_G3_mochila_20_nodos.json",
+  "aplica": true,
+  "factible": true,
+  "presupuesto_conjunto": 100,
+  "exacto": {
+    "metodo": "cobertura_minima_y_aceleracion_optima",
+    "auditoria": {
+      "interacciones": [
+        "E11",
+        "E12",
+        "E13",
+        "E14"
+      ],
+      "costo": 26,
+      "optimo_probado": true
+    },
+    "ejecutado": true,
+    "factible": true,
+    "presupuesto_aceleracion": 74,
+    "aceleracion": {
+      "metodo": "programacion_dinamica_cadena_ultima_fila",
+      "etapas_aceleradas": [
+        "E02",
+        "E03",
+        "E06",
+        "E08",
+        "E10",
+        "E11"
+      ],
+      "costo_usado": 74,
+      "duracion_sin_acelerar": 501,
+      "duracion_final": 445,
+      "ahorro": 56,
+      "optimo_probado": true
+    },
+    "costo_total": 100,
+    "duracion_final": 445
+  },
+  "voraz": {
+    "metodo": "voraz_ponderado_y_aceleracion_optima",
+    "auditoria": {
+      "interacciones": [
+        "E01",
+        "E16",
+        "E06",
+        "E13"
+      ],
+      "costo": 27
+    },
+    "ejecutado": true,
+    "factible": true,
+    "presupuesto_aceleracion": 73,
+    "aceleracion": {
+      "metodo": "programacion_dinamica_cadena_ultima_fila",
+      "etapas_aceleradas": [
+        "E02",
+        "E03",
+        "E04",
+        "E06",
+        "E07",
+        "E08"
+      ],
+      "costo_usado": 73,
+      "duracion_sin_acelerar": 501,
+      "duracion_final": 446,
+      "ahorro": 55,
+      "optimo_probado": true
+    },
+    "costo_total": 100,
+    "duracion_final": 446
+  },
+  "comparacion": {
+    "a_estrella": 26,
+    "a_g": 27,
+    "diferencia_auditoria": 1,
+    "perdida_duracion": 1,
+    "situacion": "a_g <= B: los dos alcanzan a auditar",
+    "cota_perdida": {
+      "rho_max": "4/5",
+      "delta": 1,
+      "d_max": 13,
+      "valor": 13.8,
+      "se_cumple": true
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "control_variante_4_guia",
+  "archivo": "control_variante_4_guia.json",
+  "aplica": true,
+  "factible": true,
+  "voraz": {
+    "metodo": "voraz_menor_costo_por_categoria_nueva",
+    "n_candidatos": 6,
+    "r_categorias": 1,
+    "factible": true,
+    "interacciones_elegidas": [
+      "A"
+    ],
+    "tamano": 1,
+    "costo_total": 1,
+    "d_max_categorias_por_candidato": 1,
+    "factor_H_d": 1.0,
+    "garantia": "costo_total <= H(d) * costo óptimo",
+    "cubre_todas_las_categorias": true
+  },
+  "exacto": {
+    "metodo": "ramificacion_y_acotamiento_costo_minimo",
+    "n_candidatos": 6,
+    "r_categorias": 1,
+    "factible": true,
+    "interacciones_elegidas": [
+      "A"
+    ],
+    "tamano": 1,
+    "costo_total": 1,
+    "optimo_probado": true,
+    "cubre_todas_las_categorias": true
+  },
+  "comparacion": {
+    "costo_voraz": 1,
+    "costo_exacto": 1,
+    "diferencia": 0,
+    "razon_voraz_sobre_exacto": 1.0,
+    "d": 1,
+    "factor_H_d": 1.0,
+    "nota": "si el exacto no está probado, su costo es el mejor encontrado y la razón no certifica la cota"
+  }
+}

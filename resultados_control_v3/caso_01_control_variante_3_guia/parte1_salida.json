@@ -1,0 +1,22 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "control_variante_3_guia",
+  "archivo": "control_variante_3_guia.json",
+  "metodo": "ramificacion_y_acotamiento",
+  "presupuesto_B": 4,
+  "etapas_aceleradas": [
+    "C"
+  ],
+  "costo_usado": 4,
+  "duracion_sin_acelerar": 39,
+  "duracion_final": 28,
+  "ahorro": 11,
+  "optimo_probado": true,
+  "x": {
+    "A": 0,
+    "B": 0,
+    "C": 1,
+    "D": 0
+  }
+}

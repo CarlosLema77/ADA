@@ -1,0 +1,99 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_10_paralelo_40_ancho8",
+  "archivo": "propio_10_paralelo_40_ancho8.json",
+  "parte1": {
+    "ok": true,
+    "chequeos": {
+      "ids_validos_sin_repetidos": true,
+      "costo_recalculado": 150,
+      "respeta_presupuesto": true,
+      "costo_coincide_con_la_salida": true,
+      "duracion_sin_acelerar_recalculada": 151,
+      "duracion_final_recalculada": 120,
+      "duraciones_coinciden_con_la_salida": true,
+      "ahorro_coincide": true,
+      "optimalidad": "no verificada (instancia demasiado grande para enumerar)"
+    }
+  },
+  "parte2": {
+    "ok": true,
+    "chequeos": {
+      "ids_validos_sin_repetidos": true,
+      "categorias_sin_cubrir": [],
+      "cubre_todas": true,
+      "tamano_coincide": true,
+      "optimo_por_enumeracion": "no calculado (instancia grande o infactible)"
+    }
+  },
+  "variante1": {
+    "ok": true,
+    "chequeos": {
+      "voraz": {
+        "ids_validos_sin_repetidos": true,
+        "categorias_sin_cubrir": [],
+        "cubre_todas": true,
+        "costo_recalculado": 39,
+        "costo_coincide_con_la_salida": true,
+        "tamano_coincide": true
+      },
+      "exacto": {
+        "ids_validos_sin_repetidos": true,
+        "categorias_sin_cubrir": [],
+        "cubre_todas": true,
+        "costo_recalculado": 39,
+        "costo_coincide_con_la_salida": true,
+        "tamano_coincide": true
+      },
+      "optimo": "no calculado (instancia demasiado grande para un método exhaustivo)"
+    }
+  },
+  "variante2": {
+    "ok": true,
+    "chequeos": {
+      "exacto": {
+        "ids_validos_sin_repetidos": true,
+        "cubre_todas": true,
+        "costo_auditoria_recalculado": 39,
+        "costo_aceleracion_recalculado": 139,
+        "costo_total_recalculado": 178,
+        "costos_coinciden_con_la_salida": true,
+        "respeta_presupuesto": true,
+        "duracion_final_recalculada": 120,
+        "duracion_coincide_con_la_salida": true
+      },
+      "voraz": {
+        "ids_validos_sin_repetidos": true,
+        "cubre_todas": true,
+        "costo_auditoria_recalculado": 39,
+        "costo_aceleracion_recalculado": 139,
+        "costo_total_recalculado": 178,
+        "costos_coinciden_con_la_salida": true,
+        "respeta_presupuesto": true,
+        "duracion_final_recalculada": 120,
+        "duracion_coincide_con_la_salida": true
+      },
+      "voraz_no_le_gana_al_exacto": true,
+      "optimo": "no calculado (demasiadas categorías)"
+    }
+  },
+  "variante3": {
+    "ok": true,
+    "chequeos": {
+      "duracion_sin_acelerar_recalculada": 151,
+      "exacto": {
+        "nota": "no se ejecutó: hay 40 etapas candidatas y el exacto revisaría 2^40 = 1099511627776 subconjuntos; el tope es 20 candidatas, así que no se ejecuta"
+      },
+      "heuristica": {
+        "ids_validos_sin_repetidos": true,
+        "costo_recalculado": 144,
+        "respeta_presupuesto": true,
+        "costo_coincide_con_la_salida": true,
+        "duracion_final_recalculada": 125,
+        "duracion_coincide_con_la_salida": true
+      },
+      "optimalidad": "no verificada (el exacto no se ejecutó o hay ids inválidos)"
+    }
+  }
+}

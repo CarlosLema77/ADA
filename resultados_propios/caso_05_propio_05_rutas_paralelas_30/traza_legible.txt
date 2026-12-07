@@ -1,0 +1,60 @@
+CASO propio_05_rutas_paralelas_30  (versión entrega2-1.0)
+n = 30 etapas, r = 15 categorías, B = 100, aristas del flujo = 42
+
+== PARTE 1: aceleración ==
+método: ramificacion_y_acotamiento
+candidatas=30  nodos explorados=413  podas por cota=193  duración inicial (voraz)=199
+  mejora en el nodo 322: duración 197 con costo 97
+etapas aceleradas: ['E04', 'E07', 'E12', 'E15', 'E17', 'E19', 'E20', 'E24', 'E27', 'E28']
+costo usado = 97 de B = 100; duración 264 -> 197  (ahorro 67); óptimo probado: True
+
+== PARTE 2: cobertura de auditoría ==
+método: voraz de mayor ganancia (desempate: gana el candidato que aparece primero en la entrada)
+  vuelta 1: elige E03 (ganancia 4), cubre nuevas ['R03', 'R05', 'R13', 'R15']; cubiertas 4/15, faltan 11
+  vuelta 2: elige E05 (ganancia 3), cubre nuevas ['R07', 'R08', 'R09']; cubiertas 7/15, faltan 8
+  vuelta 3: elige E14 (ganancia 3), cubre nuevas ['R04', 'R06', 'R12']; cubiertas 10/15, faltan 5
+  vuelta 4: elige E10 (ganancia 2), cubre nuevas ['R01', 'R11']; cubiertas 12/15, faltan 3
+  vuelta 5: elige E07 (ganancia 1), cubre nuevas ['R14']; cubiertas 13/15, faltan 2
+  vuelta 6: elige E27 (ganancia 1), cubre nuevas ['R10']; cubiertas 14/15, faltan 1
+  vuelta 7: elige E29 (ganancia 1), cubre nuevas ['R02']; cubiertas 15/15, faltan 0
+interacciones elegidas: ['E03', 'E05', 'E14', 'E10', 'E07', 'E27', 'E29']  (tamaño 7)
+
+== VARIANTE 1: cobertura de auditoría con costos a_j ==
+voraz: menor costo por categoría nueva (desempate: gana el candidato que aparece primero en la entrada)
+  vuelta 1: elige E17 (costo 5, ganancia 4, costo por categoría 5/4); acumulado 5, cubiertas 4/15
+  vuelta 2: elige E14 (costo 6, ganancia 3, costo por categoría 2); acumulado 11, cubiertas 7/15
+  vuelta 3: elige E03 (costo 7, ganancia 3, costo por categoría 7/3); acumulado 18, cubiertas 10/15
+  vuelta 4: elige E27 (costo 7, ganancia 3, costo por categoría 7/3); acumulado 25, cubiertas 13/15
+  vuelta 5: elige E29 (costo 5, ganancia 1, costo por categoría 5); acumulado 30, cubiertas 14/15
+  vuelta 6: elige E26 (costo 6, ganancia 1, costo por categoría 6); acumulado 36, cubiertas 15/15
+voraz: ['E17', 'E14', 'E03', 'E27', 'E29', 'E26']  costo 36
+exacto: nodos explorados=15  podas por cota=9  candidatos tras dominancia=21  costo inicial (voraz)=36
+exacto: ['E03', 'E14', 'E17', 'E26', 'E27', 'E29']  costo 36; óptimo probado: True
+voraz / exacto = 1.0  (cota H(d) = 2.0833, d = 4)
+
+== VARIANTE 2: un solo presupuesto para auditar y acelerar ==
+presupuesto conjunto B = 130; a* = 36, a_g = 36 (a_g <= B: los dos alcanzan a auditar)
+exacto: audita ['E03', 'E14', 'E17', 'E26', 'E27', 'E29'] (costo 36)
+  acelera con 94: ['E03', 'E04', 'E07', 'E12', 'E15', 'E17', 'E19', 'E20', 'E27', 'E28'] (costo 93); duración 264 -> 200
+voraz: audita ['E17', 'E14', 'E03', 'E27', 'E29', 'E26'] (costo 36)
+  acelera con 94: ['E03', 'E04', 'E07', 'E12', 'E15', 'E17', 'E19', 'E20', 'E27', 'E28'] (costo 93); duración 264 -> 200
+pérdida del voraz: 0
+
+== VARIANTE 3: aceleración en un flujo con rutas paralelas ==
+duración sin acelerar: 264, B = 100
+exacto: enumeracion_codigo_gray
+  candidatas 30, subconjuntos revisados 0, factibles 0
+  NO SE EJECUTÓ: hay 30 etapas candidatas y el exacto revisaría 2^30 = 1073741824 subconjuntos; el tope es 20 candidatas, así que no se ejecuta
+heurística de la ruta crítica (mayor d/c; empate: mayor d, luego menor índice; ruta lexicográfica):
+  paso 1: duración 264, ruta ['E01', 'E04', 'E09', 'E12', 'E15', 'E17', 'E20', 'E24', 'E27', 'E28'], elige E20 (costo acumulado 6)
+  paso 2: duración 252, ruta ['E01', 'E04', 'E07', 'E11', 'E13', 'E18', 'E19', 'E24', 'E27', 'E28'], elige E07 (costo acumulado 12)
+  paso 3: duración 252, ruta ['E01', 'E04', 'E09', 'E12', 'E15', 'E17', 'E20', 'E24', 'E27', 'E28'], elige E17 (costo acumulado 17)
+  paso 4: duración 245, ruta ['E01', 'E04', 'E09', 'E12', 'E15', 'E17', 'E20', 'E24', 'E27', 'E28'], elige E28 (costo acumulado 27)
+  paso 5: duración 234, ruta ['E01', 'E04', 'E09', 'E12', 'E15', 'E17', 'E20', 'E24', 'E27', 'E28'], elige E15 (costo acumulado 37)
+  paso 6: duración 231, ruta ['E01', 'E04', 'E07', 'E11', 'E13', 'E18', 'E19', 'E24', 'E27', 'E28'], elige E19 (costo acumulado 45)
+  paso 7: duración 225, ruta ['E01', 'E04', 'E09', 'E12', 'E15', 'E17', 'E20', 'E24', 'E27', 'E28'], elige E27 (costo acumulado 62)
+  paso 8: duración 213, ruta ['E01', 'E04', 'E09', 'E12', 'E15', 'E17', 'E20', 'E24', 'E27', 'E28'], elige E12 (costo acumulado 70)
+  paso 9: duración 209, ruta ['E01', 'E04', 'E07', 'E11', 'E13', 'E18', 'E19', 'E24', 'E27', 'E28'], elige E18 (costo acumulado 80)
+  paso 10: duración 208, ruta ['E01', 'E04', 'E09', 'E12', 'E15', 'E17', 'E20', 'E24', 'E27', 'E28'], elige E04 (costo acumulado 96)
+  paso 11: duración 199, ruta ['E01', 'E04', 'E09', 'E12', 'E15', 'E17', 'E20', 'E24', 'E27', 'E28'], elige nada (ninguna etapa de la ruta cabe) (costo acumulado 96)
+  acelera ['E04', 'E07', 'E12', 'E15', 'E17', 'E18', 'E19', 'E20', 'E27', 'E28']  costo 96; duración 199

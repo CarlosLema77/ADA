@@ -1,0 +1,96 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_05_rutas_paralelas_30",
+  "archivo": "propio_05_rutas_paralelas_30.json",
+  "aplica": true,
+  "factible": true,
+  "presupuesto_conjunto": 130,
+  "exacto": {
+    "metodo": "cobertura_minima_y_aceleracion_optima",
+    "auditoria": {
+      "interacciones": [
+        "E03",
+        "E14",
+        "E17",
+        "E26",
+        "E27",
+        "E29"
+      ],
+      "costo": 36,
+      "optimo_probado": true
+    },
+    "ejecutado": true,
+    "factible": true,
+    "presupuesto_aceleracion": 94,
+    "aceleracion": {
+      "metodo": "ramificacion_y_acotamiento",
+      "etapas_aceleradas": [
+        "E03",
+        "E04",
+        "E07",
+        "E12",
+        "E15",
+        "E17",
+        "E19",
+        "E20",
+        "E27",
+        "E28"
+      ],
+      "costo_usado": 93,
+      "duracion_sin_acelerar": 264,
+      "duracion_final": 200,
+      "ahorro": 64,
+      "optimo_probado": true
+    },
+    "costo_total": 129,
+    "duracion_final": 200
+  },
+  "voraz": {
+    "metodo": "voraz_ponderado_y_aceleracion_optima",
+    "auditoria": {
+      "interacciones": [
+        "E17",
+        "E14",
+        "E03",
+        "E27",
+        "E29",
+        "E26"
+      ],
+      "costo": 36
+    },
+    "ejecutado": true,
+    "factible": true,
+    "presupuesto_aceleracion": 94,
+    "aceleracion": {
+      "metodo": "ramificacion_y_acotamiento",
+      "etapas_aceleradas": [
+        "E03",
+        "E04",
+        "E07",
+        "E12",
+        "E15",
+        "E17",
+        "E19",
+        "E20",
+        "E27",
+        "E28"
+      ],
+      "costo_usado": 93,
+      "duracion_sin_acelerar": 264,
+      "duracion_final": 200,
+      "ahorro": 64,
+      "optimo_probado": true
+    },
+    "costo_total": 129,
+    "duracion_final": 200
+  },
+  "comparacion": {
+    "a_estrella": 36,
+    "a_g": 36,
+    "diferencia_auditoria": 0,
+    "perdida_duracion": 0,
+    "situacion": "a_g <= B: los dos alcanzan a auditar",
+    "cota_perdida": null
+  }
+}

@@ -1,0 +1,410 @@
+CASO propio_06_cadena_200  (versión entrega2-1.0)
+n = 200 etapas, r = 30 categorías, B = 1500, aristas del flujo = 199
+
+== PARTE 1: aceleración ==
+método: programacion_dinamica_cadena
+recurrencia: DP[i][b] = max(DP[i-1][b], DP[i-1][b-c_i] + d_i) si c_i <= b; si no, DP[i-1][b]
+tabla DP: 201 filas x 1501 columnas
+reconstrucción hacia atrás (de la última etapa a la primera):
+  etapa  presupuesto_antes  DP[i][b]  decisión   costo  ahorro  presupuesto_después
+  E200                1500         -  ACELERAR       6       8                1494
+  E199                1494         -  ACELERAR       6       5                1488
+  E198                1488         -  ACELERAR      11       9                1477
+  E197                1477         -  no              0       0                1477
+  E196                1477         -  ACELERAR       9      10                1468
+  E195                1468         -  ACELERAR      15       9                1453
+  E194                1453         -  ACELERAR      12       8                1441
+  E193                1441         -  ACELERAR       8      11                1433
+  E192                1433         -  ACELERAR       6       9                1427
+  E191                1427         -  ACELERAR       6      11                1421
+  E190                1421         -  no              0       0                1421
+  E189                1421         -  ACELERAR       8       5                1413
+  E188                1413         -  ACELERAR      16       9                1397
+  E187                1397         -  ACELERAR       8       4                1389
+  E186                1389         -  ACELERAR       4      11                1385
+  E185                1385         -  no              0       0                1385
+  E184                1385         -  ACELERAR      14       9                1371
+  E183                1371         -  no              0       0                1371
+  E182                1371         -  ACELERAR       4       8                1367
+  E181                1367         -  ACELERAR      13       7                1354
+  E180                1354         -  ACELERAR      14      10                1340
+  E179                1340         -  no              0       0                1340
+  E178                1340         -  ACELERAR      17       8                1323
+  E177                1323         -  no              0       0                1323
+  E176                1323         -  ACELERAR       6      13                1317
+  E175                1317         -  ACELERAR       6       9                1311
+  E174                1311         -  ACELERAR      15      13                1296
+  E173                1296         -  ACELERAR       6       7                1290
+  E172                1290         -  no              0       0                1290
+  E171                1290         -  ACELERAR      12       9                1278
+  E170                1278         -  ACELERAR      13       6                1265
+  E169                1265         -  ACELERAR       6       4                1259
+  E168                1259         -  ACELERAR       7      13                1252
+  E167                1252         -  ACELERAR      12       7                1240
+  E166                1240         -  ACELERAR      15      13                1225
+  E165                1225         -  no              0       0                1225
+  E164                1225         -  ACELERAR      12      10                1213
+  E163                1213         -  ACELERAR      10      11                1203
+  E162                1203         -  no              0       0                1203
+  E161                1203         -  ACELERAR       9      13                1194
+  E160                1194         -  no              0       0                1194
+  E159                1194         -  no              0       0                1194
+  E158                1194         -  no              0       0                1194
+  E157                1194         -  ACELERAR      14      10                1180
+  E156                1180         -  no              0       0                1180
+  E155                1180         -  no              0       0                1180
+  E154                1180         -  ACELERAR      11       8                1169
+  E153                1169         -  no              0       0                1169
+  E152                1169         -  no              0       0                1169
+  E151                1169         -  no              0       0                1169
+  E150                1169         -  ACELERAR       8       7                1161
+  E149                1161         -  no              0       0                1161
+  E148                1161         -  no              0       0                1161
+  E147                1161         -  ACELERAR       7      10                1154
+  E146                1154         -  ACELERAR      12       9                1142
+  E145                1142         -  ACELERAR       6      11                1136
+  E144                1136         -  ACELERAR      12       9                1124
+  E143                1124         -  ACELERAR      17      11                1107
+  E142                1107         -  ACELERAR      12      12                1095
+  E141                1095         -  ACELERAR      10       8                1085
+  E140                1085         -  ACELERAR       7       3                1078
+  E139                1078         -  ACELERAR       7      11                1071
+  E138                1071         -  ACELERAR      11       9                1060
+  E137                1060         -  ACELERAR       4      10                1056
+  E136                1056         -  ACELERAR       7       3                1049
+  E135                1049         -  no              0       0                1049
+  E134                1049         -  ACELERAR       5      11                1044
+  E133                1044         -  no              0       0                1044
+  E132                1044         -  no              0       0                1044
+  E131                1044         -  no              0       0                1044
+  E130                1044         -  ACELERAR      12       6                1032
+  E129                1032         -  no              0       0                1032
+  E128                1032         -  ACELERAR      17      10                1015
+  E127                1015         -  ACELERAR       8      10                1007
+  E126                1007         -  ACELERAR      16      10                 991
+  E125                 991         -  ACELERAR       6       7                 985
+  E124                 985         -  ACELERAR      16       9                 969
+  E123                 969         -  ACELERAR      17       9                 952
+  E122                 952         -  no              0       0                 952
+  E121                 952         -  ACELERAR       5      12                 947
+  E120                 947         -  ACELERAR       6       6                 941
+  E119                 941         -  ACELERAR       9       7                 932
+  E118                 932         -  ACELERAR       9      10                 923
+  E117                 923         -  ACELERAR      14      12                 909
+  E116                 909         -  ACELERAR       9      13                 900
+  E115                 900         -  no              0       0                 900
+  E114                 900         -  ACELERAR       9      11                 891
+  E113                 891         -  ACELERAR      13      12                 878
+  E112                 878         -  ACELERAR      12      11                 866
+  E111                 866         -  ACELERAR      12       8                 854
+  E110                 854         -  ACELERAR      17       9                 837
+  E109                 837         -  ACELERAR       5       7                 832
+  E108                 832         -  no              0       0                 832
+  E107                 832         -  ACELERAR      11      10                 821
+  E106                 821         -  ACELERAR       8       4                 813
+  E105                 813         -  no              0       0                 813
+  E104                 813         -  no              0       0                 813
+  E103                 813         -  ACELERAR      12       9                 801
+  E102                 801         -  ACELERAR      14       7                 787
+  E101                 787         -  ACELERAR      12       6                 775
+  E100                 775         -  ACELERAR      14       9                 761
+  E99                  761         -  ACELERAR      14      10                 747
+  E98                  747         -  ACELERAR      15       9                 732
+  E97                  732         -  no              0       0                 732
+  E96                  732         -  ACELERAR       5       8                 727
+  E95                  727         -  ACELERAR      17       7                 710
+  E94                  710         -  ACELERAR      10      13                 700
+  E93                  700         -  no              0       0                 700
+  E92                  700         -  ACELERAR       4       6                 696
+  E91                  696         -  ACELERAR      13      12                 683
+  E90                  683         -  ACELERAR       7      12                 676
+  E89                  676         -  ACELERAR       8       4                 668
+  E88                  668         -  ACELERAR      10      10                 658
+  E87                  658         -  no              0       0                 658
+  E86                  658         -  ACELERAR      17       8                 641
+  E85                  641         -  ACELERAR      12       5                 629
+  E84                  629         -  ACELERAR       8       8                 621
+  E83                  621         -  ACELERAR       9      12                 612
+  E82                  612         -  ACELERAR       7       5                 605
+  E81                  605         -  no              0       0                 605
+  E80                  605         -  no              0       0                 605
+  E79                  605         -  no              0       0                 605
+  E78                  605         -  ACELERAR       8      13                 597
+  E77                  597         -  ACELERAR       9      11                 588
+  E76                  588         -  ACELERAR      16      12                 572
+  E75                  572         -  ACELERAR      11      13                 561
+  E74                  561         -  ACELERAR       4       7                 557
+  E73                  557         -  ACELERAR       6       3                 551
+  E72                  551         -  no              0       0                 551
+  E71                  551         -  ACELERAR      14       5                 537
+  E70                  537         -  ACELERAR       4      13                 533
+  E69                  533         -  ACELERAR       8       5                 525
+  E68                  525         -  no              0       0                 525
+  E67                  525         -  ACELERAR       9       9                 516
+  E66                  516         -  ACELERAR      11      11                 505
+  E65                  505         -  ACELERAR       8      10                 497
+  E64                  497         -  ACELERAR      11       9                 486
+  E63                  486         -  ACELERAR      13      13                 473
+  E62                  473         -  ACELERAR       9      12                 464
+  E61                  464         -  ACELERAR       9       6                 455
+  E60                  455         -  ACELERAR       9       5                 446
+  E59                  446         -  ACELERAR       9      13                 437
+  E58                  437         -  ACELERAR      14       7                 423
+  E57                  423         -  ACELERAR      14       9                 409
+  E56                  409         -  ACELERAR      11       8                 398
+  E55                  398         -  ACELERAR       7      13                 391
+  E54                  391         -  ACELERAR      12       8                 379
+  E53                  379         -  ACELERAR      15      10                 364
+  E52                  364         -  no              0       0                 364
+  E51                  364         -  ACELERAR       6       7                 358
+  E50                  358         -  ACELERAR       4       5                 354
+  E49                  354         -  ACELERAR      10       9                 344
+  E48                  344         -  ACELERAR       8      12                 336
+  E47                  336         -  ACELERAR       4       5                 332
+  E46                  332         -  ACELERAR       5       5                 327
+  E45                  327         -  ACELERAR       6       4                 321
+  E44                  321         -  ACELERAR      12       5                 309
+  E43                  309         -  ACELERAR      13       8                 296
+  E42                  296         -  ACELERAR      14      12                 282
+  E41                  282         -  ACELERAR      12       8                 270
+  E40                  270         -  no              0       0                 270
+  E39                  270         -  ACELERAR      10       5                 260
+  E38                  260         -  ACELERAR      13      10                 247
+  E37                  247         -  ACELERAR       5       4                 242
+  E36                  242         -  no              0       0                 242
+  E35                  242         -  ACELERAR      15       7                 227
+  E34                  227         -  ACELERAR       6       6                 221
+  E33                  221         -  ACELERAR      14      13                 207
+  E32                  207         -  ACELERAR      13      13                 194
+  E31                  194         -  ACELERAR       7      11                 187
+  E30                  187         -  ACELERAR      11       7                 176
+  E29                  176         -  ACELERAR       7       3                 169
+  E28                  169         -  no              0       0                 169
+  E27                  169         -  no              0       0                 169
+  E26                  169         -  ACELERAR       5       9                 164
+  E25                  164         -  ACELERAR       4       2                 160
+  E24                  160         -  ACELERAR      16      10                 144
+  E23                  144         -  no              0       0                 144
+  E22                  144         -  ACELERAR       7       7                 137
+  E21                  137         -  no              0       0                 137
+  E20                  137         -  ACELERAR      12       8                 125
+  E19                  125         -  ACELERAR       5      13                 120
+  E18                  120         -  ACELERAR       9      12                 111
+  E17                  111         -  ACELERAR      14       9                  97
+  E16                   97         -  no              0       0                  97
+  E15                   97         -  ACELERAR       8      10                  89
+  E14                   89         -  ACELERAR      12       7                  77
+  E13                   77         -  ACELERAR      11      10                  66
+  E12                   66         -  no              0       0                  66
+  E11                   66         -  ACELERAR       7       6                  59
+  E10                   59         -  no              0       0                  59
+  E09                   59         -  ACELERAR       4      10                  55
+  E08                   55         -  ACELERAR       9       9                  46
+  E07                   46         -  ACELERAR       8      11                  38
+  E06                   38         -  ACELERAR      17       8                  21
+  E05                   21         -  no              0       0                  21
+  E04                   21         -  ACELERAR       5      12                  16
+  E03                   16         -  no              0       0                  16
+  E02                   16         -  no              0       0                  16
+  E01                   16         -  ACELERAR      16      13                   0
+etapas aceleradas: ['E01', 'E04', 'E06', 'E07', 'E08', 'E09', 'E11', 'E13', 'E14', 'E15', 'E17', 'E18', 'E19', 'E20', 'E22', 'E24', 'E25', 'E26', 'E29', 'E30', 'E31', 'E32', 'E33', 'E34', 'E35', 'E37', 'E38', 'E39', 'E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49', 'E50', 'E51', 'E53', 'E54', 'E55', 'E56', 'E57', 'E58', 'E59', 'E60', 'E61', 'E62', 'E63', 'E64', 'E65', 'E66', 'E67', 'E69', 'E70', 'E71', 'E73', 'E74', 'E75', 'E76', 'E77', 'E78', 'E82', 'E83', 'E84', 'E85', 'E86', 'E88', 'E89', 'E90', 'E91', 'E92', 'E94', 'E95', 'E96', 'E98', 'E99', 'E100', 'E101', 'E102', 'E103', 'E106', 'E107', 'E109', 'E110', 'E111', 'E112', 'E113', 'E114', 'E116', 'E117', 'E118', 'E119', 'E120', 'E121', 'E123', 'E124', 'E125', 'E126', 'E127', 'E128', 'E130', 'E134', 'E136', 'E137', 'E138', 'E139', 'E140', 'E141', 'E142', 'E143', 'E144', 'E145', 'E146', 'E147', 'E150', 'E154', 'E157', 'E161', 'E163', 'E164', 'E166', 'E167', 'E168', 'E169', 'E170', 'E171', 'E173', 'E174', 'E175', 'E176', 'E178', 'E180', 'E181', 'E182', 'E184', 'E186', 'E187', 'E188', 'E189', 'E191', 'E192', 'E193', 'E194', 'E195', 'E196', 'E198', 'E199', 'E200']
+costo usado = 1500 de B = 1500; duración 4594 -> 3270  (ahorro 1324); óptimo probado: True
+
+== PARTE 2: cobertura de auditoría ==
+método: voraz de mayor ganancia (desempate: gana el candidato que aparece primero en la entrada)
+  vuelta 1: elige E01 (ganancia 6), cubre nuevas ['R02', 'R05', 'R10', 'R15', 'R17', 'R26']; cubiertas 6/30, faltan 24
+  vuelta 2: elige E25 (ganancia 6), cubre nuevas ['R06', 'R08', 'R18', 'R20', 'R28', 'R29']; cubiertas 12/30, faltan 18
+  vuelta 3: elige E183 (ganancia 6), cubre nuevas ['R04', 'R12', 'R13', 'R16', 'R21', 'R23']; cubiertas 18/30, faltan 12
+  vuelta 4: elige E18 (ganancia 4), cubre nuevas ['R01', 'R03', 'R07', 'R09']; cubiertas 22/30, faltan 8
+  vuelta 5: elige E39 (ganancia 4), cubre nuevas ['R19', 'R22', 'R24', 'R30']; cubiertas 26/30, faltan 4
+  vuelta 6: elige E66 (ganancia 3), cubre nuevas ['R11', 'R14', 'R27']; cubiertas 29/30, faltan 1
+  vuelta 7: elige E03 (ganancia 1), cubre nuevas ['R25']; cubiertas 30/30, faltan 0
+interacciones elegidas: ['E01', 'E25', 'E183', 'E18', 'E39', 'E66', 'E03']  (tamaño 7)
+
+== VARIANTE 1: cobertura de auditoría con costos a_j ==
+voraz: menor costo por categoría nueva (desempate: gana el candidato que aparece primero en la entrada)
+  vuelta 1: elige E01 (costo 5, ganancia 6, costo por categoría 5/6); acumulado 5, cubiertas 6/30
+  vuelta 2: elige E25 (costo 5, ganancia 6, costo por categoría 5/6); acumulado 10, cubiertas 12/30
+  vuelta 3: elige E183 (costo 7, ganancia 6, costo por categoría 7/6); acumulado 17, cubiertas 18/30
+  vuelta 4: elige E125 (costo 5, ganancia 4, costo por categoría 5/4); acumulado 22, cubiertas 22/30
+  vuelta 5: elige E174 (costo 6, ganancia 4, costo por categoría 3/2); acumulado 28, cubiertas 26/30
+  vuelta 6: elige E29 (costo 5, ganancia 3, costo por categoría 5/3); acumulado 33, cubiertas 29/30
+  vuelta 7: elige E49 (costo 5, ganancia 1, costo por categoría 5); acumulado 38, cubiertas 30/30
+voraz: ['E01', 'E25', 'E183', 'E125', 'E174', 'E29', 'E49']  costo 38
+exacto: nodos explorados=16389  podas por cota=15373  candidatos tras dominancia=141  costo inicial (voraz)=38
+  mejora en el nodo 5254: costo 36
+  mejora en el nodo 8611: costo 35
+exacto: ['E19', 'E29', 'E62', 'E115', 'E177', 'E181']  costo 35; óptimo probado: True
+voraz / exacto = 1.0857  (cota H(d) = 2.45, d = 6)
+
+== VARIANTE 2: un solo presupuesto para auditar y acelerar ==
+presupuesto conjunto B = 1530; a* = 35, a_g = 38 (a_g <= B: los dos alcanzan a auditar)
+exacto: audita ['E19', 'E29', 'E62', 'E115', 'E177', 'E181'] (costo 35)
+  acelera con 1495: ['E01', 'E04', 'E06', 'E07', 'E08', 'E09', 'E11', 'E13', 'E14', 'E15', 'E17', 'E18', 'E19', 'E20', 'E22', 'E24', 'E25', 'E26', 'E29', 'E30', 'E31', 'E32', 'E33', 'E34', 'E35', 'E37', 'E38', 'E39', 'E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49', 'E50', 'E51', 'E53', 'E54', 'E55', 'E56', 'E57', 'E58', 'E59', 'E60', 'E61', 'E62', 'E63', 'E64', 'E65', 'E66', 'E67', 'E69', 'E70', 'E73', 'E74', 'E75', 'E76', 'E77', 'E78', 'E81', 'E82', 'E83', 'E84', 'E85', 'E86', 'E88', 'E89', 'E90', 'E91', 'E92', 'E94', 'E95', 'E96', 'E98', 'E99', 'E100', 'E101', 'E102', 'E103', 'E106', 'E107', 'E109', 'E110', 'E111', 'E112', 'E113', 'E114', 'E116', 'E117', 'E118', 'E119', 'E120', 'E121', 'E123', 'E124', 'E125', 'E126', 'E127', 'E128', 'E130', 'E134', 'E136', 'E137', 'E138', 'E139', 'E140', 'E141', 'E142', 'E143', 'E144', 'E145', 'E146', 'E147', 'E150', 'E154', 'E155', 'E157', 'E161', 'E163', 'E164', 'E166', 'E167', 'E168', 'E169', 'E170', 'E171', 'E173', 'E174', 'E175', 'E176', 'E178', 'E180', 'E181', 'E182', 'E184', 'E186', 'E188', 'E189', 'E191', 'E192', 'E193', 'E194', 'E195', 'E196', 'E198', 'E199', 'E200'] (costo 1495); duración 4594 -> 3272
+voraz: audita ['E01', 'E25', 'E183', 'E125', 'E174', 'E29', 'E49'] (costo 38)
+  acelera con 1492: ['E01', 'E04', 'E06', 'E07', 'E08', 'E09', 'E11', 'E13', 'E14', 'E15', 'E17', 'E18', 'E19', 'E20', 'E22', 'E24', 'E25', 'E26', 'E29', 'E30', 'E31', 'E32', 'E33', 'E34', 'E35', 'E37', 'E38', 'E39', 'E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49', 'E50', 'E51', 'E53', 'E54', 'E55', 'E56', 'E57', 'E58', 'E59', 'E60', 'E61', 'E62', 'E63', 'E64', 'E65', 'E66', 'E67', 'E69', 'E70', 'E73', 'E74', 'E75', 'E76', 'E77', 'E78', 'E82', 'E83', 'E84', 'E85', 'E86', 'E88', 'E89', 'E90', 'E91', 'E92', 'E94', 'E95', 'E96', 'E98', 'E99', 'E100', 'E101', 'E102', 'E103', 'E106', 'E107', 'E109', 'E110', 'E111', 'E112', 'E113', 'E114', 'E116', 'E117', 'E118', 'E119', 'E120', 'E121', 'E123', 'E124', 'E125', 'E126', 'E127', 'E128', 'E130', 'E134', 'E136', 'E137', 'E138', 'E139', 'E140', 'E141', 'E142', 'E143', 'E144', 'E145', 'E146', 'E147', 'E150', 'E154', 'E155', 'E157', 'E161', 'E163', 'E164', 'E166', 'E167', 'E168', 'E169', 'E170', 'E171', 'E173', 'E174', 'E175', 'E176', 'E178', 'E180', 'E181', 'E182', 'E184', 'E186', 'E187', 'E188', 'E189', 'E191', 'E192', 'E193', 'E194', 'E195', 'E196', 'E198', 'E199', 'E200'] (costo 1492); duración 4594 -> 3272
+una sola tabla DP de 201 x 1496: exacto en la columna 1495 (ahorro 1322), voraz en la columna 1492 (ahorro 1322)
+pérdida del voraz: 0
+cota: rho_max * delta + d_max = 13/4 * 3 + 13 = 22.75 (se cumple: True)
+
+== VARIANTE 3: aceleración en un flujo con rutas paralelas ==
+duración sin acelerar: 4594, B = 1500
+exacto: programacion_dinamica_por_ramas
+  forma: inicio ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', 'E21', 'E22', 'E23', 'E24', 'E25', 'E26', 'E27', 'E28', 'E29', 'E30', 'E31', 'E32', 'E33', 'E34', 'E35', 'E36', 'E37', 'E38', 'E39', 'E40', 'E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49', 'E50', 'E51', 'E52', 'E53', 'E54', 'E55', 'E56', 'E57', 'E58', 'E59', 'E60', 'E61', 'E62', 'E63', 'E64', 'E65', 'E66', 'E67', 'E68', 'E69', 'E70', 'E71', 'E72', 'E73', 'E74', 'E75', 'E76', 'E77', 'E78', 'E79', 'E80', 'E81', 'E82', 'E83', 'E84', 'E85', 'E86', 'E87', 'E88', 'E89', 'E90', 'E91', 'E92', 'E93', 'E94', 'E95', 'E96', 'E97', 'E98', 'E99', 'E100', 'E101', 'E102', 'E103', 'E104', 'E105', 'E106', 'E107', 'E108', 'E109', 'E110', 'E111', 'E112', 'E113', 'E114', 'E115', 'E116', 'E117', 'E118', 'E119', 'E120', 'E121', 'E122', 'E123', 'E124', 'E125', 'E126', 'E127', 'E128', 'E129', 'E130', 'E131', 'E132', 'E133', 'E134', 'E135', 'E136', 'E137', 'E138', 'E139', 'E140', 'E141', 'E142', 'E143', 'E144', 'E145', 'E146', 'E147', 'E148', 'E149', 'E150', 'E151', 'E152', 'E153', 'E154', 'E155', 'E156', 'E157', 'E158', 'E159', 'E160', 'E161', 'E162', 'E163', 'E164', 'E165', 'E166', 'E167', 'E168', 'E169', 'E170', 'E171', 'E172', 'E173', 'E174', 'E175', 'E176', 'E177', 'E178', 'E179', 'E180', 'E181', 'E182', 'E183', 'E184', 'E185', 'E186', 'E187', 'E188', 'E189', 'E190', 'E191', 'E192', 'E193', 'E194', 'E195', 'E196', 'E197', 'E198', 'E199', 'E200'] -> ramas [] -> fin []
+  presupuesto: serie 1500, ramas []
+  acelera ['E01', 'E04', 'E06', 'E07', 'E08', 'E09', 'E11', 'E13', 'E14', 'E15', 'E17', 'E18', 'E19', 'E20', 'E22', 'E24', 'E25', 'E26', 'E29', 'E30', 'E31', 'E32', 'E33', 'E34', 'E35', 'E37', 'E38', 'E39', 'E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49', 'E50', 'E51', 'E53', 'E54', 'E55', 'E56', 'E57', 'E58', 'E59', 'E60', 'E61', 'E62', 'E63', 'E64', 'E65', 'E66', 'E67', 'E69', 'E70', 'E71', 'E73', 'E74', 'E75', 'E76', 'E77', 'E78', 'E82', 'E83', 'E84', 'E85', 'E86', 'E88', 'E89', 'E90', 'E91', 'E92', 'E94', 'E95', 'E96', 'E98', 'E99', 'E100', 'E101', 'E102', 'E103', 'E106', 'E107', 'E109', 'E110', 'E111', 'E112', 'E113', 'E114', 'E116', 'E117', 'E118', 'E119', 'E120', 'E121', 'E123', 'E124', 'E125', 'E126', 'E127', 'E128', 'E130', 'E134', 'E136', 'E137', 'E138', 'E139', 'E140', 'E141', 'E142', 'E143', 'E144', 'E145', 'E146', 'E147', 'E150', 'E154', 'E157', 'E161', 'E163', 'E164', 'E166', 'E167', 'E168', 'E169', 'E170', 'E171', 'E173', 'E174', 'E175', 'E176', 'E178', 'E180', 'E181', 'E182', 'E184', 'E186', 'E187', 'E188', 'E189', 'E191', 'E192', 'E193', 'E194', 'E195', 'E196', 'E198', 'E199', 'E200']  costo 1500; duración 3270; ruta crítica ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', 'E21', 'E22', 'E23', 'E24', 'E25', 'E26', 'E27', 'E28', 'E29', 'E30', 'E31', 'E32', 'E33', 'E34', 'E35', 'E36', 'E37', 'E38', 'E39', 'E40', 'E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49', 'E50', 'E51', 'E52', 'E53', 'E54', 'E55', 'E56', 'E57', 'E58', 'E59', 'E60', 'E61', 'E62', 'E63', 'E64', 'E65', 'E66', 'E67', 'E68', 'E69', 'E70', 'E71', 'E72', 'E73', 'E74', 'E75', 'E76', 'E77', 'E78', 'E79', 'E80', 'E81', 'E82', 'E83', 'E84', 'E85', 'E86', 'E87', 'E88', 'E89', 'E90', 'E91', 'E92', 'E93', 'E94', 'E95', 'E96', 'E97', 'E98', 'E99', 'E100', 'E101', 'E102', 'E103', 'E104', 'E105', 'E106', 'E107', 'E108', 'E109', 'E110', 'E111', 'E112', 'E113', 'E114', 'E115', 'E116', 'E117', 'E118', 'E119', 'E120', 'E121', 'E122', 'E123', 'E124', 'E125', 'E126', 'E127', 'E128', 'E129', 'E130', 'E131', 'E132', 'E133', 'E134', 'E135', 'E136', 'E137', 'E138', 'E139', 'E140', 'E141', 'E142', 'E143', 'E144', 'E145', 'E146', 'E147', 'E148', 'E149', 'E150', 'E151', 'E152', 'E153', 'E154', 'E155', 'E156', 'E157', 'E158', 'E159', 'E160', 'E161', 'E162', 'E163', 'E164', 'E165', 'E166', 'E167', 'E168', 'E169', 'E170', 'E171', 'E172', 'E173', 'E174', 'E175', 'E176', 'E177', 'E178', 'E179', 'E180', 'E181', 'E182', 'E183', 'E184', 'E185', 'E186', 'E187', 'E188', 'E189', 'E190', 'E191', 'E192', 'E193', 'E194', 'E195', 'E196', 'E197', 'E198', 'E199', 'E200']
+heurística de la ruta crítica (mayor d/c; empate: mayor d, luego menor índice; ruta lexicográfica):
+  paso 1: duración 4594, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E70 (costo acumulado 4)
+  paso 2: duración 4581, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E186 (costo acumulado 8)
+  paso 3: duración 4570, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E19 (costo acumulado 13)
+  paso 4: duración 4557, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E09 (costo acumulado 17)
+  paso 5: duración 4547, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E137 (costo acumulado 21)
+  paso 6: duración 4537, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E04 (costo acumulado 26)
+  paso 7: duración 4525, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E121 (costo acumulado 31)
+  paso 8: duración 4513, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E134 (costo acumulado 36)
+  paso 9: duración 4502, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E176 (costo acumulado 42)
+  paso 10: duración 4489, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E182 (costo acumulado 46)
+  paso 11: duración 4481, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E55 (costo acumulado 53)
+  paso 12: duración 4468, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E168 (costo acumulado 60)
+  paso 13: duración 4455, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E145 (costo acumulado 66)
+  paso 14: duración 4444, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E191 (costo acumulado 72)
+  paso 15: duración 4433, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E26 (costo acumulado 77)
+  paso 16: duración 4424, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E74 (costo acumulado 81)
+  paso 17: duración 4417, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E90 (costo acumulado 88)
+  paso 18: duración 4405, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E78 (costo acumulado 96)
+  paso 19: duración 4392, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E96 (costo acumulado 101)
+  paso 20: duración 4384, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E31 (costo acumulado 108)
+  paso 21: duración 4373, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E139 (costo acumulado 115)
+  paso 22: duración 4362, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E48 (costo acumulado 123)
+  paso 23: duración 4350, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E175 (costo acumulado 129)
+  paso 24: duración 4341, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E192 (costo acumulado 135)
+  paso 25: duración 4332, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E92 (costo acumulado 139)
+  paso 26: duración 4326, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E59 (costo acumulado 148)
+  paso 27: duración 4313, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E116 (costo acumulado 157)
+  paso 28: duración 4300, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E161 (costo acumulado 166)
+  paso 29: duración 4287, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E147 (costo acumulado 173)
+  paso 30: duración 4277, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E109 (costo acumulado 178)
+  paso 31: duración 4270, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E07 (costo acumulado 186)
+  paso 32: duración 4259, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E193 (costo acumulado 194)
+  paso 33: duración 4248, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E18 (costo acumulado 203)
+  paso 34: duración 4236, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E62 (costo acumulado 212)
+  paso 35: duración 4224, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E83 (costo acumulado 221)
+  paso 36: duración 4212, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E200 (costo acumulado 227)
+  paso 37: duración 4204, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E94 (costo acumulado 237)
+  paso 38: duración 4191, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E15 (costo acumulado 245)
+  paso 39: duración 4181, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E65 (costo acumulado 253)
+  paso 40: duración 4171, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E127 (costo acumulado 261)
+  paso 41: duración 4161, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E47 (costo acumulado 265)
+  paso 42: duración 4156, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E50 (costo acumulado 269)
+  paso 43: duración 4151, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E77 (costo acumulado 278)
+  paso 44: duración 4140, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E114 (costo acumulado 287)
+  paso 45: duración 4129, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E75 (costo acumulado 298)
+  paso 46: duración 4116, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E51 (costo acumulado 304)
+  paso 47: duración 4109, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E125 (costo acumulado 310)
+  paso 48: duración 4102, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E173 (costo acumulado 316)
+  paso 49: duración 4095, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E118 (costo acumulado 325)
+  paso 50: duración 4085, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E196 (costo acumulado 334)
+  paso 51: duración 4075, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E163 (costo acumulado 344)
+  paso 52: duración 4064, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E32 (costo acumulado 357)
+  paso 53: duración 4051, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E63 (costo acumulado 370)
+  paso 54: duración 4038, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E142 (costo acumulado 382)
+  paso 55: duración 4026, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E66 (costo acumulado 393)
+  paso 56: duración 4015, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E88 (costo acumulado 403)
+  paso 57: duración 4005, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E08 (costo acumulado 412)
+  paso 58: duración 3996, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E67 (costo acumulado 421)
+  paso 59: duración 3987, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E84 (costo acumulado 429)
+  paso 60: duración 3979, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E22 (costo acumulado 436)
+  paso 61: duración 3972, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E34 (costo acumulado 442)
+  paso 62: duración 3966, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E120 (costo acumulado 448)
+  paso 63: duración 3960, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E46 (costo acumulado 453)
+  paso 64: duración 3955, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E33 (costo acumulado 467)
+  paso 65: duración 3942, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E91 (costo acumulado 480)
+  paso 66: duración 3930, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E113 (costo acumulado 493)
+  paso 67: duración 3918, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E112 (costo acumulado 505)
+  paso 68: duración 3907, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E13 (costo acumulado 516)
+  paso 69: duración 3897, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E107 (costo acumulado 527)
+  paso 70: duración 3887, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E49 (costo acumulado 537)
+  paso 71: duración 3878, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E150 (costo acumulado 545)
+  paso 72: duración 3871, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E166 (costo acumulado 560)
+  paso 73: duración 3858, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E174 (costo acumulado 575)
+  paso 74: duración 3845, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E42 (costo acumulado 589)
+  paso 75: duración 3833, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E117 (costo acumulado 603)
+  paso 76: duración 3821, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E11 (costo acumulado 610)
+  paso 77: duración 3815, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E164 (costo acumulado 622)
+  paso 78: duración 3805, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E199 (costo acumulado 628)
+  paso 79: duración 3800, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E64 (costo acumulado 639)
+  paso 80: duración 3791, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E138 (costo acumulado 650)
+  paso 81: duración 3782, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E198 (costo acumulado 661)
+  paso 82: duración 3773, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E01 (costo acumulado 677)
+  paso 83: duración 3760, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E141 (costo acumulado 687)
+  paso 84: duración 3752, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E37 (costo acumulado 692)
+  paso 85: duración 3748, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E119 (costo acumulado 701)
+  paso 86: duración 3741, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E38 (costo acumulado 714)
+  paso 87: duración 3731, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E76 (costo acumulado 730)
+  paso 88: duración 3719, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E103 (costo acumulado 742)
+  paso 89: duración 3710, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E144 (costo acumulado 754)
+  paso 90: duración 3701, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E146 (costo acumulado 766)
+  paso 91: duración 3692, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E171 (costo acumulado 778)
+  paso 92: duración 3683, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E56 (costo acumulado 789)
+  paso 93: duración 3675, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E154 (costo acumulado 800)
+  paso 94: duración 3667, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E99 (costo acumulado 814)
+  paso 95: duración 3657, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E157 (costo acumulado 828)
+  paso 96: duración 3647, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E180 (costo acumulado 842)
+  paso 97: duración 3637, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E82 (costo acumulado 849)
+  paso 98: duración 3632, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E53 (costo acumulado 864)
+  paso 99: duración 3622, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E20 (costo acumulado 876)
+  paso 100: duración 3614, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E41 (costo acumulado 888)
+  paso 101: duración 3606, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E54 (costo acumulado 900)
+  paso 102: duración 3598, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E111 (costo acumulado 912)
+  paso 103: duración 3590, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E194 (costo acumulado 924)
+  paso 104: duración 3582, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E61 (costo acumulado 933)
+  paso 105: duración 3576, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E45 (costo acumulado 939)
+  paso 106: duración 3572, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E169 (costo acumulado 945)
+  paso 107: duración 3568, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E143 (costo acumulado 962)
+  paso 108: duración 3557, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E17 (costo acumulado 976)
+  paso 109: duración 3548, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E57 (costo acumulado 990)
+  paso 110: duración 3539, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E100 (costo acumulado 1004)
+  paso 111: duración 3530, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E184 (costo acumulado 1018)
+  paso 112: duración 3521, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E30 (costo acumulado 1029)
+  paso 113: duración 3514, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E24 (costo acumulado 1045)
+  paso 114: duración 3504, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E126 (costo acumulado 1061)
+  paso 115: duración 3494, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E69 (costo acumulado 1069)
+  paso 116: duración 3489, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E189 (costo acumulado 1077)
+  paso 117: duración 3484, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E43 (costo acumulado 1090)
+  paso 118: duración 3476, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E98 (costo acumulado 1105)
+  paso 119: duración 3467, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E195 (costo acumulado 1120)
+  paso 120: duración 3458, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E128 (costo acumulado 1137)
+  paso 121: duración 3448, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E14 (costo acumulado 1149)
+  paso 122: duración 3441, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E167 (costo acumulado 1161)
+  paso 123: duración 3434, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E124 (costo acumulado 1177)
+  paso 124: duración 3425, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E188 (costo acumulado 1193)
+  paso 125: duración 3416, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E60 (costo acumulado 1202)
+  paso 126: duración 3411, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E181 (costo acumulado 1215)
+  paso 127: duración 3404, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E110 (costo acumulado 1232)
+  paso 128: duración 3395, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E123 (costo acumulado 1249)
+  paso 129: duración 3386, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E58 (costo acumulado 1263)
+  paso 130: duración 3379, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E102 (costo acumulado 1277)
+  paso 131: duración 3372, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E101 (costo acumulado 1289)
+  paso 132: duración 3366, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E130 (costo acumulado 1301)
+  paso 133: duración 3360, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E39 (costo acumulado 1311)
+  paso 134: duración 3355, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E89 (costo acumulado 1319)
+  paso 135: duración 3351, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E106 (costo acumulado 1327)
+  paso 136: duración 3347, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E187 (costo acumulado 1335)
+  paso 137: duración 3343, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E73 (costo acumulado 1341)
+  paso 138: duración 3340, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E155 (costo acumulado 1347)
+  paso 139: duración 3337, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E25 (costo acumulado 1351)
+  paso 140: duración 3335, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E06 (costo acumulado 1368)
+  paso 141: duración 3327, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E86 (costo acumulado 1385)
+  paso 142: duración 3319, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E178 (costo acumulado 1402)
+  paso 143: duración 3311, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E35 (costo acumulado 1417)
+  paso 144: duración 3304, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E170 (costo acumulado 1430)
+  paso 145: duración 3298, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E29 (costo acumulado 1437)
+  paso 146: duración 3295, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E136 (costo acumulado 1444)
+  paso 147: duración 3292, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E140 (costo acumulado 1451)
+  paso 148: duración 3289, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E44 (costo acumulado 1463)
+  paso 149: duración 3284, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E85 (costo acumulado 1475)
+  paso 150: duración 3279, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E95 (costo acumulado 1492)
+  paso 151: duración 3272, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige E27 (costo acumulado 1498)
+  paso 152: duración 3270, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19', 'E20', '...', 'E196', 'E197', 'E198', 'E199', 'E200'], elige nada (ninguna etapa de la ruta cabe) (costo acumulado 1498)
+  acelera ['E01', 'E04', 'E06', 'E07', 'E08', 'E09', 'E11', 'E13', 'E14', 'E15', 'E17', 'E18', 'E19', 'E20', 'E22', 'E24', 'E25', 'E26', 'E27', 'E29', 'E30', 'E31', 'E32', 'E33', 'E34', 'E35', 'E37', 'E38', 'E39', 'E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49', 'E50', 'E51', 'E53', 'E54', 'E55', 'E56', 'E57', 'E58', 'E59', 'E60', 'E61', 'E62', 'E63', 'E64', 'E65', 'E66', 'E67', 'E69', 'E70', 'E73', 'E74', 'E75', 'E76', 'E77', 'E78', 'E82', 'E83', 'E84', 'E85', 'E86', 'E88', 'E89', 'E90', 'E91', 'E92', 'E94', 'E95', 'E96', 'E98', 'E99', 'E100', 'E101', 'E102', 'E103', 'E106', 'E107', 'E109', 'E110', 'E111', 'E112', 'E113', 'E114', 'E116', 'E117', 'E118', 'E119', 'E120', 'E121', 'E123', 'E124', 'E125', 'E126', 'E127', 'E128', 'E130', 'E134', 'E136', 'E137', 'E138', 'E139', 'E140', 'E141', 'E142', 'E143', 'E144', 'E145', 'E146', 'E147', 'E150', 'E154', 'E155', 'E157', 'E161', 'E163', 'E164', 'E166', 'E167', 'E168', 'E169', 'E170', 'E171', 'E173', 'E174', 'E175', 'E176', 'E178', 'E180', 'E181', 'E182', 'E184', 'E186', 'E187', 'E188', 'E189', 'E191', 'E192', 'E193', 'E194', 'E195', 'E196', 'E198', 'E199', 'E200']  costo 1498; duración 3270
+heurística - exacto = 0

@@ -1,0 +1,271 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "variante_4",
+  "archivo": "variante_4.json",
+  "exacto": {
+    "metodo": "enumeracion_codigo_gray",
+    "candidatas": [
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "E05",
+      "E06",
+      "E07",
+      "E08",
+      "E09",
+      "E10"
+    ],
+    "subconjuntos_revisados": 1024,
+    "subconjuntos_factibles": 734,
+    "operaciones": 19084,
+    "aviso": ""
+  },
+  "heuristica": {
+    "pasos": [
+      {
+        "paso": 1,
+        "duracion": 75,
+        "ruta_critica": [
+          "E01",
+          "E02",
+          "E05",
+          "E07",
+          "E09",
+          "E10"
+        ],
+        "opciones": [
+          {
+            "etapa": "E01",
+            "d": 4,
+            "c": 3
+          },
+          {
+            "etapa": "E02",
+            "d": 6,
+            "c": 5
+          },
+          {
+            "etapa": "E05",
+            "d": 7,
+            "c": 6
+          },
+          {
+            "etapa": "E07",
+            "d": 8,
+            "c": 5
+          },
+          {
+            "etapa": "E09",
+            "d": 9,
+            "c": 6
+          },
+          {
+            "etapa": "E10",
+            "d": 5,
+            "c": 3
+          }
+        ],
+        "elegida": "E10",
+        "costo_acumulado": 3
+      },
+      {
+        "paso": 2,
+        "duracion": 70,
+        "ruta_critica": [
+          "E01",
+          "E02",
+          "E05",
+          "E07",
+          "E09",
+          "E10"
+        ],
+        "opciones": [
+          {
+            "etapa": "E01",
+            "d": 4,
+            "c": 3
+          },
+          {
+            "etapa": "E02",
+            "d": 6,
+            "c": 5
+          },
+          {
+            "etapa": "E05",
+            "d": 7,
+            "c": 6
+          },
+          {
+            "etapa": "E07",
+            "d": 8,
+            "c": 5
+          },
+          {
+            "etapa": "E09",
+            "d": 9,
+            "c": 6
+          }
+        ],
+        "elegida": "E07",
+        "costo_acumulado": 8
+      },
+      {
+        "paso": 3,
+        "duracion": 66,
+        "ruta_critica": [
+          "E01",
+          "E02",
+          "E05",
+          "E06",
+          "E09",
+          "E10"
+        ],
+        "opciones": [
+          {
+            "etapa": "E01",
+            "d": 4,
+            "c": 3
+          },
+          {
+            "etapa": "E02",
+            "d": 6,
+            "c": 5
+          },
+          {
+            "etapa": "E05",
+            "d": 7,
+            "c": 6
+          },
+          {
+            "etapa": "E06",
+            "d": 4,
+            "c": 4
+          },
+          {
+            "etapa": "E09",
+            "d": 9,
+            "c": 6
+          }
+        ],
+        "elegida": "E09",
+        "costo_acumulado": 14
+      },
+      {
+        "paso": 4,
+        "duracion": 58,
+        "ruta_critica": [
+          "E01",
+          "E02",
+          "E05",
+          "E06",
+          "E08",
+          "E10"
+        ],
+        "opciones": [
+          {
+            "etapa": "E01",
+            "d": 4,
+            "c": 3
+          },
+          {
+            "etapa": "E02",
+            "d": 6,
+            "c": 5
+          },
+          {
+            "etapa": "E05",
+            "d": 7,
+            "c": 6
+          },
+          {
+            "etapa": "E06",
+            "d": 4,
+            "c": 4
+          },
+          {
+            "etapa": "E08",
+            "d": 2,
+            "c": 2
+          }
+        ],
+        "elegida": "E01",
+        "costo_acumulado": 17
+      },
+      {
+        "paso": 5,
+        "duracion": 54,
+        "ruta_critica": [
+          "E01",
+          "E02",
+          "E05",
+          "E06",
+          "E08",
+          "E10"
+        ],
+        "opciones": [
+          {
+            "etapa": "E02",
+            "d": 6,
+            "c": 5
+          },
+          {
+            "etapa": "E05",
+            "d": 7,
+            "c": 6
+          },
+          {
+            "etapa": "E06",
+            "d": 4,
+            "c": 4
+          },
+          {
+            "etapa": "E08",
+            "d": 2,
+            "c": 2
+          }
+        ],
+        "elegida": "E02",
+        "costo_acumulado": 22
+      },
+      {
+        "paso": 6,
+        "duracion": 53,
+        "ruta_critica": [
+          "E01",
+          "E03",
+          "E05",
+          "E06",
+          "E08",
+          "E10"
+        ],
+        "opciones": [
+          {
+            "etapa": "E08",
+            "d": 2,
+            "c": 2
+          }
+        ],
+        "elegida": "E08",
+        "costo_acumulado": 24
+      },
+      {
+        "paso": 7,
+        "duracion": 52,
+        "ruta_critica": [
+          "E01",
+          "E03",
+          "E05",
+          "E06",
+          "E09",
+          "E10"
+        ],
+        "opciones": [],
+        "elegida": null,
+        "costo_acumulado": 24
+      }
+    ],
+    "operaciones": 364
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_11_reduccion_grafo_5_vertices",
+  "archivo": "propio_11_reduccion_grafo_5_vertices.json",
+  "aplica": true,
+  "presupuesto_B": 5,
+  "duracion_sin_acelerar": 22,
+  "exacto": {
+    "metodo": "programacion_dinamica_por_ramas",
+    "ejecutado": true,
+    "etapas_aceleradas": [
+      "c",
+      "d",
+      "e"
+    ],
+    "costo_usado": 5,
+    "duracion_final": 16,
+    "ahorro": 6,
+    "ruta_critica": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ]
+  },
+  "heuristica": {
+    "metodo": "heuristica_ruta_critica",
+    "ejecutado": true,
+    "etapas_aceleradas": [
+      "c",
+      "d",
+      "e"
+    ],
+    "costo_usado": 5,
+    "duracion_final": 16,
+    "ahorro": 6,
+    "ruta_critica": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ]
+  },
+  "comparacion": {
+    "diferencia": 0,
+    "heuristica_es_optima": true,
+    "enumeracion_misma_duracion": true
+  },
+  "enumeracion": {
+    "metodo": "enumeracion_codigo_gray",
+    "ejecutado": true,
+    "etapas_aceleradas": [
+      "c",
+      "d",
+      "e"
+    ],
+    "costo_usado": 5,
+    "duracion_final": 16,
+    "ahorro": 6,
+    "ruta_critica": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ]
+  }
+}

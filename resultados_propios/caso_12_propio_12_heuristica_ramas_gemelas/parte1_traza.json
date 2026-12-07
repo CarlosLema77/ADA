@@ -1,0 +1,19 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_12_heuristica_ramas_gemelas",
+  "archivo": "propio_12_heuristica_ramas_gemelas.json",
+  "metodo": "ramificacion_y_acotamiento",
+  "etapas_candidatas": 3,
+  "duracion_solucion_inicial_voraz": 20,
+  "nodos_explorados": 10,
+  "podas_por_cota": 3,
+  "limite_nodos": 3000000,
+  "mejoras_de_la_mejor_solucion": [
+    {
+      "nodo": 9,
+      "duracion": 16,
+      "costo": 6
+    }
+  ]
+}
