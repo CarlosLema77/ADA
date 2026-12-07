@@ -2,7 +2,7 @@
 
 | Caso | n | aristas | r | B | Método P1 | Duración | Ahorro | Costo | ms P1 | Cobertura P2 | ms P2 | V1 costo voraz → exacto | V2 duración voraz → exacto | V3 duración heurística → exacto | Verif. |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| caso_01_variante_1 | 10 | 9 | 8 | 0 | programacion_dinamica_cadena | 90 → 90 | 0 | 0 | 0.0157 | 3 | 0.0124 | 14 → 13 | no aplica | 90 → 90 | OK |
-| caso_02_variante_2 | 10 | 9 | 6 | — | no aplica | — | — | — | — | 2 | 0.0112 | 10 → 7 | 93 → 89 | no aplica | OK |
-| caso_03_variante_3 | 10 | 11 | 1 | 20 | ramificacion_y_acotamiento | 69 → 48 | 21 | 19 | 0.382 | 1 | 0.0074 | 1 → 1 | no aplica | 57 → 48 | OK |
-| caso_04_variante_4 | 10 | 16 | 1 | 24 | ramificacion_y_acotamiento | 75 → 49 | 26 | 23 | 0.4028 | 1 | 0.0087 | 1 → 1 | no aplica | 52 → 49 | OK |
+| caso_01_variante_1 | 10 | 9 | 8 | 0 | programacion_dinamica_cadena | 90 → 90 | 0 | 0 | 0.014 | 3 | 0.0131 | 14 → 13 | no aplica | 90 → 90 | OK |
+| caso_02_variante_2 | 10 | 9 | 6 | — | no aplica | — | — | — | — | 2 | 0.0105 | 10 → 7 | 93 → 89 | no aplica | OK |
+| caso_03_variante_3 | 10 | 11 | 1 | 20 | ramificacion_y_acotamiento | 69 → 48 | 21 | 19 | 0.3434 | 1 | 0.0075 | 1 → 1 | no aplica | 57 → 48 | OK |
+| caso_04_variante_4 | 10 | 16 | 1 | 24 | ramificacion_y_acotamiento | 75 → 49 | 26 | 23 | 0.3409 | 1 | 0.0073 | 1 → 1 | no aplica | 52 → 49 | OK |

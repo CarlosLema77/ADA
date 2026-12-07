@@ -6,27 +6,27 @@
   "nota": "tiempo del algoritmo solo (sin leer el archivo ni escribir resultados), mediana de varias repeticiones",
   "parte1": null,
   "parte2": {
-    "repeticiones": 7,
-    "mediana_ms": 0.0112,
-    "minimo_ms": 0.0104,
-    "maximo_ms": 0.0192
+    "repeticiones": 15,
+    "mediana_ms": 0.0105,
+    "minimo_ms": 0.0101,
+    "maximo_ms": 0.0179
   },
   "variante1_voraz": {
-    "repeticiones": 7,
-    "mediana_ms": 0.0256,
-    "minimo_ms": 0.0218,
-    "maximo_ms": 0.0372
+    "repeticiones": 15,
+    "mediana_ms": 0.0255,
+    "minimo_ms": 0.0231,
+    "maximo_ms": 0.1054
   },
   "variante1_exacto": {
-    "repeticiones": 7,
-    "mediana_ms": 0.0648,
-    "minimo_ms": 0.0595,
-    "maximo_ms": 0.1061
+    "repeticiones": 15,
+    "mediana_ms": 0.0608,
+    "minimo_ms": 0.0562,
+    "maximo_ms": 0.1165
   },
   "variante2": {
-    "repeticiones": 7,
-    "mediana_ms": 0.2326,
-    "minimo_ms": 0.2076,
+    "repeticiones": 15,
+    "mediana_ms": 0.2279,
+    "minimo_ms": 0.2063,
     "maximo_ms": 0.2938
   },
   "variante3_exacto": null,

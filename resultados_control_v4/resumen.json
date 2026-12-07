@@ -15,13 +15,13 @@
       "ahorro": 10,
       "costo_usado": 7,
       "optimo_probado": true,
-      "tiempo_parte1_ms": 0.0793,
+      "tiempo_parte1_ms": 0.1092,
       "factible_parte2": true,
       "tamano_cobertura": 1,
       "interacciones": [
         "A"
       ],
-      "tiempo_parte2_ms": 0.0047,
+      "tiempo_parte2_ms": 0.0055,
       "verifica_parte1": true,
       "verifica_parte2": true,
       "aplica_v1": true,
@@ -29,8 +29,8 @@
       "costo_v1_voraz": 1,
       "costo_v1_exacto": 1,
       "optimo_probado_v1": true,
-      "tiempo_v1_voraz_ms": 0.012,
-      "tiempo_v1_exacto_ms": 0.0185,
+      "tiempo_v1_voraz_ms": 0.0123,
+      "tiempo_v1_exacto_ms": 0.0224,
       "verifica_v1": true,
       "aplica_v2": false,
       "factible_v2": null,
@@ -43,8 +43,8 @@
       "metodo_v3": "enumeracion_codigo_gray",
       "duracion_v3_exacto": 15,
       "duracion_v3_heuristica": 22,
-      "tiempo_v3_exacto_ms": 0.0826,
-      "tiempo_v3_heuristica_ms": 0.0281,
+      "tiempo_v3_exacto_ms": 0.1242,
+      "tiempo_v3_heuristica_ms": 0.0394,
       "verifica_v3": true,
       "advertencias": []
     }
