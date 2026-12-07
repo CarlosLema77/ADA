@@ -106,3 +106,13 @@ def test_si_falla_la_verificacion_de_v2_el_programa_lo_reporta(tmp_path, monkeyp
     monkeypatch.setattr(verificadores, "verificar_variante2", lambda ruta, salida: {"ok": False, "chequeos": {}})
     assert ejecutar_casos.main([str(CASO_PROFE), "--salida", str(tmp_path), "--repeticiones", "1"]) == 1
     assert "FALLA" in (tmp_path / "resumen.md").read_text(encoding="utf-8")
+
+
+def test_instancia_grande_el_programa_dice_que_la_comparacion_no_se_hizo(tmp_path):
+    argumentos = [str(MONITOR_V2), "--salida", str(tmp_path), "--repeticiones", "1", "--limite-nodos-cobertura", "1"]
+    assert ejecutar_casos.main(argumentos) == 0
+    carpeta = tmp_path / "caso_01_variante_2"
+    assert _leer(carpeta, "variante2_salida.json")["exacto"]["ejecutado"] is False
+    assert _leer(carpeta, "verificacion.json")["variante2"]["ok"] is True
+    assert "NO SE HIZO" in (carpeta / "traza_legible.txt").read_text(encoding="utf-8")
+    assert "93 → no se hizo" in (tmp_path / "resumen.md").read_text(encoding="utf-8")

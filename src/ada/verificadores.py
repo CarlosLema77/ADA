@@ -398,6 +398,9 @@ def verificar_variante2(ruta_json, salida, limite_operaciones=3_000_000, exhaust
     chequeos, ok = {}, True
     for nombre in ("exacto", "voraz"):
         sol = salida[nombre]
+        if sol.get("ejecutado") is False:
+            chequeos[nombre] = {"nota": sol.get("mensaje", "no se hizo")}
+            continue
         if not sol["factible"]:
             ch = {"costo_auditoria_recalculado": sum(a.get(i, 0) for i in sol["auditoria"]["interacciones"])}
             ch["de_verdad_no_cabe"] = ch["costo_auditoria_recalculado"] > B

@@ -48,3 +48,32 @@ def test_resumen_sin_instancias_que_alcancen():
 
 def test_e5_esta_registrado():
     assert "e5" in ex.descubrir()
+
+
+# ---------------------------------------------------------------- e9
+
+
+@pytest.fixture(scope="module")
+def e9_rapido():
+    return exp_variante2.e9(ex.Configuracion(rapido=True, repeticiones=1))
+
+
+def test_e9_mide_las_piezas_de_T_en_los_dos_barridos(e9_rapido):
+    filas = e9_rapido.filas
+    assert {f["barrido"] for f in filas} == {"contra_n", "contra_holgura"}
+    assert all(f["celdas_dp"] == (f["n"] + 1) * (f["holgura"] + 1) for f in filas)
+    assert all(f[f"tiempo_{p}_s"] > 0 for f in filas for p in ("total", "dp", "voraz", "cobertura"))
+    assert all(f["holgura"] == exp_variante2.HOLGURA_FIJA for f in filas if f["barrido"] == "contra_n")
+    assert all(f["n"] == exp_variante2.N_FIJO for f in filas if f["barrido"] == "contra_holgura")
+    assert len({tuple(f) for f in filas}) == 1  # mismas columnas (CSV)
+
+
+def test_e9_ajustes_y_graficas(e9_rapido):
+    aj = e9_rapido.ajustes
+    assert aj["contra_n_dp"]["pendiente_esperada"] == 1 and aj["contra_holgura_voraz"]["pendiente_esperada"] == 0
+    assert aj["dp_contra_celdas"]["pendiente_esperada"] == 1 and aj["todas_probadas"] is True
+    assert {g.archivo for g in e9_rapido.graficas} == {"e9_contra_n", "e9_contra_holgura"}
+
+
+def test_e9_esta_registrado():
+    assert "e9" in ex.descubrir()

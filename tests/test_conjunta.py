@@ -213,3 +213,21 @@ def test_si_a_estrella_no_cabe_no_se_arma_la_tabla():
     inst = _caso([5, 6], [1, 1], [2, 2], [4, 4], [["R1"], ["R2"]], B_conjunto=7)
     _, traza = conjunta.resolver(inst)
     assert traza["una_sola_tabla"] is None
+
+
+# ==================================================================================================
+# Instancias grandes: si la cobertura exacta no termina, solo el voraz (§4.2 del enunciado)
+# ==================================================================================================
+def test_si_la_cobertura_exacta_no_termina_se_reporta_solo_el_voraz():
+    s, traza = conjunta.resolver(_monitor_v2(), limite_nodos=1)
+    assert traza["cobertura_exacta"]["optimo_probado"] is False
+    assert s["exacto"]["ejecutado"] is False and "no se hizo" in s["exacto"]["mensaje"]
+    assert s["factible"] is True and s["voraz"]["duracion_final"] == 93  # el voraz sale igual
+    comp = s["comparacion"]
+    assert comp["a_estrella"] is None and comp["perdida_duracion"] is None and comp["cota_perdida"] is None
+    assert comp["a_g"] == 10 and "no hecha" in comp["situacion"]
+
+
+def test_con_cobertura_probada_el_exacto_dice_que_se_ejecuto():
+    s, _ = conjunta.resolver(_monitor_v2())
+    assert s["exacto"]["ejecutado"] is True and s["voraz"]["ejecutado"] is True

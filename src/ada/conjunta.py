@@ -99,6 +99,7 @@ def combinar(inst, metodo, interacciones, costo_auditoria, tabla=None):
         acel = acelerar_con(inst, B - costo_auditoria)
     return {
         **solucion,
+        "ejecutado": True,
         "factible": True,
         "presupuesto_aceleracion": B - costo_auditoria,
         "aceleracion": acel,
@@ -128,11 +129,14 @@ def resolver(inst, limite_nodos=ponderada.LIMITE_NODOS_POR_DEFECTO):
         return {"aplica": True, "factible": False, "mensaje": str(e),
                 "categorias_sin_cubrir": e.categorias_sin_cubrir}, {}
     cobertura = ponderada.cobertura_exacta(inst.r, conjuntos, costos, limite_nodos)
-    a_estrella = cobertura["costo"]
     a_g = sum(costos[j] for j in elegidos_voraz)
-
     B = inst.B_conjunto
     cadena = es_cadena(inst.orden, inst.sucesores)
+    traza_cobertura = {k: cobertura[k] for k in ("nodos_explorados", "podas_por_cota", "optimo_probado")}
+    if not cobertura["optimo_probado"]:
+        return _solo_voraz(inst, ids, elegidos_voraz, a_g, cadena, cobertura, limite_nodos), {
+            "cobertura_exacta": traza_cobertura, "voraz_ponderado": traza_voraz, "una_sola_tabla": None}
+    a_estrella = cobertura["costo"]
     tabla = tabla_dp(inst, B - a_estrella) if cadena and a_estrella <= B else None
 
     exacto = combinar(inst, METODO_EXACTO, [ids[j] for j in cobertura["elegidos"]], a_estrella, tabla)
@@ -156,11 +160,31 @@ def resolver(inst, limite_nodos=ponderada.LIMITE_NODOS_POR_DEFECTO):
         },
     }
     traza = {
-        "cobertura_exacta": {k: cobertura[k] for k in ("nodos_explorados", "podas_por_cota", "optimo_probado")},
+        "cobertura_exacta": traza_cobertura,
         "voraz_ponderado": traza_voraz,
         "una_sola_tabla": None if tabla is None else _traza_tabla(tabla, a_estrella, a_g, B),
     }
     return salida, traza
+
+
+def _solo_voraz(inst, ids, elegidos_voraz, a_g, cadena, cobertura, limite_nodos):
+    """Instancia grande (la cobertura exacta llegó al tope): solo el voraz, sin comparar contra a*."""
+    B = inst.B_conjunto
+    tabla = tabla_dp(inst, B - a_g) if cadena and a_g <= B else None
+    voraz = combinar(inst, METODO_VORAZ, [ids[j] for j in elegidos_voraz], a_g, tabla)
+    aviso = (f"la cobertura exacta llegó al tope de {limite_nodos} nodos sin probar el óptimo "
+             f"(mejor costo hallado: {cobertura['costo']}); se reporta solo el voraz y la comparación "
+             "contra a* no se hizo")
+    return {
+        "aplica": True,
+        "factible": voraz["factible"],
+        "presupuesto_conjunto": B,
+        "exacto": {"metodo": METODO_EXACTO, "ejecutado": False, "factible": False, "mensaje": aviso},
+        "voraz": voraz,
+        "comparacion": {"a_estrella": None, "a_g": a_g, "diferencia_auditoria": None, "perdida_duracion": None,
+                        "situacion": "comparación contra a* no hecha (la cobertura exacta no terminó)",
+                        "cota_perdida": None},
+    }
 
 
 def _resumen_cota(inst, delta, perdida):

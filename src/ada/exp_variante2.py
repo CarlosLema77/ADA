@@ -1,4 +1,6 @@
-"""e5 · Variante 2: cuánto pierde el voraz según la holgura del presupuesto conjunto.
+"""e5 y e9 · Variante 2: pérdida del voraz según la holgura (e5) y tiempo contra n y B (e9).
+
+e5 — cuánto pierde el voraz según la holgura del presupuesto conjunto.
 
 Para cada holgura h se generan cadenas al azar con cobertura (sinteticas.cadena_con_cobertura) y se
 fija B = a* + h: con h = 0 solo cabe la cobertura mínima. Se mide, para cada h:
@@ -10,7 +12,8 @@ fija B = a* + h: con h = 0 solo cabe la cobertura mínima. Se mide, para cada h:
 from . import conjunta, ponderada, sinteticas
 from .auditoria import construir_candidatos
 from .entrada import leer_instancia
-from .experimentacion import Grafica, Resultado, experimento, tamanos
+from .exp_aceleracion import ajuste_con_cola
+from .experimentacion import Grafica, Resultado, ajuste_potencia, cronometrar, experimento, tamanos
 
 N_ETAPAS = 30
 CATEGORIAS = 12
@@ -91,3 +94,77 @@ def e5(cfg):
         "violaciones_totales debe ser 0 (Teorema de la cota de la variante 2).",
     ]
     return Resultado("e5", "Variante 2: pérdida del voraz según la holgura", filas, ajustes, graficas, notas)
+
+
+# ---------------------------------------------------------------- e9: tiempo de la variante 2
+
+HOLGURA_FIJA = 200  # B − a* en el barrido de n
+N_FIJO = 400  # n en el barrido de la holgura
+
+
+def _componentes(n, holgura, semilla, repeticiones):
+    """Mide por separado las piezas de T: voraz ponderado, cobertura exacta, tabla DP y el total."""
+    caso = sinteticas.cadena_con_cobertura(n, CATEGORIAS, semilla, B_conjunto=0, d=POR_CATEGORIA)
+    inst = leer_instancia(caso)
+    ids, conjuntos = construir_candidatos(inst)
+    cobertura = ponderada.cobertura_exacta(inst.r, conjuntos, inst.costos_auditoria,
+                                           ponderada.LIMITE_NODOS_POR_DEFECTO)
+    caso["parametros"]["presupuesto_conjunto_aceleracion_y_auditoria"] = cobertura["costo"] + holgura
+    inst = leer_instancia(caso)
+    medir = {
+        "voraz": lambda: ponderada.voraz_ponderado(inst.r, conjuntos, inst.costos_auditoria, ids, inst.categorias),
+        "cobertura": lambda: ponderada.cobertura_exacta(inst.r, conjuntos, inst.costos_auditoria,
+                                                        ponderada.LIMITE_NODOS_POR_DEFECTO),
+        "dp": lambda: conjunta.tabla_dp(inst, holgura),
+        "total": lambda: conjunta.resolver(inst),
+    }
+    tiempos = {k: cronometrar(f, repeticiones)["minimo_s"] for k, f in medir.items()}
+    return {"n": n, "r": inst.r, "holgura": holgura, "a_estrella": cobertura["costo"],
+            "nodos_cobertura": cobertura["nodos_explorados"], "optimo_probado": cobertura["optimo_probado"],
+            "celdas_dp": (n + 1) * (holgura + 1),
+            **{f"tiempo_{k}_s": v for k, v in tiempos.items()}}
+
+
+@experimento("e9", "Variante 2: tiempo contra n y contra el presupuesto para acelerar")
+def e9(cfg):
+    filas, ajustes = [], {}
+    barridos = {
+        "contra_n": [(n, HOLGURA_FIJA) for n in tamanos(cfg.rapido, [100 * 2**k for k in range(6)], [50, 100, 200])],
+        "contra_holgura": [(N_FIJO, h) for h in tamanos(cfg.rapido, [50 * 2**k for k in range(8)], [50, 100, 200])],
+    }
+    for nombre, puntos in barridos.items():
+        grupo = [{"barrido": nombre, **_componentes(n, h, cfg.semilla + j, cfg.repeticiones)}
+                 for j, (n, h) in enumerate(puntos)]
+        filas.extend(grupo)
+        x = [f["n"] if nombre == "contra_n" else f["holgura"] for f in grupo]
+        esperadas = ({"total": "≥ 1 (la cobertura exacta crece con los nodos)", "dp": 1, "voraz": 1,
+                      "cobertura": "depende de los nodos"} if nombre == "contra_n" else
+                     {"total": "sube hacia 1 (la tabla domina)", "dp": 1, "voraz": 0, "cobertura": 0})
+        for pieza, esperada in esperadas.items():
+            ajustes[f"{nombre}_{pieza}"] = ajuste_con_cola(x, [f[f"tiempo_{pieza}_s"] for f in grupo], esperada)
+    ajustes["dp_contra_celdas"] = {**ajuste_potencia([f["celdas_dp"] for f in filas],
+                                                     [f["tiempo_dp_s"] for f in filas]), "pendiente_esperada": 1}
+    ajustes["todas_probadas"] = all(f["optimo_probado"] for f in filas)
+
+    def serie(barrido, pieza, nombre):
+        grupo = [f for f in filas if f["barrido"] == barrido]
+        x = [f["n"] if barrido == "contra_n" else f["holgura"] for f in grupo]
+        return {"nombre": nombre, "x": x, "y": [f[f"tiempo_{pieza}_s"] for f in grupo], "estilo": "puntos"}
+
+    graficas = [
+        Grafica("e9_contra_n", f"Variante 2: tiempo contra n (r = {CATEGORIAS}, B − a* = {HOLGURA_FIJA})", "n",
+                "tiempo mínimo (s)", [serie("contra_n", "total", "total (conjunta.resolver)"),
+                                      serie("contra_n", "dp", "tabla DP Θ(n·(B − a*))"),
+                                      serie("contra_n", "voraz", "voraz ponderado"),
+                                      serie("contra_n", "cobertura", "cobertura exacta")]),
+        Grafica("e9_contra_holgura", f"Variante 2: tiempo contra B − a* (n = {N_FIJO})", "B − a*",
+                "tiempo mínimo (s)", [serie("contra_holgura", "total", "total (conjunta.resolver)"),
+                                      serie("contra_holgura", "dp", "tabla DP Θ(n·(B − a*))")]),
+    ]
+    notas = [
+        f"Cadenas de sinteticas.cadena_con_cobertura con r = {CATEGORIAS} y d ≤ {POR_CATEGORIA}; B = a* + holgura.",
+        "T(n) = T_cobertura + T_voraz + Θ(n·(B − a*)) de la tabla (una sola, para las dos soluciones). Con r fijo el "
+        "voraz es lineal en n; la tabla es lineal en n y en B − a*; la cobertura exacta depende de los nodos.",
+        "dp_contra_celdas debe tener pendiente 1: el tiempo de la tabla es proporcional a (n + 1)(B − a* + 1).",
+    ]
+    return Resultado("e9", "Variante 2: tiempo contra n y contra el presupuesto", filas, ajustes, graficas, notas)

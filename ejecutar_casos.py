@@ -159,6 +159,9 @@ def _texto_variante2(salida, traza):
              f"a_g = {comp['a_g']} ({comp['situacion']})")
     for nombre in ("exacto", "voraz"):
         sol = salida[nombre]
+        if sol.get("ejecutado") is False:
+            L.append(f"{nombre}: NO SE HIZO: {sol['mensaje']}")
+            continue
         L.append(f"{nombre}: audita {sol['auditoria']['interacciones']} (costo {sol['auditoria']['costo']})")
         if not sol["factible"]:
             L.append(f"  NO ALCANZA: {sol['mensaje']}")
@@ -453,7 +456,7 @@ def _fila_v2(salida, tiempo):
     return {
         "aplica_v2": salida["aplica"],
         "factible_v2": salida.get("factible"),
-        "duracion_v2_exacto": ex.get("duracion_final"),
+        "duracion_v2_exacto": "no se hizo" if ex.get("ejecutado") is False else ex.get("duracion_final"),
         "duracion_v2_voraz": vz.get("duracion_final"),
         "perdida_v2": salida["comparacion"]["perdida_duracion"] if completa else None,
         "tiempo_v2_ms": tiempo["mediana_ms"] if tiempo else None,
@@ -466,6 +469,8 @@ def _resumen_v2(salida):
     if "exacto" not in salida or not salida["factible"]:
         return "INFACTIBLE"
     voraz = salida["voraz"]["duracion_final"] if salida["voraz"]["factible"] else "no alcanza"
+    if salida["exacto"].get("ejecutado") is False:
+        return f"voraz {voraz}, exacto no se hizo (cobertura exacta sin terminar)"
     return f"voraz {voraz}, exacto {salida['exacto']['duracion_final']}"
 
 

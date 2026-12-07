@@ -1,6 +1,55 @@
 % =====================================================================
 % Variante 2 (responsable A). Se incluye desde Informe_Tecnico.tex con \input{seccion_variante2}.
+% Los números de los ejemplos salen de tablas_resultados.tex (docs/generar_tablas.py); estos son los
+% valores por defecto si ese archivo no los trae.
 % =====================================================================
+\providecommand{\EjVDosMonN}{10}
+\providecommand{\EjVDosMonR}{6}
+\providecommand{\EjVDosMonB}{30}
+\providecommand{\EjVDosMonAuditExacto}{E01, E02}
+\providecommand{\EjVDosMonAEstrella}{7}
+\providecommand{\EjVDosMonVueltas}{E03 (razón $3/4$), luego E01 (razón $3$) y luego E02 (razón $4$)}
+\providecommand{\EjVDosMonAg}{10}
+\providecommand{\EjVDosMonD}{4}
+\providecommand{\EjVDosMonHdA}{14{,}6}
+\providecommand{\EjVDosMonTabla}{%
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Costo de auditoría $a$ & Presupuesto $B-a$ & Ahorro $DP[n][B-a]$ & Duración & \\
+\midrule
+$7=a^*$ & 23 & 31 & 89 & exacto \\
+8 & 22 & 29 & 91 & \\
+9 & 21 & 28 & 92 & \\
+$10=a_g$ & 20 & 27 & 93 & voraz \\
+\bottomrule
+\end{tabular}}
+\providecommand{\EjVDosMonFilas}{11}
+\providecommand{\EjVDosMonColumnas}{24}
+\providecommand{\EjVDosMonColExacto}{23}
+\providecommand{\EjVDosMonColVoraz}{20}
+\providecommand{\EjVDosMonPerdida}{4}
+\providecommand{\EjVDosMonRho}{3/2}
+\providecommand{\EjVDosMonDelta}{3}
+\providecommand{\EjVDosMonDmax}{9}
+\providecommand{\EjVDosMonCota}{13{,}5}
+\providecommand{\EjVDosProfeB}{100}
+\providecommand{\EjVDosProfeAEstrella}{26}
+\providecommand{\EjVDosProfeAuditExacto}{E11, E12, E13, E14}
+\providecommand{\EjVDosProfePresExacto}{74}
+\providecommand{\EjVDosProfeDurSin}{501}
+\providecommand{\EjVDosProfeDurExacto}{445}
+\providecommand{\EjVDosProfeAg}{27}
+\providecommand{\EjVDosProfeAuditVoraz}{E01, E16, E06, E13}
+\providecommand{\EjVDosProfePresVoraz}{73}
+\providecommand{\EjVDosProfeDurVoraz}{446}
+\providecommand{\EjVDosProfeFilas}{21}
+\providecommand{\EjVDosProfeColumnas}{75}
+\providecommand{\EjVDosProfePerdida}{1}
+\providecommand{\EjVDosProfeRho}{4/5}
+\providecommand{\EjVDosProfeDelta}{1}
+\providecommand{\EjVDosProfeDmax}{13}
+\providecommand{\EjVDosProfeCota}{13{,}8}
+
 \section{Variante 2: un solo presupuesto para auditar y acelerar}\label{sec:v2}
 
 \subsection{Formalización}
@@ -80,25 +129,16 @@ La cota no depende de $n$ ni de $B$: aunque el presupuesto sea enorme, el voraz 
 
 \subsection{Ejemplos}
 
-\textbf{Caso del monitor (variante 2).} Una cadena de $10$ etapas con $r=6$, $B=30$ y sin presupuesto de aceleración aparte. La cobertura mínima es $\{E01,E02\}$ con $a^*=3+4=7$. El voraz ponderado elige $E03$ (razón $3/4$), luego $E01$ (cubre $R3$, razón $3$) y luego $E02$ (cubre $R6$, razón $4$), con $a_g=10\le H(4)\cdot 7\approx 14{,}6$.
+\textbf{Caso del monitor (variante 2).} Una cadena de $\EjVDosMonN$ etapas con $r=\EjVDosMonR$, $B=\EjVDosMonB$ y sin presupuesto de aceleración aparte. La cobertura mínima es $\{\EjVDosMonAuditExacto\}$ con $a^*=\EjVDosMonAEstrella$. El voraz ponderado elige \EjVDosMonVueltas, con $a_g=\EjVDosMonAg\le H(\EjVDosMonD)\cdot \EjVDosMonAEstrella\approx \EjVDosMonHdA$.
 
 \begin{center}
 \small
-\begin{tabular}{@{}ccccc@{}}
-\toprule
-Costo de auditoría $a$ & Presupuesto $B-a$ & Ahorro $DP[10][B-a]$ & Duración & \\
-\midrule
-$7=a^*$ & 23 & 31 & 89 & exacto\\
-8 & 22 & 29 & 91 & \\
-9 & 21 & 28 & 92 & \\
-$10=a_g$ & 20 & 27 & 93 & voraz\\
-\bottomrule
-\end{tabular}
+\EjVDosMonTabla
 \end{center}
 
-Las dos soluciones salen de una sola tabla de $11\times 24$ (columnas $23$ y $20$). El voraz pierde $4$ unidades de duración; con $\rho_{\max}=3/2$, $\Delta=3$ y $d_{\max}=9$ la cota del Teorema~\ref{teo:v2-cota} es $3/2\cdot 3+9=13{,}5$.
+Las dos soluciones salen de una sola tabla de $\EjVDosMonFilas\times \EjVDosMonColumnas$ (columnas $\EjVDosMonColExacto$ y $\EjVDosMonColVoraz$). El voraz pierde $\EjVDosMonPerdida$ unidades de duración; con $\rho_{\max}=\EjVDosMonRho$, $\Delta=\EjVDosMonDelta$ y $d_{\max}=\EjVDosMonDmax$ la cota del Teorema~\ref{teo:v2-cota} es $\EjVDosMonRho\cdot \EjVDosMonDelta+\EjVDosMonDmax=\EjVDosMonCota$.
 
-\textbf{Caso de la profesora.} Con $B=100$: $a^*=26$ ($E11$, $E12$, $E13$, $E14$) deja $74$ para acelerar y la duración baja de $501$ a $445$. El voraz paga $a_g=27$ ($E01$, $E16$, $E06$, $E13$), le quedan $73$ y termina en $446$. La tabla es de $21\times 75$, la pérdida es $1$ y la cota es $4/5\cdot 1+13=13{,}8$.
+\textbf{Caso de la profesora.} Con $B=\EjVDosProfeB$: $a^*=\EjVDosProfeAEstrella$ ($\EjVDosProfeAuditExacto$) deja $\EjVDosProfePresExacto$ para acelerar y la duración baja de $\EjVDosProfeDurSin$ a $\EjVDosProfeDurExacto$. El voraz paga $a_g=\EjVDosProfeAg$ ($\EjVDosProfeAuditVoraz$), le quedan $\EjVDosProfePresVoraz$ y termina en $\EjVDosProfeDurVoraz$. La tabla es de $\EjVDosProfeFilas\times \EjVDosProfeColumnas$, la pérdida es $\EjVDosProfePerdida$ y la cota es $\EjVDosProfeRho\cdot \EjVDosProfeDelta+\EjVDosProfeDmax=\EjVDosProfeCota$.
 
 \subsection{Implementación y verificación}
 

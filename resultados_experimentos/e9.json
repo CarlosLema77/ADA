@@ -1,0 +1,103 @@
+{
+  "experimento": "e9",
+  "titulo": "Variante 2: tiempo contra n y contra el presupuesto",
+  "ajustes": {
+    "contra_n_total": {
+      "pendiente": 1.26521,
+      "constante": 1.70928e-05,
+      "r2": 0.990058,
+      "puntos": 6,
+      "pendiente_esperada": "≥ 1 (la cobertura exacta crece con los nodos)",
+      "pendiente_ultimos_3": 1.53641
+    },
+    "contra_n_dp": {
+      "pendiente": 0.956965,
+      "constante": 1.89469e-05,
+      "r2": 0.996869,
+      "puntos": 6,
+      "pendiente_esperada": 1,
+      "pendiente_ultimos_3": 1.04104
+    },
+    "contra_n_voraz": {
+      "pendiente": 0.987827,
+      "constante": 2.04264e-05,
+      "r2": 0.994334,
+      "puntos": 6,
+      "pendiente_esperada": 1,
+      "pendiente_ultimos_3": 1.02906
+    },
+    "contra_n_cobertura": {
+      "pendiente": 1.46312,
+      "constante": 2.74672e-06,
+      "r2": 0.986592,
+      "puntos": 6,
+      "pendiente_esperada": "depende de los nodos",
+      "pendiente_ultimos_3": 1.75972
+    },
+    "contra_holgura_total": {
+      "pendiente": 0.507932,
+      "constante": 0.00247044,
+      "r2": 0.879985,
+      "puntos": 8,
+      "pendiente_esperada": "sube hacia 1 (la tabla domina)",
+      "pendiente_ultimos_3": 0.984547
+    },
+    "contra_holgura_dp": {
+      "pendiente": 1.14537,
+      "constante": 1.31323e-05,
+      "r2": 0.999381,
+      "puntos": 8,
+      "pendiente_esperada": 1,
+      "pendiente_ultimos_3": 1.15676
+    },
+    "contra_holgura_voraz": {
+      "pendiente": 0.020324,
+      "constante": 0.00617568,
+      "r2": 0.231209,
+      "puntos": 8,
+      "pendiente_esperada": 0,
+      "pendiente_ultimos_3": 0.116585
+    },
+    "contra_holgura_cobertura": {
+      "pendiente": -0.000139272,
+      "constante": 0.0168777,
+      "r2": 8.27388e-07,
+      "puntos": 8,
+      "pendiente_esperada": 0,
+      "pendiente_ultimos_3": 0.218004
+    },
+    "dp_contra_celdas": {
+      "pendiente": 1.09903,
+      "constante": 2.34544e-08,
+      "r2": 0.99271,
+      "puntos": 14,
+      "pendiente_esperada": 1
+    },
+    "todas_probadas": true
+  },
+  "notas": [
+    "Cadenas de sinteticas.cadena_con_cobertura con r = 12 y d ≤ 4; B = a* + holgura.",
+    "T(n) = T_cobertura + T_voraz + Θ(n·(B − a*)) de la tabla (una sola, para las dos soluciones). Con r fijo el voraz es lineal en n; la tabla es lineal en n y en B − a*; la cobertura exacta depende de los nodos.",
+    "dp_contra_celdas debe tener pendiente 1: el tiempo de la tabla es proporcional a (n + 1)(B − a* + 1)."
+  ],
+  "archivos": [
+    "e9.csv",
+    "e9_contra_n.pdf",
+    "e9_contra_n.png",
+    "e9_contra_holgura.pdf",
+    "e9_contra_holgura.png",
+    "e9.json"
+  ],
+  "metadatos": {
+    "version": "entrega1-1.1",
+    "python": "3.12.9",
+    "implementacion": "CPython",
+    "sistema": "Windows 11",
+    "procesador": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+    "configuracion": {
+      "rapido": false,
+      "repeticiones": 15,
+      "semilla": 2026
+    }
+  }
+}
