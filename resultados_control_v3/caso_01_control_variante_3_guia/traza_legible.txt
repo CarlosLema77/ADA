@@ -1,0 +1,38 @@
+CASO control_variante_3_guia  (versión entrega1-1.1)
+n = 4 etapas, r = 1 categorías, B = 4, aristas del flujo = 4
+
+== PARTE 1: aceleración ==
+método: ramificacion_y_acotamiento
+candidatas=2  nodos explorados=3  podas por cota=2  duración inicial (voraz)=35
+  mejora en el nodo 2: duración 28 con costo 4
+etapas aceleradas: ['C']
+costo usado = 4 de B = 4; duración 39 -> 28  (ahorro 11); óptimo probado: True
+
+== PARTE 2: cobertura de auditoría ==
+método: voraz de mayor ganancia (desempate: gana el candidato que aparece primero en la entrada)
+  vuelta 1: elige A (ganancia 1), cubre nuevas ['R1']; cubiertas 1/1, faltan 0
+interacciones elegidas: ['A']  (tamaño 1)
+
+== VARIANTE 1: cobertura de auditoría con costos a_j ==
+voraz: menor costo por categoría nueva (desempate: gana el candidato que aparece primero en la entrada)
+  vuelta 1: elige A (costo 1, ganancia 1, costo por categoría 1); acumulado 1, cubiertas 1/1
+voraz: ['A']  costo 1
+exacto: nodos explorados=1  podas por cota=1  candidatos tras dominancia=1  costo inicial (voraz)=1
+exacto: ['A']  costo 1; óptimo probado: True
+voraz / exacto = 1.0  (cota H(d) = 1.0, d = 1)
+
+== VARIANTE 2: un solo presupuesto para auditar y acelerar ==
+NO APLICA: el caso no trae parametros.presupuesto_conjunto_aceleracion_y_auditoria
+
+== VARIANTE 3: aceleración en un flujo con rutas paralelas ==
+duración sin acelerar: 39, B = 4
+exacto: programacion_dinamica_por_ramas
+  forma: inicio ['A'] -> ramas [['B'], []] -> fin ['C', 'D']
+  presupuesto: serie 4, ramas [0, 0]
+  acelera ['C']  costo 4; duración 28; ruta crítica ['A', 'B', 'C', 'D']
+enumeración (código Gray): acelera ['C']  costo 4; duración 28
+heurística de la ruta crítica (mayor d/c; empate: mayor d, luego menor índice; ruta lexicográfica):
+  paso 1: duración 39, ruta ['A', 'B', 'C', 'D'], elige B (costo acumulado 1)
+  paso 2: duración 35, ruta ['A', 'B', 'C', 'D'], elige nada (ninguna etapa de la ruta cabe) (costo acumulado 1)
+  acelera ['B']  costo 1; duración 35
+heurística - exacto = 7
