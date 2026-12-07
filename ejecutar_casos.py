@@ -182,6 +182,12 @@ def _texto_variante2(salida, traza):
         cota = comp["cota_perdida"]
         L.append(f"cota: rho_max * delta + d_max = {cota['rho_max']} * {cota['delta']} + {cota['d_max']} = "
                  f"{cota['valor']} (se cumple: {cota['se_cumple']})")
+    for regla in salida.get("reglas", []):
+        L.append(f"REGLA {regla['numero']}: {regla['descripcion']}")
+        L.append(f"  audita {regla['auditoria']} (costo {regla['costo_auditoria']}); acelera "
+                 f"{regla['etapas_aceleradas']} (costo {regla['costo_aceleracion']}); duración {regla['duracion_final']}")
+        for linea in regla.get("detalle", []):
+            L.append(f"  {linea}")
     return L
 
 
@@ -471,7 +477,8 @@ def _resumen_v2(salida):
     voraz = salida["voraz"]["duracion_final"] if salida["voraz"]["factible"] else "no alcanza"
     if salida["exacto"].get("ejecutado") is False:
         return f"voraz {voraz}, exacto no se hizo (cobertura exacta sin terminar)"
-    return f"voraz {voraz}, exacto {salida['exacto']['duracion_final']}"
+    extra = "".join(f", regla {r['numero']} {r['duracion_final']}" for r in salida.get("reglas", []))
+    return f"voraz {voraz}, exacto {salida['exacto']['duracion_final']}{extra}"
 
 
 def _fila_v3(salida, tiempos):

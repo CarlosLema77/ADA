@@ -15,6 +15,7 @@ from dataclasses import replace
 from fractions import Fraction
 
 from . import aceleracion, ponderada
+from .dag import duracion_con_aceleracion
 from .auditoria import construir_candidatos
 from .errores import InstanciaInfactible
 from .grafo import es_cadena
@@ -159,12 +160,132 @@ def resolver(inst, limite_nodos=ponderada.LIMITE_NODOS_POR_DEFECTO):
             "cota_perdida": _resumen_cota(inst, a_g - a_estrella, perdida) if ambos and tabla else None,
         },
     }
+    salida["reglas"] = [r for r in (regla1_busqueda_local(inst, conjuntos, costos, voraz),
+                                     regla2_dos_costos(exacto, voraz),
+                                     regla3_dos_mitades(inst, exacto)) if r]
     traza = {
         "cobertura_exacta": traza_cobertura,
         "voraz_ponderado": traza_voraz,
         "una_sola_tabla": None if tabla is None else _traza_tabla(tabla, a_estrella, a_g, B),
     }
     return salida, traza
+
+
+def regla1_busqueda_local(inst, conjuntos, costos, plan):
+    """Regla 1: sobre el plan armado se prueba cambiar una etapa acelerada por otra, o una interacción
+    auditada por otra (y con lo que se ahorra se vuelve a acelerar). Se acepta si la duración baja, todo
+    sigue cubierto y cabe en B; se repite hasta que ningún cambio mejore."""
+    if not plan.get("factible"):
+        return None
+    e, B, n = inst.etapas, inst.B_conjunto, len(inst.etapas)
+    t, c, d = [x.t for x in e], [x.c for x in e], [x.d for x in e]
+    pos = {x.id: k for k, x in enumerate(e)}
+    S = {pos[i] for i in plan["auditoria"]["interacciones"]}
+    X = {pos[i] for i in plan["aceleracion"]["etapas_aceleradas"]}
+
+    def duracion(acel):
+        return duracion_con_aceleracion(t, d, [int(k in acel) for k in range(n)], inst.sucesores).duracion
+
+    def cubre(aud):
+        return len(set().union(*(conjuntos[j] for j in aud))) == inst.r
+
+    actual, cambios = duracion(X), []
+    mejoro = True
+    while mejoro:
+        mejoro = False
+        gasto_aud = sum(costos[j] for j in S)
+        for i in sorted(X):  # una etapa acelerada por otra
+            for j in range(n):
+                nuevo = (X - {i}) | {j}
+                if j in X or gasto_aud + sum(c[k] for k in nuevo) > B:
+                    continue
+                dur = duracion(nuevo)
+                if dur < actual:
+                    cambios.append(f"acelera {e[j].id} en vez de {e[i].id}: {actual} -> {dur}")
+                    X, actual, mejoro = nuevo, dur, True
+                    break
+            if mejoro:
+                break
+        if mejoro:
+            continue
+        for p in sorted(S):  # una interacción auditada por otra; con lo que sobra se vuelve a acelerar
+            for q in range(n):
+                nuevo = (S - {p}) | {q}
+                gasto = sum(costos[k] for k in nuevo)
+                if q in S or gasto > B or not cubre(nuevo):
+                    continue
+                acel = acelerar_con(inst, B - gasto)
+                if acel["duracion_final"] < actual:
+                    que = f"quita {e[p].id}" if q in S else f"audita {e[q].id} en vez de {e[p].id}"
+                    cambios.append(f"{que} (sobra {B - gasto}): {actual} -> {acel['duracion_final']}")
+                    S, X = nuevo, {pos[k] for k in acel["etapas_aceleradas"]}
+                    actual, mejoro = acel["duracion_final"], True
+                    break
+            if mejoro:
+                break
+    return {
+        "numero": 1,
+        "descripcion": "búsqueda local sobre el plan del voraz: cambiar una etapa acelerada o una "
+                       "interacción auditada por otra mientras la duración baje",
+        "auditoria": [e[k].id for k in sorted(S)],
+        "costo_auditoria": sum(costos[k] for k in S),
+        "etapas_aceleradas": [e[k].id for k in sorted(X)],
+        "costo_aceleracion": sum(c[k] for k in X),
+        "duracion_final": actual,
+        "detalle": [f"empieza en el plan del voraz: duración {plan['duracion_final']}"]
+                   + (cambios or ["ningún cambio baja la duración"]),
+    }
+
+
+def regla2_dos_costos(exacto, voraz):
+    """Regla 2: dos costos de auditoría (a* y a_g); con lo que sobra de B se acelera en cada uno.
+    Se devuelve el de menor duración (empate: el de auditoría más barata)."""
+    planes = [p for p in (exacto, voraz) if p.get("factible")]
+    if not planes:
+        return None
+    mejor = min(planes, key=lambda p: (p["duracion_final"], p["auditoria"]["costo"]))
+    return {
+        "numero": 2,
+        "descripcion": "dos costos de auditoría (a* y a_g), se acelera con lo que sobra en cada uno y gana "
+                       "el de menor duración",
+        "auditoria": mejor["auditoria"]["interacciones"],
+        "costo_auditoria": mejor["auditoria"]["costo"],
+        "etapas_aceleradas": mejor["aceleracion"]["etapas_aceleradas"],
+        "costo_aceleracion": mejor["aceleracion"]["costo_usado"],
+        "duracion_final": mejor["duracion_final"],
+        "detalle": [f"auditoría {p['auditoria']['costo']}: sobra {p['presupuesto_aceleracion']} para acelerar, "
+                    f"duración {p['duracion_final']}" for p in planes],
+    }
+
+
+def regla3_dos_mitades(inst, plan):
+    """Regla 3: las etapas se parten en dos mitades (por el orden del flujo). Cada mitad se acelera,
+    sola, con lo que sobra de B después de auditar; se devuelve la mitad de menor duración."""
+    if not plan.get("factible"):
+        return None
+    presupuesto = plan["presupuesto_aceleracion"]
+    n = len(inst.orden)
+    mitades = [inst.orden[: n // 2], inst.orden[n // 2:]]
+    resultados = []
+    for numero, mitad in enumerate(mitades, start=1):
+        dentro = set(mitad)
+        # las etapas de la otra mitad cuestan más que el presupuesto: nunca se aceleran
+        etapas = [e if k in dentro else replace(e, c=presupuesto + 1) for k, e in enumerate(inst.etapas)]
+        acel = acelerar_con(replace(inst, etapas=etapas), presupuesto)
+        resultados.append((acel["duracion_final"], numero, mitad, acel))
+    duracion, numero, mitad, acel = min(resultados, key=lambda r: (r[0], r[1]))
+    return {
+        "numero": 3,
+        "descripcion": "las etapas se parten en dos mitades; cada una se acelera con lo que sobra después de "
+                       "auditar y gana la de menor duración",
+        "auditoria": plan["auditoria"]["interacciones"],
+        "costo_auditoria": plan["auditoria"]["costo"],
+        "etapas_aceleradas": acel["etapas_aceleradas"],
+        "costo_aceleracion": acel["costo_usado"],
+        "duracion_final": duracion,
+        "detalle": [f"mitad {k} ({[inst.etapas[i].id for i in m]}): acelera {a['etapas_aceleradas']}, "
+                    f"duración {d}" for d, k, m, a in resultados] + [f"gana la mitad {numero}"],
+    }
 
 
 def _solo_voraz(inst, ids, elegidos_voraz, a_g, cadena, cobertura, limite_nodos):

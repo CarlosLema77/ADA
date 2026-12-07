@@ -1,0 +1,49 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.12.9",
+  "caso": "entrada_G3_mochila_20_nodos",
+  "archivo": "entrada_G3_mochila_20_nodos.json",
+  "nota": "tiempo del algoritmo solo (sin leer el archivo ni escribir resultados), mediana de varias repeticiones",
+  "parte1": {
+    "repeticiones": 7,
+    "mediana_ms": 0.1102,
+    "minimo_ms": 0.107,
+    "maximo_ms": 0.127
+  },
+  "parte2": {
+    "repeticiones": 7,
+    "mediana_ms": 0.029,
+    "minimo_ms": 0.0278,
+    "maximo_ms": 0.036
+  },
+  "variante1_voraz": {
+    "repeticiones": 7,
+    "mediana_ms": 0.0529,
+    "minimo_ms": 0.0502,
+    "maximo_ms": 0.0718
+  },
+  "variante1_exacto": {
+    "repeticiones": 7,
+    "mediana_ms": 0.7434,
+    "minimo_ms": 0.7333,
+    "maximo_ms": 0.7666
+  },
+  "variante2": {
+    "repeticiones": 7,
+    "mediana_ms": 3.098,
+    "minimo_ms": 3.0459,
+    "maximo_ms": 3.2987
+  },
+  "variante3_exacto": {
+    "repeticiones": 7,
+    "mediana_ms": 0.4344,
+    "minimo_ms": 0.4037,
+    "maximo_ms": 0.4829
+  },
+  "variante3_heuristica": {
+    "repeticiones": 7,
+    "mediana_ms": 0.304,
+    "minimo_ms": 0.296,
+    "maximo_ms": 0.4477
+  }
+}
