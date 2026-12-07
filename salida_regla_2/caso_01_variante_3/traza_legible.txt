@@ -1,0 +1,68 @@
+CASO variante_3  (versión entrega2-1.0)
+n = 50 etapas, r = 1 categorías, B = 110, aristas del flujo = 51
+
+== PARTE 1: aceleración ==
+método: ramificacion_y_acotamiento
+candidatas=50  nodos explorados=189077  podas por cota=94402  duración inicial (voraz)=369
+  mejora en el nodo 562: duración 368 con costo 110
+  mejora en el nodo 586: duración 367 con costo 109
+  mejora en el nodo 744: duración 363 con costo 110
+  mejora en el nodo 813: duración 359 con costo 110
+etapas aceleradas: ['E02', 'E08', 'E11', 'E14', 'E15', 'E22', 'E23', 'E24', 'E37', 'E42', 'E44', 'E46', 'E50']
+costo usado = 110 de B = 110; duración 442 -> 359  (ahorro 83); óptimo probado: True
+
+== PARTE 2: cobertura de auditoría ==
+método: voraz de mayor ganancia (desempate: gana el candidato que aparece primero en la entrada)
+  vuelta 1: elige E01 (ganancia 1), cubre nuevas ['R1']; cubiertas 1/1, faltan 0
+interacciones elegidas: ['E01']  (tamaño 1)
+
+== VARIANTE 1: cobertura de auditoría con costos a_j ==
+voraz: menor costo por categoría nueva (desempate: gana el candidato que aparece primero en la entrada)
+  vuelta 1: elige E01 (costo 1, ganancia 1, costo por categoría 1); acumulado 1, cubiertas 1/1
+voraz: ['E01']  costo 1
+exacto: nodos explorados=1  podas por cota=1  candidatos tras dominancia=1  costo inicial (voraz)=1
+exacto: ['E01']  costo 1; óptimo probado: True
+voraz / exacto = 1.0  (cota H(d) = 1.0, d = 1)
+
+== VARIANTE 2: un solo presupuesto para auditar y acelerar ==
+NO APLICA: el caso no trae parametros.presupuesto_conjunto_aceleracion_y_auditoria
+
+== VARIANTE 3: aceleración en un flujo con rutas paralelas ==
+duración sin acelerar: 442, B = 110
+exacto: programacion_dinamica_por_ramas
+  forma: inicio ['E01'] -> ramas [['E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16'], ['E17', 'E18', 'E19', 'E20', 'E21', 'E22', 'E23', 'E24', 'E25', 'E26', 'E27', 'E28', 'E29', 'E30', 'E31', 'E32'], ['E33', 'E34', 'E35', 'E36', 'E37', 'E38', 'E39', 'E40', 'E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49']] -> fin ['E50']
+  presupuesto: serie 6, ramas [52, 32, 20]
+  acelera ['E02', 'E08', 'E11', 'E14', 'E15', 'E22', 'E23', 'E24', 'E37', 'E42', 'E44', 'E46', 'E50']  costo 110; duración 359; ruta crítica ['E01', 'E33', 'E34', 'E35', 'E36', 'E37', 'E38', 'E39', 'E40', 'E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49', 'E50']
+heurística de la ruta crítica (mayor d/c; empate: mayor d, luego menor índice; ruta lexicográfica):
+  paso 1: duración 442, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E50'], elige E02 (plan 1: duración 442) (costo acumulado 7)
+  paso 2: duración 442, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E50'], elige E14 (plan 2: duración 442) (costo acumulado 7)
+  paso 3: duración 442, ruta ['E01', 'E17', 'E18', 'E19', 'E20', 'E21', 'E22', 'E23', 'E24', 'E25', 'E26', 'E27', 'E28', 'E29', 'E30', 'E31', 'E32', 'E50'], elige E24 (plan 1: duración 442) (costo acumulado 14)
+  paso 4: duración 442, ruta ['E01', 'E17', 'E18', 'E19', 'E20', 'E21', 'E22', 'E23', 'E24', 'E25', 'E26', 'E27', 'E28', 'E29', 'E30', 'E31', 'E32', 'E50'], elige E24 (plan 2: duración 442) (costo acumulado 14)
+  paso 5: duración 431, ruta ['E01', 'E33', 'E34', 'E35', 'E36', 'E37', 'E38', 'E39', 'E40', 'E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49', 'E50'], elige E37 (plan 1: duración 431) (costo acumulado 17)
+  paso 6: duración 431, ruta ['E01', 'E33', 'E34', 'E35', 'E36', 'E37', 'E38', 'E39', 'E40', 'E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49', 'E50'], elige E37 (plan 2: duración 431) (costo acumulado 17)
+  paso 7: duración 422, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E50'], elige E50 (plan 1: duración 422) (costo acumulado 23)
+  paso 8: duración 422, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E50'], elige E50 (plan 2: duración 422) (costo acumulado 23)
+  paso 9: duración 417, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E50'], elige E14 (plan 1: duración 417) (costo acumulado 30)
+  paso 10: duración 417, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E50'], elige E11 (plan 2: duración 417) (costo acumulado 37)
+  paso 11: duración 411, ruta ['E01', 'E33', 'E34', 'E35', 'E36', 'E37', 'E38', 'E39', 'E40', 'E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49', 'E50'], elige E46 (plan 1: duración 411) (costo acumulado 34)
+  paso 12: duración 411, ruta ['E01', 'E33', 'E34', 'E35', 'E36', 'E37', 'E38', 'E39', 'E40', 'E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49', 'E50'], elige E44 (plan 2: duración 411) (costo acumulado 36)
+  paso 13: duración 411, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E50'], elige E08 (plan 1: duración 411) (costo acumulado 47)
+  paso 14: duración 411, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E50'], elige E11 (plan 2: duración 411) (costo acumulado 48)
+  paso 15: duración 396, ruta ['E01', 'E17', 'E18', 'E19', 'E20', 'E21', 'E22', 'E23', 'E24', 'E25', 'E26', 'E27', 'E28', 'E29', 'E30', 'E31', 'E32', 'E50'], elige E23 (plan 1: duración 396) (costo acumulado 59)
+  paso 16: duración 396, ruta ['E01', 'E17', 'E18', 'E19', 'E20', 'E21', 'E22', 'E23', 'E24', 'E25', 'E26', 'E27', 'E28', 'E29', 'E30', 'E31', 'E32', 'E50'], elige E23 (plan 2: duración 396) (costo acumulado 60)
+  paso 17: duración 391, ruta ['E01', 'E33', 'E34', 'E35', 'E36', 'E37', 'E38', 'E39', 'E40', 'E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49', 'E50'], elige E44 (plan 1: duración 391) (costo acumulado 66)
+  paso 18: duración 391, ruta ['E01', 'E33', 'E34', 'E35', 'E36', 'E37', 'E38', 'E39', 'E40', 'E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49', 'E50'], elige E42 (plan 2: duración 391) (costo acumulado 67)
+  paso 19: duración 382, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E50'], elige E15 (plan 1: duración 382) (costo acumulado 77)
+  paso 20: duración 382, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E50'], elige E15 (plan 2: duración 382) (costo acumulado 78)
+  paso 21: duración 377, ruta ['E01', 'E17', 'E18', 'E19', 'E20', 'E21', 'E22', 'E23', 'E24', 'E25', 'E26', 'E27', 'E28', 'E29', 'E30', 'E31', 'E32', 'E50'], elige E29 (plan 1: duración 377) (costo acumulado 81)
+  paso 22: duración 377, ruta ['E01', 'E17', 'E18', 'E19', 'E20', 'E21', 'E22', 'E23', 'E24', 'E25', 'E26', 'E27', 'E28', 'E29', 'E30', 'E31', 'E32', 'E50'], elige E22 (plan 2: duración 377) (costo acumulado 90)
+  paso 23: duración 376, ruta ['E01', 'E33', 'E34', 'E35', 'E36', 'E37', 'E38', 'E39', 'E40', 'E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49', 'E50'], elige E42 (plan 1: duración 376) (costo acumulado 88)
+  paso 24: duración 376, ruta ['E01', 'E33', 'E34', 'E35', 'E36', 'E37', 'E38', 'E39', 'E40', 'E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49', 'E50'], elige E49 (plan 2: duración 376) (costo acumulado 89)
+  paso 25: duración 374, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E50'], elige E12 (plan 1: duración 374) (costo acumulado 94)
+  paso 26: duración 374, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E50'], elige E12 (plan 2: duración 374) (costo acumulado 95)
+  paso 27: duración 368, ruta ['E01', 'E17', 'E18', 'E19', 'E20', 'E21', 'E22', 'E23', 'E24', 'E25', 'E26', 'E27', 'E28', 'E29', 'E30', 'E31', 'E32', 'E50'], elige E30 (plan 1: duración 368) (costo acumulado 106)
+  paso 28: duración 368, ruta ['E01', 'E17', 'E18', 'E19', 'E20', 'E21', 'E22', 'E23', 'E24', 'E25', 'E26', 'E27', 'E28', 'E29', 'E30', 'E31', 'E32', 'E50'], elige E22 (plan 2: duración 368) (costo acumulado 107)
+  paso 29: duración 364, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E50'], elige E04 (plan 1: duración 364) (costo acumulado 109)
+  paso 30: duración 364, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E50'], elige E04 (plan 2: duración 364) (costo acumulado 110)
+  acelera ['E02', 'E04', 'E11', 'E12', 'E14', 'E15', 'E23', 'E24', 'E29', 'E30', 'E37', 'E42', 'E44', 'E46', 'E50']  costo 109; duración 364
+heurística - exacto = 5
