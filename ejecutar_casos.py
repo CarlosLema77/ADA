@@ -202,9 +202,14 @@ def _texto_variante3(salida, traza):
     else:
         L.append(f"  acelera {ex['etapas_aceleradas']}  costo {ex['costo_usado']}; duración {ex['duracion_final']}; "
                  f"ruta crítica {ex['ruta_critica']}")
-    L.append("heurística de la ruta crítica:")
+    if "enumeracion" in salida:
+        en = salida["enumeracion"]
+        L.append(f"enumeración (código Gray): acelera {en['etapas_aceleradas']}  costo {en['costo_usado']}; "
+                 f"duración {en['duracion_final']}")
+    L.append("heurística de la ruta crítica (mayor d/c; empate: mayor d, luego menor índice; ruta lexicográfica):")
     for p in traza["heuristica"]["pasos"]:
-        L.append(f"  paso {p['paso']}: duración {p['duracion']}, ruta {p['ruta_critica']}, elige {p['elegida']} "
+        elige = p["elegida"] if p["elegida"] is not None else "nada (ninguna etapa de la ruta cabe)"
+        L.append(f"  paso {p['paso']}: duración {p['duracion']}, ruta {p['ruta_critica']}, elige {elige} "
                  f"(costo acumulado {p['costo_acumulado']})")
     L.append(f"  acelera {h['etapas_aceleradas']}  costo {h['costo_usado']}; duración {h['duracion_final']}")
     if ex["ejecutado"]:

@@ -188,3 +188,55 @@ def test_reconoce_todas_las_formas_al_azar():
     for _ in range(300):
         sucesores, forma = armar_ramas(*ramas_al_azar(rng))
         assert dag.ramas_sin_cruce(sucesores) == forma
+
+
+# ==================================================================================================
+# Ruta crítica lexicográficamente menor (regla de la guía)
+# ==================================================================================================
+def _rutas_completas(sucesores):
+    """Todas las rutas de una fuente a un sumidero (fuerza bruta, grafos chicos)."""
+    n = len(sucesores)
+    con_pred = {s for u in range(n) for s in sucesores[u]}
+    rutas = []
+
+    def seguir(ruta):
+        if not sucesores[ruta[-1]]:
+            rutas.append(ruta)
+        for s in sucesores[ruta[-1]]:
+            seguir(ruta + [s])
+
+    for v in range(n):
+        if v not in con_pred:
+            seguir([v])
+    return rutas
+
+
+def _lexicografica(pesos, sucesores):
+    r = dag.ruta_mas_larga(pesos, sucesores)
+    return dag.ruta_critica_lexicografica(pesos, sucesores, r.orden)
+
+
+def test_dos_rutas_criticas_gana_la_lexicografica():
+    # 0 -> 1 -> 3 y 0 -> 2 -> 3, las dos de 7: gana [0, 1, 3]
+    assert _lexicografica([1, 5, 5, 1], [[2, 1], [3], [3], []]) == [0, 1, 3]
+
+
+def test_la_ruta_va_de_una_fuente_a_un_sumidero_aunque_haya_pesos_cero():
+    # 0 (peso 0) -> 1 -> 2 (peso 0): la ruta completa es [0, 1, 2]
+    assert _lexicografica([0, 4, 0], [[1], [2], []]) == [0, 1, 2]
+
+
+def test_fuentes_empatadas_gana_la_de_menor_indice():
+    assert _lexicografica([3, 3, 1], [[2], [2], []]) == [0, 2]
+
+
+def test_lexicografica_contra_fuerza_bruta():
+    rng = random.Random(77)
+    for _ in range(400):
+        ids, t, _, d, _, aristas = dag_aleatorio(rng, n_max=8)
+        sucesores = dag.listas_de_adyacencia(ids, aristas)
+        pesos = [rng.choice([t[i], t[i] - d[i], 0, 2]) for i in range(len(ids))]  # muchos empates
+        rutas = _rutas_completas(sucesores)
+        mejor = max(sum(pesos[i] for i in ruta) for ruta in rutas)
+        esperada = min(ruta for ruta in rutas if sum(pesos[i] for i in ruta) == mejor)
+        assert _lexicografica(pesos, sucesores) == esperada, (pesos, sucesores)

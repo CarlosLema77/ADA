@@ -9,7 +9,7 @@ Las herramientas de grafo (ruta más larga, forma de ramas) están en dag.py.
 from dataclasses import dataclass, field
 
 from .aceleracion import dp_cadena
-from .dag import duracion_con_aceleracion, ramas_sin_cruce, ruta_mas_larga
+from .dag import duracion_con_aceleracion, ramas_sin_cruce, ruta_critica_lexicografica, ruta_mas_larga
 
 LIMITE_CANDIDATAS_EXACTO = 20  # 2^20 ≈ 1 millón de subconjuntos
 LIMITE_PARES_RAMAS = 5_000_000  # tope de k·B² para la DP por ramas
@@ -46,7 +46,9 @@ def exacto_enumeracion(t, c, d, B, sucesores, ids=None, limite_candidatas=LIMITE
     """Mínima duración con costo <= B, probando los 2^k subconjuntos de candidatas. O(2^k · (n + m)).
 
     Gray: entre un subconjunto y el siguiente cambia una sola etapa, así costo y pesos se
-    actualizan en O(1). Empates: menor costo y, después, el primero encontrado.
+    actualizan en O(1). Empate en duración: la menor máscara de bits (Σ 2^i), que es la regla de
+    la mochila de la Parte 1 (si se puede no usar la etapa de índice más alto, no se usa); así, en
+    una cadena, el subconjunto coincide con el de la mochila. Ruta crítica: la lexicográficamente menor.
     """
     n = len(t)
     candidatas = [i for i in range(n) if d[i] > 0 and c[i] <= B]
@@ -68,10 +70,12 @@ def exacto_enumeracion(t, c, d, B, sucesores, ids=None, limite_candidatas=LIMITE
     operaciones = normal.operaciones["etapas_procesadas"] + normal.operaciones["aristas_relajadas"]
     mejor = normal
     mejor_x, mejor_costo = x[:], 0
+    mascara, mejor_mascara = 0, 0
     factibles = 1  # el vacío
 
     for bit in orden_gray(k):
         i = candidatas[bit]
+        mascara ^= 1 << i
         if x[i]:
             x[i] = 0
             pesos[i] += d[i]
@@ -85,8 +89,8 @@ def exacto_enumeracion(t, c, d, B, sucesores, ids=None, limite_candidatas=LIMITE
         factibles += 1
         r = ruta_mas_larga(pesos, sucesores, ids)
         operaciones += r.operaciones["etapas_procesadas"] + r.operaciones["aristas_relajadas"]
-        if r.duracion < mejor.duracion or (r.duracion == mejor.duracion and costo < mejor_costo):
-            mejor, mejor_x, mejor_costo = r, x[:], costo
+        if r.duracion < mejor.duracion or (r.duracion == mejor.duracion and mascara < mejor_mascara):
+            mejor, mejor_x, mejor_costo, mejor_mascara = r, x[:], costo, mascara
 
     return SolucionExacta(
         ejecutado=True,
@@ -95,7 +99,7 @@ def exacto_enumeracion(t, c, d, B, sucesores, ids=None, limite_candidatas=LIMITE
         costo=mejor_costo,
         duracion_sin_acelerar=normal.duracion,
         duracion=mejor.duracion,
-        ruta_critica=mejor.ruta,
+        ruta_critica=_ruta_lexicografica(t, d, mejor_x, sucesores, mejor.orden),
         subconjuntos_revisados=1 << k,
         subconjuntos_factibles=factibles,
         operaciones=operaciones,
@@ -116,11 +120,25 @@ class SolucionHeuristica:
     operaciones: int  # suma de (n + m) de cada ruta calculada
 
 
+def _ruta_lexicografica(t, d, x, sucesores, orden):
+    return ruta_critica_lexicografica([t[i] - d[i] * x[i] for i in range(len(t))], sucesores, orden)
+
+
+def _es_mejor(i, j, c, d):
+    """Regla de la guía: mayor d/c (productos cruzados, sin decimales); empate: mayor d; luego menor índice."""
+    izquierda, derecha = d[i] * c[j], d[j] * c[i]
+    if izquierda != derecha:
+        return izquierda > derecha
+    if d[i] != d[j]:
+        return d[i] > d[j]
+    return i < j
+
+
 def heuristica_ruta_critica(t, c, d, B, sucesores, ids=None):
-    """En cada vuelta: calcula la ruta crítica y acelera, de sus etapas que aún caben en B, la de mayor
-    d_i / c_i (comparando d_i·c_j > d_j·c_i, sin decimales; empate: la primera de la ruta).
-    Para cuando ninguna etapa de la ruta crítica cabe. A lo sumo n vueltas de Θ(n + m): O(n·(n + m)).
-    No siempre es óptima (ver casos propios 12 y 14).
+    """En cada vuelta: toma la ruta crítica (si hay varias, la lexicográficamente menor) y acelera, de
+    sus etapas que aún caben en B, la de mayor d_i / c_i; empate: mayor d_i; luego menor índice.
+    Para cuando ninguna etapa de la ruta crítica cabe. Cada vuelta hace dos recorridos Θ(n + m) (ida
+    y vuelta) y hay a lo sumo n + 1 vueltas: O(n·(n + m)). No siempre es óptima (casos propios 12 y 14).
     """
     nombres = ids if ids is not None else list(range(len(t)))
     x = [0] * len(t)
@@ -129,20 +147,22 @@ def heuristica_ruta_critica(t, c, d, B, sucesores, ids=None):
     operaciones = 0
     duracion_normal = None
     while True:
-        r = duracion_con_aceleracion(t, d, x, sucesores, ids)
-        operaciones += r.operaciones["etapas_procesadas"] + r.operaciones["aristas_relajadas"]
+        pesos = [t[i] - d[i] * x[i] for i in range(len(t))]
+        r = ruta_mas_larga(pesos, sucesores, ids)
+        ruta = ruta_critica_lexicografica(pesos, sucesores, r.orden)
+        operaciones += 2 * (r.operaciones["etapas_procesadas"] + r.operaciones["aristas_relajadas"])
         if duracion_normal is None:
             duracion_normal = r.duracion
-        opciones = [i for i in r.ruta if not x[i] and d[i] > 0 and costo + c[i] <= B]
+        opciones = [i for i in ruta if not x[i] and d[i] > 0 and costo + c[i] <= B]
         elegida = None
         for i in opciones:
-            if elegida is None or d[i] * c[elegida] > d[elegida] * c[i]:
+            if elegida is None or _es_mejor(i, elegida, c, d):
                 elegida = i
         pasos.append(
             {
                 "paso": len(pasos) + 1,
                 "duracion": r.duracion,
-                "ruta_critica": [nombres[i] for i in r.ruta],
+                "ruta_critica": [nombres[i] for i in ruta],
                 "opciones": [{"etapa": nombres[i], "d": d[i], "c": c[i]} for i in opciones],
                 "elegida": None if elegida is None else nombres[elegida],
                 "costo_acumulado": costo + (0 if elegida is None else c[elegida]),
@@ -153,7 +173,7 @@ def heuristica_ruta_critica(t, c, d, B, sucesores, ids=None):
         x[elegida] = 1
         costo += c[elegida]
 
-    return SolucionHeuristica(x, costo, duracion_normal, r.duracion, r.ruta, pasos, operaciones)
+    return SolucionHeuristica(x, costo, duracion_normal, r.duracion, ruta, pasos, operaciones)
 
 
 # --------------------------------------------------------------------------------------------------
@@ -228,7 +248,8 @@ def exacto_ramas(t, c, d, B, sucesores, ids=None):
 
     fila_serie = ultima_fila(serie)
     largo_serie = sum(t[i] for i in serie)
-    b_serie = min(range(B + 1), key=lambda b: (largo_serie - fila_serie[b] + H[B - b], b))
+    # empate: el mayor b para la serie; en una cadena es b = B y sale la misma solución que la Parte 1
+    b_serie = min(range(B + 1), key=lambda b: (largo_serie - fila_serie[b] + H[B - b], -b))
     optimo = largo_serie - fila_serie[b_serie] + H[B - b_serie]
 
     # reconstrucción: cuánto recibe cada rama y qué acelera cada parte
@@ -257,7 +278,7 @@ def exacto_ramas(t, c, d, B, sucesores, ids=None):
         costo=sum(c[i] for i in range(len(t)) if x[i]),
         duracion_sin_acelerar=ruta_mas_larga(t, sucesores, ids).duracion,
         duracion=optimo,
-        ruta_critica=final.ruta,
+        ruta_critica=_ruta_lexicografica(t, d, x, sucesores, final.orden),
         forma={
             "inicio": [nombres[i] for i in forma["inicio"]],
             "ramas": [[nombres[i] for i in rama] for rama in ramas],
@@ -326,6 +347,11 @@ def resolver(inst):
             "heuristica_es_optima": h.duracion == ex.duracion if ejecutado else None,
         },
     }
+    if metodo == METODO_RAMAS:  # la guía pide también la enumeración: se corre si es practicable
+        enum = exacto_enumeracion(*_datos(inst))
+        if enum.ejecutado:
+            salida["enumeracion"] = resumen(METODO_GRAY, enum)
+            salida["comparacion"]["enumeracion_misma_duracion"] = enum.duracion == ex.duracion
     if metodo == METODO_RAMAS:
         traza_exacto = {
             "forma": ex.forma,

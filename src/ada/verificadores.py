@@ -340,6 +340,17 @@ def verificar_variante3(ruta_json, salida, exhaustivo_hasta=16):
         chequeos["heuristica"]["duracion_final_recalculada"] >= chequeos["exacto"]["duracion_final_recalculada"]
     )
     ok = ok and chequeos["heuristica_no_mejora_al_exacto"]
+    if "enumeracion" in salida:  # la enumeración de respaldo debe dar la misma duración que el exacto
+        enum = salida["enumeracion"]
+        acel = enum["etapas_aceleradas"]
+        validos = all(a in t for a in acel) and len(set(acel)) == len(acel)
+        duracion = _duracion(ids, t, aristas, {i: t[i] - (d[i] if i in acel else 0) for i in ids}) if validos else None
+        chequeos["enumeracion"] = {
+            "respeta_presupuesto": validos and sum(c[a] for a in acel) <= B,
+            "duracion_final_recalculada": duracion,
+            "misma_duracion_que_el_exacto": duracion == chequeos["exacto"]["duracion_final_recalculada"],
+        }
+        ok = ok and all(chequeos["enumeracion"][k] for k in ("respeta_presupuesto", "misma_duracion_que_el_exacto"))
     candidatas = [i for i in ids if d[i] > 0 and c[i] <= B]
     if len(candidatas) > exhaustivo_hasta:
         chequeos["optimalidad"] = "no verificada (demasiadas etapas candidatas para enumerar)"

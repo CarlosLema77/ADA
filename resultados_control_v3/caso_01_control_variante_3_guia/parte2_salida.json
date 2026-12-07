@@ -1,0 +1,16 @@
+{
+  "version": "entrega1-1.1",
+  "python": "3.12.9",
+  "caso": "control_variante_3_guia",
+  "archivo": "control_variante_3_guia.json",
+  "metodo": "voraz_mayor_ganancia",
+  "n_candidatos": 4,
+  "r_categorias": 1,
+  "factible": true,
+  "interacciones_elegidas": [
+    "A"
+  ],
+  "tamano": 1,
+  "d_max_categorias_por_candidato": 1,
+  "cubre_todas_las_categorias": true
+}

@@ -105,7 +105,7 @@ Ante empates se queda la de menor costo. Si $k>20$ no se corre y el programa lo 
 
 \subsection{Heurística de la ruta crítica}
 
-\textbf{Idea.} Mientras se pueda: calcular la ruta crítica y acelerar, de sus etapas que todavía caben en el presupuesto, la de mayor $d_i/c_i$ (la comparación se hace con productos cruzados, sin decimales; ante un empate gana la primera de la ruta). Cada vuelta acelera una etapa nueva, así que hay a lo sumo $n+1$ vueltas de costo $\Theta(n+m)$:
+\textbf{Idea.} Mientras se pueda: calcular la ruta crítica y acelerar, de sus etapas que todavía caben en el presupuesto, la de mayor $d_i/c_i$. Los desempates son los de la guía: ante igual razón gana la de mayor $d_i$, y si también empatan, la de menor índice; si hay varias rutas críticas se toma la lexicográficamente menor (de una etapa sin predecesores a una sin sucesores, comparando índices). La razón se compara con productos cruzados, sin decimales. La ruta lexicográfica sale de un recorrido hacia atrás con $\mathit{cola}[v]=w_v+\max\{\mathit{cola}[s]:(v,s)\in E\}$: se arranca en la fuente de menor índice con $\mathit{cola}=\Tfin$ y en cada paso se sigue el sucesor de menor índice que conserva la duración, también en $\Theta(n+m)$. Cada vuelta acelera una etapa nueva, así que hay a lo sumo $n+1$ vueltas de costo $\Theta(n+m)$:
 \[
 T(n,m)=O\bigl(n\,(n+m)\bigr).
 \]
