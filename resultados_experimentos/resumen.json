@@ -527,29 +527,29 @@
       "titulo": "Exactos de la variante 3: código Gray (exponencial) y DP por ramas (polinomial en n)",
       "ajustes": {
         "gray_contra_modelo": {
-          "pendiente": 0.965692,
-          "constante": 4.71251e-07,
-          "r2": 0.99921,
+          "pendiente": 0.941844,
+          "constante": 6.77171e-07,
+          "r2": 0.999464,
           "puntos": 12,
           "pendiente_esperada": 1,
-          "pendiente_ultimos_3": 1.05558
+          "pendiente_ultimos_3": 0.953586
         },
-        "gray_factor_por_candidata": 2.16262,
+        "gray_factor_por_candidata": 2.12145,
         "ramas_contra_B": {
-          "pendiente": 1.92222,
-          "constante": 3.40042e-07,
-          "r2": 0.999251,
+          "pendiente": 1.92501,
+          "constante": 3.2196e-07,
+          "r2": 0.998595,
           "puntos": 6,
           "pendiente_esperada": "sube hacia 2 (k·B² domina)",
-          "pendiente_ultimos_3": 2.0135
+          "pendiente_ultimos_3": 2.01565
         },
         "ramas_contra_n": {
-          "pendiente": 0.745244,
-          "constante": 4.71896e-05,
-          "r2": 0.974351,
+          "pendiente": 0.789407,
+          "constante": 3.31016e-05,
+          "r2": 0.984481,
           "puntos": 7,
           "pendiente_esperada": 1,
-          "pendiente_ultimos_3": 1.01601
+          "pendiente_ultimos_3": 0.972961
         }
       },
       "archivos": [
@@ -560,27 +560,27 @@
         "e7_ramas.png",
         "e7.json"
       ],
-      "segundos": 45.0,
+      "segundos": 44.6,
       "rapido": false
     },
     "e8": {
       "titulo": "Heurística de la ruta crítica: tiempo O(n·(n + m)) y qué tan seguido es óptima",
       "ajustes": {
         "tiempo_contra_n": {
-          "pendiente": 1.93026,
-          "constante": 1.73468e-06,
-          "r2": 0.997534,
+          "pendiente": 2.01212,
+          "constante": 9.61611e-07,
+          "r2": 0.99908,
           "puntos": 5,
           "pendiente_esperada": "cerca de 2 (las vueltas crecen con n)",
-          "pendiente_ultimos_3": 2.04978
+          "pendiente_ultimos_3": 2.08364
         },
         "tiempo_contra_operaciones": {
-          "pendiente": 0.976929,
-          "constante": 3.36131e-07,
-          "r2": 0.999593,
+          "pendiente": 1.01777,
+          "constante": 1.75189e-07,
+          "r2": 0.999989,
           "puntos": 5,
           "pendiente_esperada": 1,
-          "pendiente_ultimos_3": 1.00206
+          "pendiente_ultimos_3": 1.01712
         },
         "calidad_capas_con_cruces": {
           "instancias": 300,
@@ -610,80 +610,80 @@
         "e8_tiempo.png",
         "e8.json"
       ],
-      "segundos": 28.8,
+      "segundos": 27.8,
       "rapido": false
     },
     "e9": {
       "titulo": "Variante 2: tiempo contra n y contra el presupuesto para acelerar",
       "ajustes": {
         "contra_n_total": {
-          "pendiente": 1.26969,
-          "constante": 1.8786e-05,
-          "r2": 0.980993,
+          "pendiente": 1.26521,
+          "constante": 1.70928e-05,
+          "r2": 0.990058,
           "puntos": 6,
           "pendiente_esperada": "≥ 1 (la cobertura exacta crece con los nodos)",
-          "pendiente_ultimos_3": 1.7144
+          "pendiente_ultimos_3": 1.53641
         },
         "contra_n_dp": {
-          "pendiente": 0.855568,
-          "constante": 4.27017e-05,
-          "r2": 0.948375,
+          "pendiente": 0.956965,
+          "constante": 1.89469e-05,
+          "r2": 0.996869,
           "puntos": 6,
           "pendiente_esperada": 1,
-          "pendiente_ultimos_3": 0.802862
+          "pendiente_ultimos_3": 1.04104
         },
         "contra_n_voraz": {
-          "pendiente": 0.942073,
-          "constante": 3.11461e-05,
-          "r2": 0.982601,
+          "pendiente": 0.987827,
+          "constante": 2.04264e-05,
+          "r2": 0.994334,
           "puntos": 6,
           "pendiente_esperada": 1,
-          "pendiente_ultimos_3": 0.676341
+          "pendiente_ultimos_3": 1.02906
         },
         "contra_n_cobertura": {
-          "pendiente": 1.38601,
-          "constante": 4.66301e-06,
-          "r2": 0.992606,
+          "pendiente": 1.46312,
+          "constante": 2.74672e-06,
+          "r2": 0.986592,
           "puntos": 6,
           "pendiente_esperada": "depende de los nodos",
-          "pendiente_ultimos_3": 1.49221
+          "pendiente_ultimos_3": 1.75972
         },
         "contra_holgura_total": {
-          "pendiente": 0.475865,
-          "constante": 0.00317784,
-          "r2": 0.820024,
+          "pendiente": 0.507932,
+          "constante": 0.00247044,
+          "r2": 0.879985,
           "puntos": 8,
           "pendiente_esperada": "sube hacia 1 (la tabla domina)",
-          "pendiente_ultimos_3": 1.02746
+          "pendiente_ultimos_3": 0.984547
         },
         "contra_holgura_dp": {
-          "pendiente": 1.04155,
-          "constante": 3.00194e-05,
-          "r2": 0.99347,
+          "pendiente": 1.14537,
+          "constante": 1.31323e-05,
+          "r2": 0.999381,
           "puntos": 8,
           "pendiente_esperada": 1,
-          "pendiente_ultimos_3": 1.10004
+          "pendiente_ultimos_3": 1.15676
         },
         "contra_holgura_voraz": {
-          "pendiente": -0.0180978,
-          "constante": 0.00899249,
-          "r2": 0.0598644,
+          "pendiente": 0.020324,
+          "constante": 0.00617568,
+          "r2": 0.231209,
           "puntos": 8,
           "pendiente_esperada": 0,
-          "pendiente_ultimos_3": 0.226436
+          "pendiente_ultimos_3": 0.116585
         },
         "contra_holgura_cobertura": {
-          "pendiente": -0.0503081,
-          "constante": 0.0251262,
-          "r2": 0.0782354,
+          "pendiente": -0.000139272,
+          "constante": 0.0168777,
+          "r2": 8.27388e-07,
           "puntos": 8,
           "pendiente_esperada": 0,
-          "pendiente_ultimos_3": 0.223821
+          "pendiente_ultimos_3": 0.218004
         },
         "dp_contra_celdas": {
-          "pendiente": 1.00115,
-          "constante": 9.02654e-08,
-          "r2": 0.975781,
+          "pendiente": 1.09903,
+          "constante": 2.34544e-08,
+          "r2": 0.99271,
           "puntos": 14,
           "pendiente_esperada": 1
         },
@@ -697,7 +697,7 @@
         "e9_contra_holgura.png",
         "e9.json"
       ],
-      "segundos": 33.5,
+      "segundos": 59.9,
       "rapido": false
     }
   },

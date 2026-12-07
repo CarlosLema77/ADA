@@ -1,33 +1,20 @@
 #!/usr/bin/env python3
-"""Lee resultados/ y resultados_propios/ y escribe docs/tablas_resultados.tex, que el informe incluye.
+"""Lee los resultados y escribe docs/tablas_resultados.tex, que el informe incluye.
 
-Así los números del informe salen de los archivos de resultados y no se copian a mano.
+Partes 1 y 2 (resultados/, resultados_propios/), experimentos (resultados_experimentos/) y ejemplos de
+las variantes 2 y 3. Así los números del informe salen de los archivos de resultados y no se copian a mano.
 Uso (desde la raíz del repositorio):  python docs/generar_tablas.py
 """
 
-import json
+import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from formato_tex import cargar, lista, num, tex  # noqa: E402
+from macros_ejemplos_a import macros_ejemplos_a  # noqa: E402
+from macros_experimentos import macros_experimentos  # noqa: E402
+
 RAIZ = Path(__file__).resolve().parents[1]
-
-
-def cargar(ruta):
-    with open(ruta, encoding="utf-8") as f:
-        return json.load(f)
-
-
-def tex(texto):
-    return str(texto).replace("\\", "\\textbackslash{}").replace("_", "\\_").replace("&", "\\&").replace("%", "\\%")
-
-
-def num(x, decimales=3):
-    if isinstance(x, float):
-        return f"{x:.{decimales}f}".replace(".", "{,}")
-    return str(x)
-
-
-def lista(xs):
-    return ", ".join(xs)
 
 
 def main():
@@ -133,6 +120,10 @@ def main():
     out.append("\\newcommand{\\TablaEscalaDP}{%\n\\begin{tabular}{@{}lrrrrr@{}}\n\\toprule\n"
                "Caso & $n$ & $B$ & Celdas $(n+1)(B+1)$ & ms & ns por celda \\\\\n\\midrule\n"
                + "\n".join(filas) + "\n\\bottomrule\n\\end{tabular}}")
+
+    # ---------------------------------------------------------------- experimentos y ejemplos de A
+    out += macros_experimentos(RAIZ / "resultados_experimentos")
+    out += macros_ejemplos_a(RAIZ)
 
     destino = RAIZ / "docs" / "tablas_resultados.tex"
     destino.write_text("\n".join(out) + "\n", encoding="utf-8")

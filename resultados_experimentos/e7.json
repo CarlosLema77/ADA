@@ -3,29 +3,29 @@
   "titulo": "Exactos de la variante 3: código Gray y DP por ramas",
   "ajustes": {
     "gray_contra_modelo": {
-      "pendiente": 0.965692,
-      "constante": 4.71251e-07,
-      "r2": 0.99921,
+      "pendiente": 0.941844,
+      "constante": 6.77171e-07,
+      "r2": 0.999464,
       "puntos": 12,
       "pendiente_esperada": 1,
-      "pendiente_ultimos_3": 1.05558
+      "pendiente_ultimos_3": 0.953586
     },
-    "gray_factor_por_candidata": 2.16262,
+    "gray_factor_por_candidata": 2.12145,
     "ramas_contra_B": {
-      "pendiente": 1.92222,
-      "constante": 3.40042e-07,
-      "r2": 0.999251,
+      "pendiente": 1.92501,
+      "constante": 3.2196e-07,
+      "r2": 0.998595,
       "puntos": 6,
       "pendiente_esperada": "sube hacia 2 (k·B² domina)",
-      "pendiente_ultimos_3": 2.0135
+      "pendiente_ultimos_3": 2.01565
     },
     "ramas_contra_n": {
-      "pendiente": 0.745244,
-      "constante": 4.71896e-05,
-      "r2": 0.974351,
+      "pendiente": 0.789407,
+      "constante": 3.31016e-05,
+      "r2": 0.984481,
       "puntos": 7,
       "pendiente_esperada": 1,
-      "pendiente_ultimos_3": 1.01601
+      "pendiente_ultimos_3": 0.972961
     }
   },
   "notas": [

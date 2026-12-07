@@ -1,9 +1,9 @@
 parte,familia,n,m,semilla,vueltas,operaciones,tiempo_min_s,duracion_heuristica,duracion_exacta,razon,optima
-tiempo,capas_con_cruces,100,402,2026,49,49196,0.013177499989978969,,,,
-tiempo,capas_con_cruces,200,859,2027,90,190620,0.048601699993014336,,,,
-tiempo,capas_con_cruces,400,1775,2028,154,669900,0.15420769999036565,,,,
-tiempo,capas_con_cruces,800,3605,2029,356,3136360,0.7808793000003789,,,,
-tiempo,capas_con_cruces,1600,7263,2030,647,11468722,2.6436209000239614,,,,
+tiempo,capas_con_cruces,100,402,2026,49,49196,0.010515799978747964,,,,
+tiempo,capas_con_cruces,200,859,2027,90,190620,0.04097840000758879,,,,
+tiempo,capas_con_cruces,400,1775,2028,154,669900,0.14905670000007376,,,,
+tiempo,capas_con_cruces,800,3605,2029,356,3136360,0.7205381000239868,,,,
+tiempo,capas_con_cruces,1600,7263,2030,647,11468722,2.678109000000404,,,,
 calidad,capas_con_cruces,12,19,12026,8,496,,109,109,1.0,True
 calidad,capas_con_cruces,12,16,12027,6,336,,100,100,1.0,True
 calidad,capas_con_cruces,12,17,12028,5,290,,125,125,1.0,True
