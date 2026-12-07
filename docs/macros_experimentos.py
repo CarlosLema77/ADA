@@ -158,14 +158,14 @@ def tabla_e5(ajustes):
                      f"{num(float(h['voraz_optimo_porcentaje']), 1)} & {num(float(h['perdida_media']), 2)} & "
                      f"{h['perdida_maxima']} & {num(float(h['cota_media']), 1)} & "
                      f"{num(float(h['perdida_sobre_cota_maxima']), 2)} & {h['violaciones_de_la_cota']} \\\\")
-    encabezado = ("$B-a^*$ & No alcanza (\\%) & Voraz $=$ óptimo (\\%) & Pérdida media & Pérdida máx. & "
-                  "Cota media & Máx. pérdida/cota & Violaciones")
+    encabezado = ("$h$ & No alcanza (\\%) & Óptimo (\\%) & Pérd. media & Pérd. máx. & "
+                  "Cota media & Pérd./cota máx. & Violac.")
     return tabla("TablaEcinco", "@{}rrrrrrrr@{}", encabezado, filas)
 
 
-FAMILIAS_E8 = [("calidad_capas_con_cruces", "Capas con cruces (12 etapas)", "código Gray"),
-               ("calidad_ramas_sin_cruce", "Ramas sin cruce (3 ramas, 30 etapas)", "DP por ramas"),
-               ("calidad_cadena", "Cadena (30 etapas)", "DP por ramas")]
+FAMILIAS_E8 = [("calidad_capas_con_cruces", "Capas con cruces ($n=12$)", "código Gray"),
+               ("calidad_ramas_sin_cruce", "Ramas sin cruce ($n=30$)", "DP por ramas"),
+               ("calidad_cadena", "Cadena ($n=30$)", "DP por ramas")]
 
 
 def tabla_e8(ajustes):
@@ -176,7 +176,7 @@ def tabla_e8(ajustes):
         c = ajustes[clave]
         filas.append(f"{familia} & {exacto} & {c['instancias']} & {num(float(c['optima_porcentaje']), 1)} & "
                      f"{num(float(c['razon_media']), 3)} & {num(float(c['razon_maxima']), 3)} \\\\")
-    encabezado = "Familia & Exacto & Instancias & Heurística $=$ óptimo (\\%) & Razón media & Razón máx."
+    encabezado = "Familia & Exacto & Instancias & Óptima (\\%) & Razón media & Razón máx."
     return tabla("TablaEochoCalidad", "@{}llrrrr@{}", encabezado, filas)
 
 

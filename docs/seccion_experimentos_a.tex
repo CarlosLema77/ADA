@@ -1,0 +1,176 @@
+% =====================================================================
+% Experimentos del responsable A (e1, e2, e5-e9): Parte 1, variante 2 y variante 3.
+% Lo incluye seccion_experimentos.tex (de B) con \InputIfFileExists, después de e0.
+% Todas las cifras son macros de tablas_resultados.tex (python docs/generar_tablas.py).
+% =====================================================================
+
+\subsection{Máquina de los experimentos de A}\label{sec:exp-a}
+
+Los experimentos de esta parte (e1, e2 y e5 a e9) se corrieron con el mismo método en otra máquina: \ExpMaquinaA, semilla base \ExpSemillaA{} y \ExpRepeticionesA{} repeticiones por medición. e9 usa \EnueveRepeticiones, porque sus piezas tardan pocos milisegundos y con $7$ el mínimo todavía variaba de una corrida a otra. Como en e0, se comparan pendientes y no tiempos absolutos.
+
+% ---------------------------------------------------------------------------------------------
+\subsection{Parte 1: la tabla de la mochila (e1)}\label{sec:exp-e1}
+
+El análisis da $T(n,B)=\Theta(n\cdot B)$: la tabla tiene $(n+1)(B+1)$ celdas y cada una cuesta lo mismo. Se mide el llenado de la tabla sobre cadenas al azar en dos barridos: $n=250,\dots,32\,000$ (ocho tamaños, duplicando) con $B=500$, y $B=125,\dots,16\,000$ con $n=500$. Pendiente esperada: $1$ en los dos.
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{0.49\textwidth}\centering\FiguraExp{e1_barridos}{\textwidth}\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering\FiguraExp{e1_celdas}{\textwidth}\end{minipage}
+\caption{e1. Izquierda: tiempo contra $n$ (con $B$ fijo) y contra $B$ (con $n$ fijo). Derecha: los dos barridos contra las celdas $(n+1)(B+1)$.}
+\label{fig:e1}
+\end{figure}
+
+\textbf{Lectura.} Contra $n$ la pendiente es \EunoN{} (últimos 3: \EunoNUlt); contra $B$, \EunoB{} (últimos 3: \EunoBUlt). Juntando los dos barridos, el tiempo contra las celdas da \EunoCeldas{} con $R^2=\EunoCeldasRdos$ (Figura~\ref{fig:e1}): una sola recta explica los dos barridos, que es lo que dice $\Theta(n\,B)$. Las dos desviaciones tienen causas distintas. Contra $n$ los primeros puntos cuestan más por celda (hay un costo fijo que se reparte), por eso la pendiente global queda bajo $1$ y la de la cola llega a $1$. Contra $B$ cada fila de la tabla es más larga y deja de caber en la caché, así que cada celda cuesta un poco más.
+
+% ---------------------------------------------------------------------------------------------
+\subsection{Parte 1: la tabla es pseudopolinomial (e2)}\label{sec:exp-e2}
+
+$T=\Theta(n\,B)$ es lineal en el \emph{valor} de $B$, pero $B$ se escribe con $k=\lfloor\log_2B\rfloor+1$ bits. Se fija $n=200$ y se toma $B=2^k$ con $k=7,\dots,16$ (diez tamaños). Los costos llegan hasta $B/10$, para que el número de etapas que caben no cambie con $B$.
+
+\begin{figure}[ht]
+\centering
+\FiguraExp{e2_bits}{0.55\textwidth}
+\caption{e2: tiempo contra los bits de $B$ (escala logarítmica en el tiempo). Una recta ahí es un crecimiento exponencial.}
+\label{fig:e2}
+\end{figure}
+
+\textbf{Lectura.} Contra $B$ la pendiente es \EdosB{} (últimos 3: \EdosBUlt), lineal en el valor. Contra los bits, cada bit más multiplica el tiempo por \EdosFactorBit{} (últimos 3: \EdosFactorBitUlt), casi exactamente $2$ (Figura~\ref{fig:e2}): el tiempo es exponencial en la longitud de la entrada. Es la evidencia medida de que la programación dinámica es pseudopolinomial, como se argumentó en la Sección~\ref{sec:p1-alg}.
+
+% ---------------------------------------------------------------------------------------------
+\subsection{Variante 2: cuánto pierde el voraz (e5)}\label{sec:exp-e5}
+
+Se comprueba el Teorema~\ref{teo:v2-cota} y se mide la pérdida del voraz contra el exacto en instancias pequeñas, donde $a^*$ se calcula. Instancias: cadenas de $30$ etapas con $r=12$ categorías, cada interacción cubre de $1$ a $4$; para cada holgura $h\in\{0,5,10,20,40,80,160\}$ se generan $200$ instancias con $B=a^*+h$ (\EcincoInstancias{} en total). La pérdida es $T(B-a_g)-T(B-a^*)$ y se compara con la cota $\rho_{\max}(a_g-a^*)+d_{\max}$, con fracciones exactas.
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\TablaEcinco
+\caption{e5: por holgura $h=B-a^*$, porcentaje de instancias en que el voraz no alcanza a auditar ($a_g>B$), porcentaje (de las que alcanzan) en que pierde $0$, y la pérdida contra la cota.}
+\label{tab:e5}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{0.49\textwidth}\centering\FiguraExp{e5_perdida}{\textwidth}\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering\FiguraExp{e5_alcanza}{\textwidth}\end{minipage}
+\caption{e5. Izquierda: pérdida media y máxima del voraz contra la cota media. Derecha: con poca holgura el voraz muchas veces no alcanza a auditar.}
+\label{fig:e5}
+\end{figure}
+
+\textbf{Lectura.} Hubo \EcincoViolaciones{} violaciones de la cota. Con $h=0$ el voraz no alcanza a auditar en el \EcincoNoAlcanzaCero\,\% de las instancias: es la situación $a^*\le B<a_g$, donde el exacto tiene solución y el voraz no. Al crecer la holgura la pérdida baja, aunque la cota media se mantiene, porque el sobrecosto de la auditoría pasa a ser una parte cada vez más pequeña del presupuesto y la tabla tiene de dónde elegir. La pérdida nunca pasó del $\EcincoPerdidaSobreCota$ de la cota: la cota es segura pero holgada.
+
+% ---------------------------------------------------------------------------------------------
+\subsection{Variante 2: tiempo por piezas (e9)}\label{sec:exp-e9}
+
+Se mide cada pieza de $T(n,r,B)$ (Sección~\ref{sec:v2-ef}) por separado y el total (la llamada completa, que además arma los candidatos y lee las dos soluciones). Instancias: cadenas con cobertura de $r=12$ categorías ($d\le 4$) y $B=a^*+h$. Dos barridos:
+\begin{itemize}[nosep]
+  \item $n=100,\dots,3200$ (seis tamaños) con $B-a^*=200$: la tabla y el voraz deben ser lineales en $n$ (con $r$ fijo), y la cobertura exacta crece según los nodos que explore;
+  \item $B-a^*=50,\dots,6400$ (ocho tamaños) con $n=400$: la tabla debe ser lineal en $B-a^*$ y el voraz y la cobertura no dependen de $B$ (pendiente $0$).
+\end{itemize}
+En todas las instancias de e9 la cobertura exacta terminó y probó el óptimo, así que el exacto siempre se pudo comparar.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \multicolumn{2}{c}{Contra $n$} & \multicolumn{2}{c}{Contra $B-a^*$}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Pieza & Esperada & Medida (últ.~3) & Esperada & Medida (últ.~3)\\
+\midrule
+Tabla DP & 1 & \EnueveNDp{} (\EnueveNDpUlt) & 1 & \EnueveHDp{} (\EnueveHDpUlt)\\
+Voraz ponderado & 1 & \EnueveNVoraz{} (\EnueveNVorazUlt) & 0 & \EnueveHVoraz{} (\EnueveHVorazUlt)\\
+Cobertura exacta & según nodos & \EnueveNCob{} (\EnueveNCobUlt) & 0 & \EnueveHCob{} (\EnueveHCobUlt)\\
+Total & $\ge 1$ & \EnueveNTotal{} (\EnueveNTotalUlt) & sube a 1 & \EnueveHTotal{} (\EnueveHTotalUlt)\\
+\midrule
+Tabla contra celdas & 1 & \multicolumn{3}{l}{\EnueveCeldas{} ($R^2=\EnueveCeldasRdos$)}\\
+\bottomrule
+\end{tabular}
+\caption{e9: pendientes en log-log de cada pieza de la variante 2. Las celdas son $(n+1)(B-a^*+1)$, de los dos barridos juntos.}
+\label{tab:e9}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{0.49\textwidth}\centering\FiguraExp{e9_contra_n}{\textwidth}\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering\FiguraExp{e9_contra_holgura}{\textwidth}\end{minipage}
+\caption{e9. Izquierda: cada pieza contra $n$ con $B-a^*=200$. Derecha: contra $B-a^*$ con $n=400$.}
+\label{fig:e9}
+\end{figure}
+
+\textbf{Lectura.}
+\begin{itemize}[nosep]
+  \item \emph{La tabla es $\Theta(n\,(B-a^*))$.} Contra las celdas la pendiente es \EnueveCeldas, y contra cada parámetro por separado queda cerca de $1$. Contra $B-a^*$ es algo mayor que $1$ por el mismo efecto de caché de e1: las tablas más grandes tienen filas de miles de columnas.
+  \item \emph{El voraz y la cobertura no dependen de $B$}: sus pendientes contra $B-a^*$ son prácticamente $0$. El voraz es lineal en $n$, como predice $O(n\,r\min(n,r))$ con $r$ fijo.
+  \item \emph{La cobertura exacta es la pieza cara cuando crece $n$.} Es una ramificación y acotamiento: su tiempo depende de cuántos nodos explora, que varía de una instancia a otra, y crece más rápido que $n$ (\EnueveNCob, últimos 3: \EnueveNCobUlt). Por eso el total contra $n$ supera a $1$, y es lo que justifica la regla de la Sección~\ref{sec:v2-ef}: si la cobertura no termina, solo se reporta el voraz.
+  \item \emph{Con $n$ fijo y $B$ grande manda la tabla}: el total contra $B-a^*$ empieza plano (lo dominan el voraz y la cobertura) y en los últimos puntos su pendiente llega a \EnueveHTotalUlt.
+\end{itemize}
+
+% ---------------------------------------------------------------------------------------------
+\subsection{Variante 3: la ruta más larga (e6)}\label{sec:exp-e6}
+
+El Algoritmo~\ref{alg:ruta} es $\Theta(n+m)$. Se mide sobre grafos por capas de ancho $8$ con aristas al azar entre capas (hay cruces), con $n=1000,\dots,64\,000$ (siete tamaños) y $m\approx 4{,}5\,n$. Se compara con el orden topológico con montículo de la entrega~1, $O(n\log n+m)$.
+
+\begin{figure}[ht]
+\centering
+\FiguraExp{e6_ruta_mas_larga}{0.55\textwidth}
+\caption{e6: tiempo de la ruta más larga contra $n+m$, con cola simple y con montículo.}
+\label{fig:e6}
+\end{figure}
+
+\textbf{Lectura.} Con cola simple la pendiente contra $n+m$ es \EseisFifo{} (últimos 3: \EseisFifoUlt); con montículo, \EseisHeap{} (\EseisHeapUlt), algo más que $1$ por el factor $\log n$. El conteo de etapas procesadas más aristas revisadas fue exactamente $n+m$ en todos los puntos (\EseisOperaciones), como dice el conteo de la Sección~\ref{sec:v3}. Este experimento también destapó que la lectura del grafo era $O(n\,m)$ (Sección~\ref{sec:v3}, implementación); con la lectura arreglada se pudo llegar a $64\,000$ etapas.
+
+% ---------------------------------------------------------------------------------------------
+\subsection{Variante 3: los exactos (e7)}\label{sec:exp-e7}
+
+\textbf{Enumeración en código Gray}, $\Theta(2^k(n+m))$. Grafos por capas de ancho $3$ con $k=n=6,\dots,17$ candidatas (doce tamaños) y $B$ mayor que la suma de los costos, para que todos los subconjuntos quepan y se les calcule la ruta (el peor caso). Se detuvo en $k=17$, que ya tarda $1{,}6$~s por enumeración: como cada candidata duplica el tiempo, con $20$ (el tope del programa) serían unos $13$~s y con $30$, más de $3$~horas.
+
+\textbf{Programación dinámica por ramas}, $O(n\,B+k\,B^2)$ con $3$ ramas. Contra $B=100,\dots,3200$ con $n=60$ el término $k\,B^2$ domina y la pendiente debe subir hacia $2$; contra $n=50,\dots,3200$ con $B=50$, debe ser $1$.
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{0.49\textwidth}\centering\FiguraExp{e7_gray}{\textwidth}\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering\FiguraExp{e7_ramas}{\textwidth}\end{minipage}
+\caption{e7. Izquierda: código Gray, tiempo contra $k$ (escala logarítmica). Derecha: programación dinámica por ramas contra $B$ y contra $n$.}
+\label{fig:e7}
+\end{figure}
+
+\textbf{Lectura.} Contra el modelo $2^k(n+m)$ la enumeración da pendiente \EsieteGray{} (últimos 3: \EsieteGrayUlt) con $R^2=\EsieteGrayRdos$, y cada candidata más multiplica el tiempo por \EsieteFactor: se duplica, como predice $2^k$. La programación dinámica por ramas da \EsieteRamasB{} contra $B$ (últimos 3: \EsieteRamasBUlt) y \EsieteRamasN{} contra $n$ (últimos 3: \EsieteRamasNUlt); con $n$ pequeño pesa el costo fijo de combinar las ramas ($k\,B^2$ con $B$ fijo), por eso la pendiente global contra $n$ queda bajo $1$.
+
+% ---------------------------------------------------------------------------------------------
+\subsection{Variante 3: la heurística (e8)}\label{sec:exp-e8}
+
+\textbf{Tiempo.} Grafos por capas con cruces, $n=100,\dots,1600$ (cinco tamaños) y $B$ igual a la mitad de la suma de los costos. El número de vueltas crece con $n$ (de $49$ a $647$), así que $O(n(n+m))$ con $m\approx 4{,}5\,n$ predice pendiente cerca de $2$ contra $n$ y $1$ contra las operaciones contadas ($2(n+m)$ por vuelta).
+
+\textbf{Calidad.} Se compara con el exacto en $300$ instancias pequeñas de cada familia: capas con cruces ($12$ etapas, exacto por código Gray), ramas sin cruce ($3$ ramas, $30$ etapas) y cadenas ($30$ etapas, $B=150$), las dos con la programación dinámica por ramas. La razón es duración de la heurística sobre duración óptima.
+
+\begin{table}[ht]
+\centering
+\small
+\TablaEochoCalidad
+\caption{e8: calidad de la heurística de la ruta crítica contra el exacto: porcentaje de instancias en que da el óptimo y razón entre su duración y la óptima.}
+\label{tab:e8}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\FiguraExp{e8_tiempo}{0.55\textwidth}
+\caption{e8: tiempo de la heurística contra $n$.}
+\label{fig:e8}
+\end{figure}
+
+\textbf{Lectura.} Contra $n$ la pendiente es \EochoN{} (últimos 3: \EochoNUlt) y contra las operaciones contadas \EochoOps{} con $R^2=\EochoOpsRdos$: el tiempo es el que predice el conteo. En calidad, la heurística nunca le ganó al exacto (\EochoNuncaMejor), que es lo que debe pasar si el exacto es correcto. Acierta en una parte de las instancias (\EochoCapasOptimo\,\% con cruces, \EochoRamasOptimo\,\% en ramas, \EochoCadenaOptimo\,\% en cadenas) y su peor razón fue \EochoCapasMax{} con cruces (\EochoRamasMax{} y \EochoCadenaMax{} en las otras dos familias). No tiene garantía: los casos propios 12 y 14 y el caso de control (Sección~\ref{sec:v3-control}) son contraejemplos concretos.
+
+% ---------------------------------------------------------------------------------------------
+% Filas de A para la tabla resumen de B (Tabla~\ref{tab:exp-resumen}): 4 columnas.
+\newcommand{\FilasResumenA}{%
+e1 & Parte~1: $T=\Theta(n\,B)$ & 1 contra $n$, $B$ y celdas & \EunoNUlt{} y \EunoBUlt{} (últimos 3); \EunoCeldas{} contra celdas\\
+e2 & Parte~1 pseudopolinomial & $\times 2$ por bit de $B$ & $\times$\EdosFactorBit\\
+e5 & V2: pérdida del voraz $\le$ cota & 0 violaciones & \EcincoViolaciones{} en \EcincoInstancias{} instancias\\
+e9 & V2: $T=T_{\mathrm{cob}}+T_{\mathrm{voraz}}+\Theta(n(B-a^*))$ & 1 (tabla y voraz) & \EnueveNDpUlt{} y \EnueveNVorazUlt{} contra $n$; \EnueveCeldas{} contra celdas\\
+e6 & V3: ruta más larga $\Theta(n+m)$ & 1; conteo $=n+m$ & \EseisFifo; conteo exacto\\
+e7 & V3: Gray $\Theta(2^k(n+m))$; ramas $O(nB+kB^2)$ & $\times 2$ por candidata; $\to 2$ contra $B$ & $\times$\EsieteFactor; \EsieteRamasBUlt\\
+e8 & V3: heurística $O(n(n+m))$ y calidad & $\approx 2$ contra $n$; nunca mejor que el exacto & \EochoN; óptima en \EochoCapasOptimo, \EochoRamasOptimo{} y \EochoCadenaOptimo\,\%\\
+}
