@@ -87,6 +87,18 @@ def macros_v2(caso, p):
     return out
 
 
+def _tabla_heuristica(nombre, pasos):
+    """Una fila por vuelta: duración, ruta crítica, opciones que caben (d/c), elegida y costo acumulado."""
+    filas = []
+    for paso in pasos:
+        opciones = ", ".join(f"{o['etapa']} (${o['d']}/{o['c']}$)" for o in paso["opciones"]) or "ninguna"
+        ruta = "$\\to$".join(paso["ruta_critica"])
+        filas.append(f"{paso['paso']} & {paso['duracion']} & {ruta} & {opciones} & "
+                     f"{paso['elegida'] or 'se detiene'} & {paso['costo_acumulado']} \\\\")
+    encabezado = "Vuelta & Duración & Ruta crítica & Caben ($d_i/c_i$) & Elige & Costo acumulado"
+    return tabla(nombre, "@{}cclllc@{}", encabezado, filas)
+
+
 def macros_v3(caso, p):
     salida = cargar(caso / "variante3_salida.json")
     if not salida.get("aplica"):
@@ -100,6 +112,10 @@ def macros_v3(caso, p):
                 macro(f"{p}{sufijo}Costo", s["costo_usado"]),
                 macro(f"{p}{sufijo}Dur", s["duracion_final"]),
                 macro(f"{p}{sufijo}Ruta", "$\\to$".join(s["ruta_critica"]))]
+    ruta_traza = caso / "variante3_traza.json"
+    pasos = cargar(ruta_traza).get("heuristica", {}).get("pasos") if ruta_traza.exists() else None
+    if pasos:
+        out.append(_tabla_heuristica(f"{p}TablaHeur", pasos))
     return out
 
 

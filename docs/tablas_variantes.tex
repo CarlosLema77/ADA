@@ -1,0 +1,71 @@
+% Archivo generado por docs/generar_tablas_variantes.py: no editar a mano.
+\newcommand{\VUnoProfeVoraz}{27}
+\newcommand{\VUnoProfeExacto}{26}
+\newcommand{\VUnoProfeRazon}{1{,}038}
+\newcommand{\VUnoProfeD}{4}
+\newcommand{\VUnoProfeHd}{2{,}083}
+\newcommand{\VDosProfePresupuesto}{100}
+\newcommand{\VDosProfeExacto}{445}
+\newcommand{\VDosProfeVoraz}{446}
+\newcommand{\VTresProfeExacto}{446}
+\newcommand{\VTresProfeHeuristica}{446}
+\newcommand{\TablaVariantesProfe}{%
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{10cm}@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textbf{Variante 1: auditoría con costos}} \\
+\midrule
+Voraz ponderado (en orden) & E01, E16, E06, E13 · costo 27 \\
+Cobertura exacta & E11, E12, E13, E14 · costo 26 · óptimo probado en 88 nodos (69 podas) \\
+Voraz / óptimo & 1{,}038 (garantía $H(4)=2{,}083$) \\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{Variante 2: un solo presupuesto}} \\
+\midrule
+Presupuesto conjunto & 100 \\
+Exacto & audita E11, E12, E13, E14 (26), acelera con 74: duración 445 \\
+Voraz & audita E01, E16, E06, E13 (27), acelera con 73: duración 446 \\
+Pérdida del voraz & 1 (cota 13{,}8) \\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{Variante 3: rutas paralelas}} \\
+\midrule
+Exacto: programación dinámica por ramas & E02, E03, E04, E06, E08, E12 · costo 72 · duración 446 \\
+Heurística de la ruta crítica & E02, E03, E04, E06, E08, E12 · costo 72 · duración 446 \\
+\bottomrule
+\end{tabular}}
+\newcommand{\TablaVariantesPropios}{%
+\begin{tabular}{@{}lrrrrrrc@{}}
+\toprule
+& \multicolumn{2}{c}{V1: costo} & \multicolumn{2}{c}{V2: duración} & \multicolumn{2}{c}{V3: duración} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Caso & voraz & exacto & voraz & exacto & heur. & exacto & Verif. \\
+\midrule
+\texttt{01\_ejemplo\_informe\_n4} & 12 & 12 & 17 & 17 & 26 & 26 & sí \\
+\texttt{02\_voraz\_no\_optimo} & 18 & 13 & 11 & 11 & 13 & 13 & sí \\
+\texttt{03\_diamante} & 14 & 14 & 6 & 6 & 8 & 8 & sí \\
+\texttt{04\_rutas\_paralelas\_20} & 27 & 22 & 102 & 102 & 103 & 102 & sí \\
+\texttt{05\_rutas\_paralelas\_30} & 36 & 36 & 200 & 200 & 199 & -- & sí \\
+\texttt{06\_cadena\_200} & 38 & 35 & 3272 & 3272 & 3270 & 3270 & sí \\
+\texttt{07\_cadena\_500} & 61 & 61$^{*}$ & 7173 & no se hizo & 7167 & 7167 & sí \\
+\texttt{08\_infactible} & infact. & infact. & infact. & infact. & 15 & 15 & sí \\
+\texttt{09\_presupuesto\_cero} & 18 & 18 & 12 & 12 & 18 & 18 & sí \\
+\texttt{10\_paralelo\_40\_ancho8} & 39 & 39 & 120 & 120 & 125 & -- & sí \\
+\texttt{11\_reduccion\_grafo\_5\_vertices} & 16 & 16 & 13 & 13 & 16 & 16 & sí \\
+\texttt{12\_heuristica\_ramas\_gemelas} & 11 & 11 & 11 & 11 & 20 & 16 & sí \\
+\texttt{13\_auditoria\_con\_costos} & 50 & 25 & no alcanza & 45 & 52 & 52 & sí \\
+\texttt{14\_heuristica\_cadena} & 7 & 7 & 9 & 9 & 19 & 14 & sí \\
+\bottomrule
+\end{tabular}}
+\newcommand{\NumCasosPropios}{14}
+\newcommand{\TablaVariantesMonitor}{%
+\begin{tabular}{@{}lrrrrrrc@{}}
+\toprule
+& \multicolumn{2}{c}{V1: costo} & \multicolumn{2}{c}{V2: duración} & \multicolumn{2}{c}{V3: duración} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Caso & voraz & exacto & voraz & exacto & heur. & exacto & Verif. \\
+\midrule
+\texttt{variante\_1} & 14 & 13 & -- & -- & 90 & 90 & sí \\
+\texttt{variante\_2} & 10 & 7 & 93 & 89 & -- & -- & sí \\
+\texttt{variante\_3} & 1 & 1 & -- & -- & 57 & 48 & sí \\
+\texttt{variante\_4} & 1 & 1 & -- & -- & 52 & 49 & sí \\
+\bottomrule
+\end{tabular}}
+\newcommand{\NumCasosMonitor}{4}

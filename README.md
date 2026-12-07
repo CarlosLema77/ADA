@@ -9,11 +9,11 @@ Los dos problemas del proyecto y sus tres variantes, en Python, sin librerías e
 - **Variante 2, presupuesto conjunto.** Un solo presupuesto paga la auditoría y la aceleración.
 - **Variante 3, rutas paralelas.** La aceleración en un flujo con ramas paralelas, donde la duración es la de la ruta más larga.
  
-La versión está en `src/ada/__init__.py` (`VERSION`) y sale en cada archivo de resultados. Informe, manual, código y resultados corresponden a la misma versión.
+La versión está en `src/ada/__init__.py` (`VERSION`) y sale en cada archivo de resultados. Informe, manual, código y resultados de los casos corresponden a la misma versión. Los experimentos se corrieron con el código de esta entrega antes de cambiar el número, así que su `.json` todavía dice `entrega1-1.1`.
  
 ## Cómo correrlo
  
-Requiere **Python 3.10 o más nuevo** (probado con 3.13). Desde la carpeta del repositorio:
+Requiere **Python 3.10 o más nuevo** (probado con 3.12 y 3.13). Desde la carpeta del repositorio:
  
 ```bash
 python ejecutar_casos.py                       # casos de la profesora (casos/)  ->  resultados/
@@ -72,6 +72,8 @@ python experimentos.py --lista                 # qué experimentos hay
 python experimentos.py --solo e3 e4            # solo algunos
 ```
  
+Los experimentos e0, e3 y e4 se corrieron en una máquina y e1, e2 y e5 a e9 en otra (cada `.json` dice cuál); e9 con `--repeticiones 15`. Después de correr casos o experimentos, `python docs/generar_tablas.py` y `python docs/generar_tablas_variantes.py` pasan las cifras al informe.
+
 Cada experimento deja sus datos (`.csv`), sus ajustes (`.json`: pendiente y R² en escala log-log) y sus gráficas (`.pdf` para el informe y `.png`). Las gráficas necesitan `matplotlib`; sin él se escriben igual los datos y los ajustes. Las instancias se generan con semilla fija (`src/ada/sinteticas.py`), así que se pueden repetir exactas.
  
 ## Contenido
@@ -86,9 +88,10 @@ Cada experimento deja sus datos (`.csv`), sus ajustes (`.json`: pendiente y R² 
 | `casos_propios/`, `generar_casos.py` | casos propios (rutas paralelas, cadenas grandes, infactible, voraz no óptimo, auditoría con costos…) y su generador |
 | `casos_monitor/` | casos del monitor, uno por variante |
 | `casos_control/` | casos de control de la guía (variantes 3 y 4) |
-| `resultados/`, `resultados_propios/` | salida, tiempo y traza por caso |
+| `resultados/`, `resultados_propios/`, `resultados_monitor/` | salida, tiempo y traza por caso |
+| `resultados_control_v3/`, `resultados_control_v4/` | resultados de los casos de control de la guía |
 | `resultados_experimentos/` | datos, ajustes y gráficas de `experimentos.py` |
-| `docs/` | `Informe_Tecnico.pdf`, `Manual_Tecnico.pdf` y sus fuentes `.tex` |
+| `docs/` | `Informe_Tecnico.pdf`, `Manual_Tecnico.pdf`, sus fuentes `.tex` y los generadores de sus tablas (`generar_tablas.py`, `generar_tablas_variantes.py`) |
  
 Más detalle de formatos, algoritmos y limitaciones en `docs/Manual_Tecnico.pdf`.
  

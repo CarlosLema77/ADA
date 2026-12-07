@@ -1,0 +1,344 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_04_rutas_paralelas_20",
+  "archivo": "propio_04_rutas_paralelas_20.json",
+  "exacto": {
+    "metodo": "enumeracion_codigo_gray",
+    "candidatas": [
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "E05",
+      "E06",
+      "E07",
+      "E08",
+      "E09",
+      "E10",
+      "E11",
+      "E12",
+      "E13",
+      "E14",
+      "E15",
+      "E16",
+      "E17",
+      "E18",
+      "E19",
+      "E20"
+    ],
+    "subconjuntos_revisados": 1048576,
+    "subconjuntos_factibles": 163034,
+    "operaciones": 7499564,
+    "aviso": ""
+  },
+  "heuristica": {
+    "pasos": [
+      {
+        "paso": 1,
+        "duracion": 144,
+        "ruta_critica": [
+          "E01",
+          "E08",
+          "E12",
+          "E15",
+          "E17"
+        ],
+        "opciones": [
+          {
+            "etapa": "E01",
+            "d": 7,
+            "c": 13
+          },
+          {
+            "etapa": "E08",
+            "d": 13,
+            "c": 8
+          },
+          {
+            "etapa": "E12",
+            "d": 10,
+            "c": 4
+          },
+          {
+            "etapa": "E15",
+            "d": 9,
+            "c": 11
+          },
+          {
+            "etapa": "E17",
+            "d": 12,
+            "c": 9
+          }
+        ],
+        "elegida": "E12",
+        "costo_acumulado": 4
+      },
+      {
+        "paso": 2,
+        "duracion": 137,
+        "ruta_critica": [
+          "E01",
+          "E08",
+          "E10",
+          "E16",
+          "E19"
+        ],
+        "opciones": [
+          {
+            "etapa": "E01",
+            "d": 7,
+            "c": 13
+          },
+          {
+            "etapa": "E08",
+            "d": 13,
+            "c": 8
+          },
+          {
+            "etapa": "E10",
+            "d": 3,
+            "c": 5
+          },
+          {
+            "etapa": "E16",
+            "d": 4,
+            "c": 14
+          },
+          {
+            "etapa": "E19",
+            "d": 13,
+            "c": 10
+          }
+        ],
+        "elegida": "E08",
+        "costo_acumulado": 12
+      },
+      {
+        "paso": 3,
+        "duracion": 125,
+        "ruta_critica": [
+          "E01",
+          "E07",
+          "E10",
+          "E16",
+          "E19"
+        ],
+        "opciones": [
+          {
+            "etapa": "E01",
+            "d": 7,
+            "c": 13
+          },
+          {
+            "etapa": "E07",
+            "d": 3,
+            "c": 5
+          },
+          {
+            "etapa": "E10",
+            "d": 3,
+            "c": 5
+          },
+          {
+            "etapa": "E16",
+            "d": 4,
+            "c": 14
+          },
+          {
+            "etapa": "E19",
+            "d": 13,
+            "c": 10
+          }
+        ],
+        "elegida": "E19",
+        "costo_acumulado": 22
+      },
+      {
+        "paso": 4,
+        "duracion": 125,
+        "ruta_critica": [
+          "E01",
+          "E07",
+          "E10",
+          "E16",
+          "E20"
+        ],
+        "opciones": [
+          {
+            "etapa": "E01",
+            "d": 7,
+            "c": 13
+          },
+          {
+            "etapa": "E07",
+            "d": 3,
+            "c": 5
+          },
+          {
+            "etapa": "E10",
+            "d": 3,
+            "c": 5
+          },
+          {
+            "etapa": "E16",
+            "d": 4,
+            "c": 14
+          },
+          {
+            "etapa": "E20",
+            "d": 11,
+            "c": 8
+          }
+        ],
+        "elegida": "E20",
+        "costo_acumulado": 30
+      },
+      {
+        "paso": 5,
+        "duracion": 124,
+        "ruta_critica": [
+          "E01",
+          "E07",
+          "E10",
+          "E15",
+          "E17"
+        ],
+        "opciones": [
+          {
+            "etapa": "E01",
+            "d": 7,
+            "c": 13
+          },
+          {
+            "etapa": "E07",
+            "d": 3,
+            "c": 5
+          },
+          {
+            "etapa": "E10",
+            "d": 3,
+            "c": 5
+          },
+          {
+            "etapa": "E15",
+            "d": 9,
+            "c": 11
+          },
+          {
+            "etapa": "E17",
+            "d": 12,
+            "c": 9
+          }
+        ],
+        "elegida": "E17",
+        "costo_acumulado": 39
+      },
+      {
+        "paso": 6,
+        "duracion": 114,
+        "ruta_critica": [
+          "E01",
+          "E07",
+          "E10",
+          "E16",
+          "E20"
+        ],
+        "opciones": [
+          {
+            "etapa": "E01",
+            "d": 7,
+            "c": 13
+          },
+          {
+            "etapa": "E07",
+            "d": 3,
+            "c": 5
+          },
+          {
+            "etapa": "E10",
+            "d": 3,
+            "c": 5
+          },
+          {
+            "etapa": "E16",
+            "d": 4,
+            "c": 14
+          }
+        ],
+        "elegida": "E07",
+        "costo_acumulado": 44
+      },
+      {
+        "paso": 7,
+        "duracion": 113,
+        "ruta_critica": [
+          "E01",
+          "E08",
+          "E10",
+          "E16",
+          "E20"
+        ],
+        "opciones": [
+          {
+            "etapa": "E01",
+            "d": 7,
+            "c": 13
+          },
+          {
+            "etapa": "E10",
+            "d": 3,
+            "c": 5
+          },
+          {
+            "etapa": "E16",
+            "d": 4,
+            "c": 14
+          }
+        ],
+        "elegida": "E10",
+        "costo_acumulado": 49
+      },
+      {
+        "paso": 8,
+        "duracion": 110,
+        "ruta_critica": [
+          "E01",
+          "E08",
+          "E10",
+          "E16",
+          "E20"
+        ],
+        "opciones": [
+          {
+            "etapa": "E01",
+            "d": 7,
+            "c": 13
+          },
+          {
+            "etapa": "E16",
+            "d": 4,
+            "c": 14
+          }
+        ],
+        "elegida": "E01",
+        "costo_acumulado": 62
+      },
+      {
+        "paso": 9,
+        "duracion": 103,
+        "ruta_critica": [
+          "E01",
+          "E08",
+          "E10",
+          "E16",
+          "E20"
+        ],
+        "opciones": [],
+        "elegida": null,
+        "costo_acumulado": 62
+      }
+    ],
+    "operaciones": 828
+  }
+}

@@ -18,7 +18,7 @@ def test_corrida_completa_sobre_el_caso_de_la_profesora(tmp_path):
     p1 = json.loads((carpeta / "parte1_salida.json").read_text(encoding="utf-8"))
     p2 = json.loads((carpeta / "parte2_salida.json").read_text(encoding="utf-8"))
     assert (p1["ahorro"], p1["duracion_final"], p2["tamano"]) == (55, 446, 4)
-    assert p1["version"] == "entrega1-1.1"
+    assert p1["version"] == "entrega2-1.0"
     tiempos = json.loads((carpeta / "tiempos.json").read_text(encoding="utf-8"))
     assert tiempos["parte1"]["repeticiones"] == 2 and tiempos["parte1"]["mediana_ms"] >= 0
     assert (tmp_path / "resumen.md").exists() and (tmp_path / "resumen.csv").exists()

@@ -1,0 +1,52 @@
+{
+  "version": "entrega2-1.0",
+  "casos": [
+    {
+      "caso": "control_variante_4_guia",
+      "carpeta": "caso_01_control_variante_4_guia",
+      "estado": "OK",
+      "n_etapas": 6,
+      "aristas": 8,
+      "r_categorias": 1,
+      "B": 7,
+      "metodo_parte1": "ramificacion_y_acotamiento",
+      "duracion_sin_acelerar": 25,
+      "duracion_final": 15,
+      "ahorro": 10,
+      "costo_usado": 7,
+      "optimo_probado": true,
+      "tiempo_parte1_ms": 0.0793,
+      "factible_parte2": true,
+      "tamano_cobertura": 1,
+      "interacciones": [
+        "A"
+      ],
+      "tiempo_parte2_ms": 0.0047,
+      "verifica_parte1": true,
+      "verifica_parte2": true,
+      "aplica_v1": true,
+      "factible_v1": true,
+      "costo_v1_voraz": 1,
+      "costo_v1_exacto": 1,
+      "optimo_probado_v1": true,
+      "tiempo_v1_voraz_ms": 0.012,
+      "tiempo_v1_exacto_ms": 0.0185,
+      "verifica_v1": true,
+      "aplica_v2": false,
+      "factible_v2": null,
+      "duracion_v2_exacto": null,
+      "duracion_v2_voraz": null,
+      "perdida_v2": null,
+      "tiempo_v2_ms": null,
+      "verifica_v2": true,
+      "aplica_v3": true,
+      "metodo_v3": "enumeracion_codigo_gray",
+      "duracion_v3_exacto": 15,
+      "duracion_v3_heuristica": 22,
+      "tiempo_v3_exacto_ms": 0.0826,
+      "tiempo_v3_heuristica_ms": 0.0281,
+      "verifica_v3": true,
+      "advertencias": []
+    }
+  ]
+}

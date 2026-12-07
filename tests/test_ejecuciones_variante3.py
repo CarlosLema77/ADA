@@ -99,3 +99,14 @@ def test_si_falla_la_verificacion_de_v3_el_programa_lo_reporta(tmp_path, monkeyp
     monkeypatch.setattr(verificadores, "verificar_variante3", lambda ruta, salida: {"ok": False, "chequeos": {}})
     assert ejecutar_casos.main([str(CASO_PROFE), "--salida", str(tmp_path), "--repeticiones", "1"]) == 1
     assert "FALLA" in (tmp_path / "resumen.md").read_text(encoding="utf-8")
+
+
+def test_traza_de_la_heuristica_recorta_rutas_largas():
+    corta = {"paso": 1, "duracion": 9, "ruta_critica": ["A", "B"], "opciones": [], "elegida": None,
+             "costo_acumulado": 0}
+    assert variante3._paso_compacto(corta) is corta
+    ruta = [f"E{i:03d}" for i in range(100)]
+    larga = {**corta, "ruta_critica": ruta, "opciones": [{"etapa": e, "d": 1, "c": 1} for e in ruta]}
+    p = variante3._paso_compacto(larga)
+    assert p["ruta_critica"][:2] == ["E000", "E001"] and p["ruta_critica"][20] == "..."
+    assert p["etapas_en_la_ruta"] == 100 and len(p["opciones"]) == 20 and p["opciones_omitidas"] == 80

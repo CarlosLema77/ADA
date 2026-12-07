@@ -1,5 +1,5 @@
 {
-  "version": "entrega1-1.1",
+  "version": "entrega2-1.0",
   "python": "3.13.18",
   "caso": "propio_07_cadena_500",
   "archivo": "propio_07_cadena_500.json",
@@ -25,6 +25,71 @@
       "cubre_todas": true,
       "tamano_coincide": true,
       "optimo_por_enumeracion": "no calculado (instancia grande o infactible)"
+    }
+  },
+  "variante1": {
+    "ok": true,
+    "chequeos": {
+      "voraz": {
+        "ids_validos_sin_repetidos": true,
+        "categorias_sin_cubrir": [],
+        "cubre_todas": true,
+        "costo_recalculado": 61,
+        "costo_coincide_con_la_salida": true,
+        "tamano_coincide": true
+      },
+      "exacto": {
+        "ids_validos_sin_repetidos": true,
+        "categorias_sin_cubrir": [],
+        "cubre_todas": true,
+        "costo_recalculado": 61,
+        "costo_coincide_con_la_salida": true,
+        "tamano_coincide": true
+      },
+      "optimo": "no calculado (instancia demasiado grande para un método exhaustivo)"
+    }
+  },
+  "variante2": {
+    "ok": true,
+    "chequeos": {
+      "exacto": {
+        "nota": "la cobertura exacta llegó al tope de 20000 nodos sin probar el óptimo (mejor costo hallado: 61); se reporta solo el voraz y la comparación contra a* no se hizo"
+      },
+      "voraz": {
+        "ids_validos_sin_repetidos": true,
+        "cubre_todas": true,
+        "costo_auditoria_recalculado": 61,
+        "costo_aceleracion_recalculado": 4969,
+        "costo_total_recalculado": 5030,
+        "costos_coinciden_con_la_salida": true,
+        "respeta_presupuesto": true,
+        "duracion_final_recalculada": 7173,
+        "duracion_coincide_con_la_salida": true
+      }
+    }
+  },
+  "variante3": {
+    "ok": true,
+    "chequeos": {
+      "duracion_sin_acelerar_recalculada": 10861,
+      "exacto": {
+        "ids_validos_sin_repetidos": true,
+        "costo_recalculado": 5000,
+        "respeta_presupuesto": true,
+        "costo_coincide_con_la_salida": true,
+        "duracion_final_recalculada": 7167,
+        "duracion_coincide_con_la_salida": true
+      },
+      "heuristica": {
+        "ids_validos_sin_repetidos": true,
+        "costo_recalculado": 5000,
+        "respeta_presupuesto": true,
+        "costo_coincide_con_la_salida": true,
+        "duracion_final_recalculada": 7167,
+        "duracion_coincide_con_la_salida": true
+      },
+      "heuristica_no_mejora_al_exacto": true,
+      "optimalidad": "no verificada (demasiadas etapas candidatas para enumerar)"
     }
   }
 }

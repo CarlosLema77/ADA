@@ -1,0 +1,49 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_11_reduccion_grafo_5_vertices",
+  "archivo": "propio_11_reduccion_grafo_5_vertices.json",
+  "aplica": true,
+  "factible": true,
+  "voraz": {
+    "metodo": "voraz_menor_costo_por_categoria_nueva",
+    "n_candidatos": 5,
+    "r_categorias": 6,
+    "factible": true,
+    "interacciones_elegidas": [
+      "b",
+      "e",
+      "a"
+    ],
+    "tamano": 3,
+    "costo_total": 16,
+    "d_max_categorias_por_candidato": 3,
+    "factor_H_d": 1.8333,
+    "garantia": "costo_total <= H(d) * costo óptimo",
+    "cubre_todas_las_categorias": true
+  },
+  "exacto": {
+    "metodo": "ramificacion_y_acotamiento_costo_minimo",
+    "n_candidatos": 5,
+    "r_categorias": 6,
+    "factible": true,
+    "interacciones_elegidas": [
+      "a",
+      "b",
+      "e"
+    ],
+    "tamano": 3,
+    "costo_total": 16,
+    "optimo_probado": true,
+    "cubre_todas_las_categorias": true
+  },
+  "comparacion": {
+    "costo_voraz": 16,
+    "costo_exacto": 16,
+    "diferencia": 0,
+    "razon_voraz_sobre_exacto": 1.0,
+    "d": 3,
+    "factor_H_d": 1.8333,
+    "nota": "si el exacto no está probado, su costo es el mejor encontrado y la razón no certifica la cota"
+  }
+}

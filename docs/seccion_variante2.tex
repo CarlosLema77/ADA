@@ -60,6 +60,8 @@ $10=a_g$ & 20 & 27 & 93 & voraz \\
 
 \textbf{Salida.} Dos vectores: $y\in\{0,1\}^n$ (qué se audita) y $x\in\{0,1\}^n$ (qué se acelera).
 
+\textbf{Tamaño de la entrada.} Crecen $n$ (etapas, que también son las interacciones candidatas), $r$ (categorías) y $s=\sum_j|S_j|\le n\,r$, como en la variante~1, y además el \emph{valor} de $B$: lo que queda para acelerar, $B-a^*$, es el ancho de la tabla de la mochila. Como en la Parte~1, $B$ se escribe con $\lfloor\log_2 B\rfloor+1$ bits, así que un tiempo proporcional a $B$ es pseudopolinomial. Por eso el análisis usa $n$, $r$ y $B-a^*$ por separado, y los experimentos barren $n$ con $B-a^*$ fijo y $B-a^*$ con $n$ fijo.
+
 \textbf{Problema.}
 \[
 \min\ \Tfin(x)\quad\text{sujeto a}\quad
@@ -126,6 +128,24 @@ Juntando: $DP[n][b]\le L(b)\le L(b-\Delta)+\rho_{\max}\Delta\le DP[n][b-\Delta]+
 \end{proof}
 
 La cota no depende de $n$ ni de $B$: aunque el presupuesto sea enorme, el voraz pierde a lo sumo lo que se compra con el sobrecosto de su auditoría, más una etapa.
+
+\subsection{Eficiencia}\label{sec:v2-ef}
+
+\textbf{Conteo por piezas.} En una cadena el programa hace, en este orden:
+\begin{enumerate}[nosep]
+  \item armar los $n$ candidatos y sus conjuntos: $O(n+s)$;
+  \item el voraz ponderado de la variante~1: $T_{\mathrm{voraz}}=O\bigl(n\cdot r\cdot\min(n,r)\bigr)$ (Sección~\ref{sec:v1-ef});
+  \item la cobertura exacta de la variante~1: $T_{\mathrm{cob}}=O(N\cdot n\cdot r)$, con $N$ los nodos que explora; en el peor caso $N=2^n$ (Sección~\ref{sec:v1-exacto}), y el programa la corta en $N=20\,000$;
+  \item \emph{una} tabla de $(n+1)\times(B-a^*+1)$ celdas, cada una en tiempo constante: $\Theta\bigl(n\,(B-a^*)\bigr)$;
+  \item leer las dos soluciones de la última fila (columnas $B-a^*$ y $B-a_g$) y reconstruirlas: $O(n)$ cada una, y la cota del Teorema~\ref{teo:v2-cota}: $O(n)$.
+\end{enumerate}
+Sumando,
+\[
+\boxed{T(n,r,B)=O\bigl(N\,n\,r\bigr)+O\bigl(n\,r\min(n,r)\bigr)+\Theta\bigl(n\,(B-a^*)\bigr)}
+\]
+con $N\le 2^n$, es decir $O\bigl(2^n\,n\,r+n\,(B-a^*)\bigr)$ en el peor caso. Las dos soluciones salen de una sola tabla: correr la Parte~1 dos veces costaría $\Theta\bigl(n(B-a^*)+n(B-a_g)\bigr)$, casi el doble cuando $a_g$ está cerca de $a^*$. Sin la cobertura exacta (solo el voraz) el tiempo es polinomial en $n$ y $r$ y pseudopolinomial en $B$. En un flujo con rutas paralelas no hay tabla: la aceleración es la de la Sección~\ref{sec:p1-general}, una vez con $B-a^*$ y otra con $B-a_g$.
+
+\textbf{Instancias grandes.} Si la cobertura exacta llega al tope de nodos, $a^*$ no queda probado y no se puede decir cuánto pierde el voraz. En ese caso el programa reporta \emph{solo} la solución voraz (su auditoría, el presupuesto que deja y la aceleración), marca el exacto como no ejecutado y dice que la comparación contra $a^*$ no se hizo. Pasa en el caso propio 07 (una cadena de $500$ etapas con $r=60$). La medición de estas piezas está en la Sección~\ref{sec:exp-e9} y la de la pérdida del voraz en la Sección~\ref{sec:exp-e5}.
 
 \subsection{Ejemplos}
 

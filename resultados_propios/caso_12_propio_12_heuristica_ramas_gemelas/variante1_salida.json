@@ -1,0 +1,47 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_12_heuristica_ramas_gemelas",
+  "archivo": "propio_12_heuristica_ramas_gemelas.json",
+  "aplica": true,
+  "factible": true,
+  "voraz": {
+    "metodo": "voraz_menor_costo_por_categoria_nueva",
+    "n_candidatos": 3,
+    "r_categorias": 3,
+    "factible": true,
+    "interacciones_elegidas": [
+      "A",
+      "B"
+    ],
+    "tamano": 2,
+    "costo_total": 11,
+    "d_max_categorias_por_candidato": 2,
+    "factor_H_d": 1.5,
+    "garantia": "costo_total <= H(d) * costo óptimo",
+    "cubre_todas_las_categorias": true
+  },
+  "exacto": {
+    "metodo": "ramificacion_y_acotamiento_costo_minimo",
+    "n_candidatos": 3,
+    "r_categorias": 3,
+    "factible": true,
+    "interacciones_elegidas": [
+      "A",
+      "B"
+    ],
+    "tamano": 2,
+    "costo_total": 11,
+    "optimo_probado": true,
+    "cubre_todas_las_categorias": true
+  },
+  "comparacion": {
+    "costo_voraz": 11,
+    "costo_exacto": 11,
+    "diferencia": 0,
+    "razon_voraz_sobre_exacto": 1.0,
+    "d": 2,
+    "factor_H_d": 1.5,
+    "nota": "si el exacto no está probado, su costo es el mejor encontrado y la razón no certifica la cota"
+  }
+}

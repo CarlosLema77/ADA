@@ -1,4 +1,4 @@
-CASO control_variante_3_guia  (versión entrega1-1.1)
+CASO control_variante_3_guia  (versión entrega2-1.0)
 n = 4 etapas, r = 1 categorías, B = 4, aristas del flujo = 4
 
 == PARTE 1: aceleración ==

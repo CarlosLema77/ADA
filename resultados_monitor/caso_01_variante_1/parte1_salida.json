@@ -1,0 +1,26 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "variante_1",
+  "archivo": "variante_1.json",
+  "metodo": "programacion_dinamica_cadena",
+  "presupuesto_B": 0,
+  "etapas_aceleradas": [],
+  "costo_usado": 0,
+  "duracion_sin_acelerar": 90,
+  "duracion_final": 90,
+  "ahorro": 0,
+  "optimo_probado": true,
+  "x": {
+    "E01": 0,
+    "E02": 0,
+    "E03": 0,
+    "E04": 0,
+    "E05": 0,
+    "E06": 0,
+    "E07": 0,
+    "E08": 0,
+    "E09": 0,
+    "E10": 0
+  }
+}

@@ -97,7 +97,7 @@ def test_tablas_e5_y_e8(tmp_path):
     texto = "\n".join(macros_experimentos.macros_experimentos(tmp_path))
     filas_e5 = re.findall(r"^(\d+) & 73\{,\}0", texto, re.M)
     assert filas_e5 == ["0", "10"]  # ordenadas por holgura
-    assert "Cadena (30 etapas) & DP por ramas & 300 & 77{,}0" in texto
+    assert "Cadena ($n=30$) & DP por ramas & 300 & 77{,}0" in texto
     assert _definiciones(texto.splitlines())["EcincoInstancias"] == "400"
 
 
@@ -135,6 +135,26 @@ def test_control_de_la_guia_variante3(raiz_ejemplos):
     assert (d["EjCtlTresHeurEtapas"], d["EjCtlTresHeurCosto"], d["EjCtlTresHeurDur"]) == ("B", "1", "35")
     assert (d["EjCtlTresExEtapas"], d["EjCtlTresExCosto"], d["EjCtlTresExDur"]) == ("C", "4", "28")
     assert d["EjCtlTresDurSin"] == "39" and d["EjCtlTresEnumEtapas"] == "C"
+
+
+def test_traza_de_la_heuristica_en_el_control(raiz_ejemplos):
+    texto = "\n".join(macros_ejemplos_a.macros_ejemplos_a(raiz_ejemplos))
+    assert "1 & 39 & A$\\to$B$\\to$C$\\to$D & B ($4/1$), C ($11/4$) & B & 1" in texto
+    assert "2 & 35 & A$\\to$B$\\to$C$\\to$D & ninguna & se detiene & 1" in texto
+
+
+def test_seccion_variante3_solo_usa_macros_que_se_generan(raiz_ejemplos):
+    generadas = set(_definiciones(macros_ejemplos_a.macros_ejemplos_a(raiz_ejemplos)))
+    assert _provistas("seccion_variante3.tex") <= generadas
+
+
+def test_seccion_experimentos_a_solo_usa_macros_que_se_generan():
+    """Cada macro de experimentos que usa seccion_experimentos_a.tex sale de resultados_experimentos/."""
+    texto = (RAIZ / "docs" / "seccion_experimentos_a.tex").read_text(encoding="utf-8")
+    usadas = set(re.findall(r"\\((?:E(?:uno|dos|cinco|seis|siete|ocho|nueve)|ExpMaquina|ExpSemilla|ExpRepeticiones"
+                            r"|TablaE)\w*)", texto))
+    generadas = set(_definiciones(macros_experimentos.macros_experimentos(RAIZ / "resultados_experimentos")))
+    assert usadas and usadas <= generadas, usadas - generadas
 
 
 def test_seccion_variante2_solo_usa_macros_que_se_generan(raiz_ejemplos):

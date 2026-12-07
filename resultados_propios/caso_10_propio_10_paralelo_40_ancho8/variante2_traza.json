@@ -1,0 +1,421 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_10_paralelo_40_ancho8",
+  "archivo": "propio_10_paralelo_40_ancho8.json",
+  "cobertura_exacta": {
+    "nodos_explorados": 202,
+    "podas_por_cota": 153,
+    "optimo_probado": true
+  },
+  "voraz_ponderado": {
+    "metodo": "voraz_menor_costo_por_categoria_nueva",
+    "criterio": "menor a_j / g_j (costo por categoría nueva), comparado con productos cruzados de enteros",
+    "desempate": "gana el candidato que aparece primero en la entrada",
+    "vueltas": [
+      {
+        "vuelta": 1,
+        "elegida": "E05",
+        "costo": 5,
+        "ganancia": 5,
+        "costo_por_categoria_nueva": "1",
+        "categorias_nuevas": [
+          "R08",
+          "R12",
+          "R15",
+          "R16",
+          "R20"
+        ],
+        "costo_acumulado": 5,
+        "cubiertas_acumuladas": 5,
+        "faltan": 15,
+        "categorias_faltantes": [
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R09",
+          "R10",
+          "R11",
+          "R13",
+          "R14",
+          "R17",
+          "R18",
+          "R19"
+        ],
+        "empatadas_que_perdieron_por_desempate": [
+          "E17",
+          "E37"
+        ],
+        "mejores_candidatos_de_la_vuelta": [
+          {
+            "candidato": "E05",
+            "costo": 5,
+            "ganancia": 5,
+            "costo_por_categoria_nueva": "1"
+          },
+          {
+            "candidato": "E17",
+            "costo": 5,
+            "ganancia": 5,
+            "costo_por_categoria_nueva": "1"
+          },
+          {
+            "candidato": "E37",
+            "costo": 5,
+            "ganancia": 5,
+            "costo_por_categoria_nueva": "1"
+          },
+          {
+            "candidato": "E11",
+            "costo": 7,
+            "ganancia": 5,
+            "costo_por_categoria_nueva": "7/5"
+          },
+          {
+            "candidato": "E39",
+            "costo": 7,
+            "ganancia": 5,
+            "costo_por_categoria_nueva": "7/5"
+          }
+        ]
+      },
+      {
+        "vuelta": 2,
+        "elegida": "E17",
+        "costo": 5,
+        "ganancia": 4,
+        "costo_por_categoria_nueva": "5/4",
+        "categorias_nuevas": [
+          "R02",
+          "R04",
+          "R10",
+          "R19"
+        ],
+        "costo_acumulado": 10,
+        "cubiertas_acumuladas": 9,
+        "faltan": 11,
+        "categorias_faltantes": [
+          "R01",
+          "R03",
+          "R05",
+          "R06",
+          "R07",
+          "R09",
+          "R11",
+          "R13",
+          "R14",
+          "R17",
+          "R18"
+        ],
+        "empatadas_que_perdieron_por_desempate": [
+          "E37"
+        ],
+        "mejores_candidatos_de_la_vuelta": [
+          {
+            "candidato": "E17",
+            "costo": 5,
+            "ganancia": 4,
+            "costo_por_categoria_nueva": "5/4"
+          },
+          {
+            "candidato": "E37",
+            "costo": 5,
+            "ganancia": 4,
+            "costo_por_categoria_nueva": "5/4"
+          },
+          {
+            "candidato": "E11",
+            "costo": 7,
+            "ganancia": 5,
+            "costo_por_categoria_nueva": "7/5"
+          },
+          {
+            "candidato": "E39",
+            "costo": 7,
+            "ganancia": 5,
+            "costo_por_categoria_nueva": "7/5"
+          },
+          {
+            "candidato": "E06",
+            "costo": 6,
+            "ganancia": 3,
+            "costo_por_categoria_nueva": "2"
+          }
+        ]
+      },
+      {
+        "vuelta": 3,
+        "elegida": "E39",
+        "costo": 7,
+        "ganancia": 4,
+        "costo_por_categoria_nueva": "7/4",
+        "categorias_nuevas": [
+          "R01",
+          "R03",
+          "R11",
+          "R17"
+        ],
+        "costo_acumulado": 17,
+        "cubiertas_acumuladas": 13,
+        "faltan": 7,
+        "categorias_faltantes": [
+          "R05",
+          "R06",
+          "R07",
+          "R09",
+          "R13",
+          "R14",
+          "R18"
+        ],
+        "empatadas_que_perdieron_por_desempate": [],
+        "mejores_candidatos_de_la_vuelta": [
+          {
+            "candidato": "E39",
+            "costo": 7,
+            "ganancia": 4,
+            "costo_por_categoria_nueva": "7/4"
+          },
+          {
+            "candidato": "E12",
+            "costo": 8,
+            "ganancia": 4,
+            "costo_por_categoria_nueva": "2"
+          },
+          {
+            "candidato": "E11",
+            "costo": 7,
+            "ganancia": 3,
+            "costo_por_categoria_nueva": "7/3"
+          },
+          {
+            "candidato": "E13",
+            "costo": 5,
+            "ganancia": 2,
+            "costo_por_categoria_nueva": "5/2"
+          },
+          {
+            "candidato": "E21",
+            "costo": 5,
+            "ganancia": 2,
+            "costo_por_categoria_nueva": "5/2"
+          }
+        ]
+      },
+      {
+        "vuelta": 4,
+        "elegida": "E13",
+        "costo": 5,
+        "ganancia": 2,
+        "costo_por_categoria_nueva": "5/2",
+        "categorias_nuevas": [
+          "R14",
+          "R18"
+        ],
+        "costo_acumulado": 22,
+        "cubiertas_acumuladas": 15,
+        "faltan": 5,
+        "categorias_faltantes": [
+          "R05",
+          "R06",
+          "R07",
+          "R09",
+          "R13"
+        ],
+        "empatadas_que_perdieron_por_desempate": [
+          "E21"
+        ],
+        "mejores_candidatos_de_la_vuelta": [
+          {
+            "candidato": "E13",
+            "costo": 5,
+            "ganancia": 2,
+            "costo_por_categoria_nueva": "5/2"
+          },
+          {
+            "candidato": "E21",
+            "costo": 5,
+            "ganancia": 2,
+            "costo_por_categoria_nueva": "5/2"
+          },
+          {
+            "candidato": "E10",
+            "costo": 6,
+            "ganancia": 2,
+            "costo_por_categoria_nueva": "3"
+          },
+          {
+            "candidato": "E14",
+            "costo": 6,
+            "ganancia": 2,
+            "costo_por_categoria_nueva": "3"
+          },
+          {
+            "candidato": "E18",
+            "costo": 6,
+            "ganancia": 2,
+            "costo_por_categoria_nueva": "3"
+          }
+        ]
+      },
+      {
+        "vuelta": 5,
+        "elegida": "E21",
+        "costo": 5,
+        "ganancia": 2,
+        "costo_por_categoria_nueva": "5/2",
+        "categorias_nuevas": [
+          "R06",
+          "R07"
+        ],
+        "costo_acumulado": 27,
+        "cubiertas_acumuladas": 17,
+        "faltan": 3,
+        "categorias_faltantes": [
+          "R05",
+          "R09",
+          "R13"
+        ],
+        "empatadas_que_perdieron_por_desempate": [],
+        "mejores_candidatos_de_la_vuelta": [
+          {
+            "candidato": "E21",
+            "costo": 5,
+            "ganancia": 2,
+            "costo_por_categoria_nueva": "5/2"
+          },
+          {
+            "candidato": "E10",
+            "costo": 6,
+            "ganancia": 2,
+            "costo_por_categoria_nueva": "3"
+          },
+          {
+            "candidato": "E14",
+            "costo": 6,
+            "ganancia": 2,
+            "costo_por_categoria_nueva": "3"
+          },
+          {
+            "candidato": "E26",
+            "costo": 6,
+            "ganancia": 2,
+            "costo_por_categoria_nueva": "3"
+          },
+          {
+            "candidato": "E11",
+            "costo": 7,
+            "ganancia": 2,
+            "costo_por_categoria_nueva": "7/2"
+          }
+        ]
+      },
+      {
+        "vuelta": 6,
+        "elegida": "E10",
+        "costo": 6,
+        "ganancia": 2,
+        "costo_por_categoria_nueva": "3",
+        "categorias_nuevas": [
+          "R09",
+          "R13"
+        ],
+        "costo_acumulado": 33,
+        "cubiertas_acumuladas": 19,
+        "faltan": 1,
+        "categorias_faltantes": [
+          "R05"
+        ],
+        "empatadas_que_perdieron_por_desempate": [
+          "E14"
+        ],
+        "mejores_candidatos_de_la_vuelta": [
+          {
+            "candidato": "E10",
+            "costo": 6,
+            "ganancia": 2,
+            "costo_por_categoria_nueva": "3"
+          },
+          {
+            "candidato": "E14",
+            "costo": 6,
+            "ganancia": 2,
+            "costo_por_categoria_nueva": "3"
+          },
+          {
+            "candidato": "E11",
+            "costo": 7,
+            "ganancia": 2,
+            "costo_por_categoria_nueva": "7/2"
+          },
+          {
+            "candidato": "E06",
+            "costo": 6,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "6"
+          },
+          {
+            "candidato": "E18",
+            "costo": 6,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "6"
+          }
+        ]
+      },
+      {
+        "vuelta": 7,
+        "elegida": "E06",
+        "costo": 6,
+        "ganancia": 1,
+        "costo_por_categoria_nueva": "6",
+        "categorias_nuevas": [
+          "R05"
+        ],
+        "costo_acumulado": 39,
+        "cubiertas_acumuladas": 20,
+        "faltan": 0,
+        "categorias_faltantes": [],
+        "empatadas_que_perdieron_por_desempate": [
+          "E14",
+          "E18"
+        ],
+        "mejores_candidatos_de_la_vuelta": [
+          {
+            "candidato": "E06",
+            "costo": 6,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "6"
+          },
+          {
+            "candidato": "E14",
+            "costo": 6,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "6"
+          },
+          {
+            "candidato": "E18",
+            "costo": 6,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "6"
+          },
+          {
+            "candidato": "E07",
+            "costo": 7,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "7"
+          },
+          {
+            "candidato": "E31",
+            "costo": 7,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "7"
+          }
+        ]
+      }
+    ]
+  },
+  "una_sola_tabla": null
+}

@@ -1,6 +1,29 @@
 % =====================================================================
 % Variante 3 (responsable A). Se incluye desde Informe_Tecnico.tex con \input{seccion_variante3}.
+% Los números del caso de control salen de tablas_resultados.tex (docs/generar_tablas.py); estos son los
+% valores por defecto si ese archivo no los trae.
 % =====================================================================
+\providecommand{\EjCtlTresB}{4}
+\providecommand{\EjCtlTresDurSin}{39}
+\providecommand{\EjCtlTresHeurEtapas}{B}
+\providecommand{\EjCtlTresHeurCosto}{1}
+\providecommand{\EjCtlTresHeurDur}{35}
+\providecommand{\EjCtlTresExEtapas}{C}
+\providecommand{\EjCtlTresExCosto}{4}
+\providecommand{\EjCtlTresExDur}{28}
+\providecommand{\EjCtlTresEnumEtapas}{C}
+\providecommand{\EjCtlTresEnumCosto}{4}
+\providecommand{\EjCtlTresEnumDur}{28}
+\providecommand{\EjCtlTresTablaHeur}{%
+\begin{tabular}{@{}cclllc@{}}
+\toprule
+Vuelta & Duración & Ruta crítica & Caben ($d_i/c_i$) & Elige & Costo acumulado \\
+\midrule
+1 & 39 & A$\to$B$\to$C$\to$D & B ($4/1$), C ($11/4$) & B & 1 \\
+2 & 35 & A$\to$B$\to$C$\to$D & ninguna & se detiene & 1 \\
+\bottomrule
+\end{tabular}}
+
 \section{Variante 3: flujo con rutas paralelas sin cruce}\label{sec:v3}
 
 \subsection{Formalización}
@@ -12,6 +35,8 @@
 \Tfin(x)=\max_{P\ \text{ruta de }G}\ \sum_{i\in P}\bigl(t_i-d_i\,x_i\bigr).
 \]
 \textbf{Problema.} $\min\ \Tfin(x)$ sujeto a $\sum_i c_i x_i\le B$, $x\in\{0,1\}^n$.
+
+\textbf{Tamaño de la entrada.} Una instancia son $3n$ enteros, las $m$ aristas y $B$. Crecen $n$ y $m$: la ruta más larga recorre cada etapa y cada arista, así que su medida natural es $n+m$ (con $m$ entre $n-1$ en una cadena y $\Theta(n^2)$ en un grafo denso). Para la aceleración importa además cuántas etapas \emph{candidatas} hay ($k\le n$, las que tienen $d_i>0$ y $c_i\le B$), porque la enumeración es exponencial en $k$, y, en la programación dinámica por ramas, el \emph{valor} de $B$, que como en la Parte~1 hace pseudopolinomial al algoritmo.
 
 \textbf{Ramas sin cruce.} El flujo tiene la forma \emph{inicio} $\to$ $k$ \emph{ramas} $\to$ \emph{fin}: el inicio y el fin son cadenas (pueden ser vacías), cada rama es una cadena y no hay aristas entre ramas distintas. Así es el caso del monitor para esta variante: $E01$, luego las ramas $(E02,E03,E04)$, $(E05,E06,E07)$ y $(E08,E09)$, y al final $E10$. Si hay aristas que cruzan de una rama a otra (la variante 4), el flujo es un grafo acíclico general.
 
@@ -56,12 +81,13 @@ Por inducción en el orden en que salen las etapas. $u$ entra a la cola solo cua
 \]
 El programa lleva la cuenta de etapas procesadas y aristas revisadas, y las pruebas comprueban que siempre suman exactamente $n+m$. (El orden topológico de la entrega 1 usa un montículo para desempatar y cuesta $O(n\log n+m)$; por eso esta variante tiene su propio recorrido con cola simple.)
 
-\subsection{Dificultad}
+\subsection{Dificultad: por qué la tabla de la mochila ya no sirve}\label{sec:v3-dif}
 
-\begin{itemize}[nosep]
-  \item \textbf{Sin cruce es $\NP$-difícil, pero solo en sentido débil.} Con una sola rama el flujo es una cadena y el problema es la Parte~1, que ya se probó $\NP$-difícil. Pero la programación dinámica de la sección siguiente es pseudopolinomial, así que no es fuertemente $\NP$-difícil (salvo que $\mathsf{P}=\NP$).
-  \item \textbf{Con cruces es más difícil.} El flujo general es el problema discreto de compromiso tiempo--costo en redes de proyectos, que De et al.\ (1997) prueban fuertemente $\NP$-difícil en su versión general, con varias duraciones posibles por actividad. En nuestro caso cada etapa tiene solo dos (acelerar o no) y aquí no se demuestra ese resultado para esa versión; se usa como explicación de por qué, cuando hay cruces, se recurre a un método exacto exponencial y a una heurística.
-\end{itemize}
+La programación dinámica de la Parte~1 funciona porque en una cadena el ahorro es \emph{aditivo}: cada etapa acelerada ahorra $d_i$ sin importar las demás, y entonces la mejor solución con presupuesto $b$ se arma con la mejor de $b-c_i$. En un grafo con rutas paralelas eso se rompe (el ahorro depende de cuál es la ruta más lenta), y no es un problema de la tabla sino del problema mismo: decidir qué actividades acelerar en una red de proyecto con duraciones y costos discretos (el problema discreto de compromiso tiempo--costo) es \textbf{fuertemente} $\NP$-difícil (De et al., 1997). Un problema fuertemente $\NP$-difícil no tiene algoritmo pseudopolinomial salvo que $\mathsf{P}=\NP$. La tabla de la mochila es justamente un algoritmo pseudopolinomial (su tamaño crece con el valor de $B$), así que ninguna tabla indexada por el presupuesto puede resolver el grafo general. Por eso el exacto de esta variante enumera subconjuntos, en tiempo exponencial y solo con pocas candidatas, y para tamaños grandes se usa la heurística de la ruta crítica.
+
+El resultado de De et al.\ está enunciado para el problema discreto general, donde cada actividad puede tener varias duraciones; aquí cada etapa tiene dos (acelerar o no). Se usa tal como lo cita la guía, sin demostrarlo de nuevo para ese caso.
+
+\textbf{La forma sin cruce es un caso especial (extra).} Si el flujo es \emph{inicio} $\to$ ramas $\to$ \emph{fin}, la duración vuelve a separarse en cadenas independientes y sí hay una programación dinámica pseudopolinomial, la de la sección siguiente. No contradice lo anterior: es una familia particular de grafos, no el grafo general. Sigue siendo $\NP$-difícil (en sentido débil), porque con una sola rama es la Parte~1. El programa la usa cuando reconoce la forma y la compara siempre contra la enumeración en las pruebas.
 
 \subsection{Algoritmo exacto para ramas sin cruce}
 
@@ -97,18 +123,23 @@ $B=20$ y la duración sin acelerar es $69$: $10$ ($E01$) $+\ 41$ (la rama $E02$-
 
 \subsection{Algoritmo exacto para cualquier flujo: código Gray}
 
-Cuando el flujo no tiene la forma de ramas sin cruce se prueban todos los subconjuntos. Solo vale la pena acelerar las etapas \emph{candidatas}, las que tienen $d_i>0$ y $c_i\le B$; sean $k$. Los $2^k$ subconjuntos se recorren en orden de código Gray: en el paso $j$ cambia la candidata del bit menos significativo encendido de $j$. Así se visitan todos exactamente una vez y cada uno se diferencia del anterior en una sola etapa, de modo que el costo y los pesos se actualizan en $O(1)$. A cada subconjunto que cabe en $B$ se le calcula $\Tfin$ con el Algoritmo~\ref{alg:ruta}:
+Cuando el flujo no tiene la forma de ramas sin cruce se prueban todos los subconjuntos. Solo vale la pena acelerar las etapas \emph{candidatas}, las que tienen $d_i>0$ y $c_i\le B$; sean $k$. Los $2^k$ subconjuntos se recorren en orden de código Gray: en el paso $j$ cambia la candidata del bit menos significativo encendido de $j$. Así se visitan todos exactamente una vez y cada uno se diferencia del anterior en una sola etapa, de modo que el costo y los pesos se actualizan en $O(1)$. A cada subconjunto que cabe en $B$ se le calcula $\Tfin$ con el Algoritmo~\ref{alg:ruta}.
+
+\textbf{Conteo.} Elegir las candidatas cuesta $\Theta(n)$. Hay $2^k$ subconjuntos; por cada uno, cambiar una etapa y su costo es $O(1)$ y, si cabe, la ruta más larga cuesta $\Theta(n+m)$ (Lema~\ref{lema:ruta}). En el peor caso caben todos (por ejemplo, con $B\ge\sum_i c_i$), así que
 \[
-T(n,m,k)=O\bigl(2^k\,(n+m)\bigr).
+\boxed{T(n,m,k)=\Theta\bigl(2^k\,(n+m)\bigr)\subseteq O\bigl(2^n\,(n+m)\bigr)}\qquad (k\le n).
 \]
-Ante empates se queda la de menor costo. Si $k>20$ no se corre y el programa lo avisa ($2^{20}$ ya es un millón de subconjuntos). En el caso del monitor con cruces (variante 4) hay $10$ candidatas: se revisan $1024$ subconjuntos, $734$ caben en $B=24$ y el óptimo es $49$.
+Es la cota de la guía para la enumeración; contar solo candidatas no cambia el peor caso, pero en la práctica deja fuera las etapas que no caben o no ahorran.
+
+\textbf{Desempate.} Ante igual duración se queda el subconjunto de menor máscara (el bit $i$ es la $i$-ésima candidata en el orden de la entrada); la ruta que reporta es la lexicográficamente menor, como en la heurística. En una cadena la ruta más larga es la suma de las duraciones y este desempate coincide con el de la mochila de la Parte~1 (ante empate no acelera), así que la enumeración devuelve el mismo subconjunto que la tabla; las pruebas lo comprueban en cadenas al azar y en el caso de la profesora. Si $k>20$ no se corre y el programa lo avisa ($2^{20}$ ya es un millón de subconjuntos). En el caso del monitor con cruces (variante 4) hay $10$ candidatas: se revisan $1024$ subconjuntos, $734$ caben en $B=24$ y el óptimo es $49$.
 
 \subsection{Heurística de la ruta crítica}
 
-\textbf{Idea.} Mientras se pueda: calcular la ruta crítica y acelerar, de sus etapas que todavía caben en el presupuesto, la de mayor $d_i/c_i$. Los desempates son los de la guía: ante igual razón gana la de mayor $d_i$, y si también empatan, la de menor índice; si hay varias rutas críticas se toma la lexicográficamente menor (de una etapa sin predecesores a una sin sucesores, comparando índices). La razón se compara con productos cruzados, sin decimales. La ruta lexicográfica sale de un recorrido hacia atrás con $\mathit{cola}[v]=w_v+\max\{\mathit{cola}[s]:(v,s)\in E\}$: se arranca en la fuente de menor índice con $\mathit{cola}=\Tfin$ y en cada paso se sigue el sucesor de menor índice que conserva la duración, también en $\Theta(n+m)$. Cada vuelta acelera una etapa nueva, así que hay a lo sumo $n+1$ vueltas de costo $\Theta(n+m)$:
+\textbf{Idea.} Mientras se pueda: calcular la ruta crítica y acelerar, de sus etapas que todavía caben en el presupuesto, la de mayor $d_i/c_i$. Los desempates son los de la guía: ante igual razón gana la de mayor $d_i$, y si también empatan, la de menor índice; si hay varias rutas críticas se toma la lexicográficamente menor (de una etapa sin predecesores a una sin sucesores, comparando índices). La razón se compara con productos cruzados, sin decimales. La ruta lexicográfica sale de un recorrido hacia atrás con $\mathit{cola}[v]=w_v+\max\{\mathit{cola}[s]:(v,s)\in E\}$: se arranca en la fuente de menor índice con $\mathit{cola}=\Tfin$ y en cada paso se sigue el sucesor de menor índice que conserva la duración, también en $\Theta(n+m)$. \textbf{Conteo.} Cada vuelta hace la ruta más larga hacia adelante y la ruta lexicográfica hacia atrás, $2(n+m)$ operaciones contadas (etapas procesadas más aristas revisadas), y recorre las etapas de la ruta para elegir, $O(n)$. Cada vuelta acelera una etapa nueva o termina, así que hay a lo sumo $n+1$ vueltas:
 \[
-T(n,m)=O\bigl(n\,(n+m)\bigr).
+\boxed{T(n,m)=O\bigl(n\,(n+m)\bigr)} .
 \]
+La cota se alcanza cuando la heurística acelera una fracción fija de las etapas; si el presupuesto se acaba pronto, hay menos vueltas.
 
 \textbf{No siempre es óptima.} En el caso del monitor:
 
@@ -133,6 +164,55 @@ Termina en $57$ contra el óptimo $48$. La heurística va saltando entre las dos
   \item \textbf{Caso 14 (cadena).} Aun sin ramas falla como un voraz de mochila: toma $E01$ (razón $3$) y luego $E03$, y ya no cabe $E02$: $19$. Lo óptimo es acelerar solo $E02$: $14$.
 \end{itemize}
 
+\subsection{Caso de control de la guía (Tabla 4.1)}\label{sec:v3-control}
+
+Etapas $A$, $B$, $C$, $D$ (en ese orden de índices) con aristas $A\to B$, $A\to C$, $B\to C$ y $C\to D$, y $B=\EjCtlTresB$:
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrc@{}}
+\toprule
+Etapa & $t_i$ & $c_i$ & $d_i$ & $d_i/c_i$\\
+\midrule
+$A$ & 10 & 6 & 2 & $1/3$\\
+$B$ & 11 & 1 & 4 & $4$\\
+$C$ & 12 & 4 & 11 & $11/4$\\
+$D$ & 6 & 5 & 4 & $4/5$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Sin acelerar, $A\to B\to C\to D$ mide $\EjCtlTresDurSin$ y $A\to C\to D$ mide $28$. Es la forma sin cruce con inicio $A$, una rama $(B)$, una rama vacía (la arista $A\to C$) y fin $C, D$.
+
+\textbf{Heurística.} $A$ ($c=6$) y $D$ ($c=5$) no caben en $4$; de la ruta crítica solo caben $B$ y $C$, y gana $B$ por razón ($4>11/4$):
+
+\begin{center}
+\small
+\EjCtlTresTablaHeur
+\end{center}
+
+Devuelve $\{\EjCtlTresHeurEtapas\}$ con costo $\EjCtlTresHeurCosto$ y duración $\EjCtlTresHeurDur$.
+
+\textbf{Enumeración.} Las candidatas son $B$ y $C$ ($k=2$), así que hay $4$ subconjuntos:
+
+\begin{center}
+\small
+\begin{tabular}{@{}lccl@{}}
+\toprule
+Subconjunto & Costo & Duración & \\
+\midrule
+$\emptyset$ & 0 & 39 & \\
+$\{B\}$ & 1 & 35 & \\
+$\{C\}$ & 4 & 28 & óptimo\\
+$\{B,C\}$ & 5 & -- & no cabe\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Con $C$ acelerada las dos rutas miden $10+11+1+6=28$ y $10+1+6=17$. La enumeración devuelve $\{\EjCtlTresEnumEtapas\}$ con costo $\EjCtlTresEnumCosto$ y duración $\EjCtlTresEnumDur$, y la programación dinámica por ramas da lo mismo ($\{\EjCtlTresExEtapas\}$, $\EjCtlTresExDur$): los dos resultados de la Tabla~4.1. La heurística pierde porque compra la mejor razón y después ya no le alcanza para $C$, que es la que acorta las dos rutas a la vez. Se reproduce con \texttt{python ejecutar\_casos.py casos\_control/control\_variante\_3\_guia.json -{}-salida resultados\_control\_v3}.
+
 \subsection{Implementación y verificación}
 
-El grafo vive en \texttt{dag.py} (ruta más larga y reconocimiento de la forma de ramas) y los algoritmos en \texttt{variante3.py}. El programa usa la programación dinámica por ramas cuando el flujo tiene esa forma (y $k\,B^2$ no pasa de $5\cdot 10^6$), y si no, el código Gray; la heurística corre siempre. El verificador recalcula costos y duraciones con su propia ruta más larga, comprueba que la heurística no le gane al exacto y, con a lo sumo $16$ candidatas, calcula el óptimo probando todos los subconjuntos. Las pruebas comparan la programación dinámica por ramas contra el código Gray en $400$ formas al azar, y el código Gray contra fuerza bruta y contra la ramificación y acotamiento de la entrega 1.
+El grafo vive en \texttt{dag.py} (ruta más larga y reconocimiento de la forma de ramas) y los algoritmos en \texttt{variante3.py}. El programa usa la programación dinámica por ramas cuando el flujo tiene esa forma (y $k\,B^2$ no pasa de $5\cdot 10^6$), y si no, el código Gray; la heurística corre siempre. El verificador recalcula costos y duraciones con su propia ruta más larga, comprueba que la heurística no le gane al exacto y, con a lo sumo $16$ candidatas, calcula el óptimo probando todos los subconjuntos. Las pruebas comparan la programación dinámica por ramas contra el código Gray en $400$ formas al azar, y el código Gray contra fuerza bruta y contra la ramificación y acotamiento de la entrega 1. En cadenas comprueban que la ruta más larga es la suma de las duraciones y que la enumeración elige el mismo subconjunto que la mochila de la Parte~1.
+
+\textbf{Lectura del grafo.} Al medir la ruta más larga con $32\,000$ etapas apareció que leer la entrada tardaba más que el algoritmo: \texttt{entrada.py} buscaba cada extremo de arista en una lista, $O(n)$ por arista, $O(n\,m)$ en total. Ahora usa un conjunto y la lectura es $O(n+m)$. La medición de esta variante está en las Secciones~\ref{sec:exp-e6} a~\ref{sec:exp-e8}.

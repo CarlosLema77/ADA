@@ -1,0 +1,61 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_13_auditoria_con_costos",
+  "archivo": "propio_13_auditoria_con_costos.json",
+  "aplica": true,
+  "factible": true,
+  "presupuesto_conjunto": 45,
+  "exacto": {
+    "metodo": "cobertura_minima_y_aceleracion_optima",
+    "auditoria": {
+      "interacciones": [
+        "E05"
+      ],
+      "costo": 25,
+      "optimo_probado": true
+    },
+    "ejecutado": true,
+    "factible": true,
+    "presupuesto_aceleracion": 20,
+    "aceleracion": {
+      "metodo": "programacion_dinamica_cadena_ultima_fila",
+      "etapas_aceleradas": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05"
+      ],
+      "costo_usado": 20,
+      "duracion_sin_acelerar": 65,
+      "duracion_final": 45,
+      "ahorro": 20,
+      "optimo_probado": true
+    },
+    "costo_total": 45,
+    "duracion_final": 45
+  },
+  "voraz": {
+    "metodo": "voraz_ponderado_y_aceleracion_optima",
+    "auditoria": {
+      "interacciones": [
+        "E01",
+        "E02",
+        "E03",
+        "E04"
+      ],
+      "costo": 50
+    },
+    "factible": false,
+    "mensaje": "auditar cuesta 50 y el presupuesto conjunto es 45"
+  },
+  "comparacion": {
+    "a_estrella": 25,
+    "a_g": 50,
+    "diferencia_auditoria": 25,
+    "perdida_duracion": null,
+    "situacion": "a* <= B < a_g: solo el exacto alcanza a auditar",
+    "cota_perdida": null
+  }
+}

@@ -60,6 +60,31 @@ Exp. & Qué mide & Duración aprox.\\
 \end{center}
 Las duraciones son las de la PC de pruebas. \texttt{python experimentos.py -{}-lista} muestra todos los experimentos disponibles, también los de las demás partes.
 
+\subsection{Experimentos de la Parte 1 y las variantes 2 y 3}
+
+\begin{center}
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{9.2cm}r@{}}
+\toprule
+Exp. & Qué mide & Duración aprox.\\
+\midrule
+\texttt{e1} & programación dinámica de la Parte~1: tiempo contra $n$, contra $B$ y contra las celdas $(n+1)(B+1)$ & 40 s\\
+\texttt{e2} & la misma tabla contra los bits de $B$: cada bit duplica el tiempo (pseudopolinomial) & 20 s\\
+\texttt{e5} & variante~2: pérdida del voraz contra el exacto y contra la cota, en 1400 cadenas pequeñas & 6 s\\
+\texttt{e6} & variante~3: ruta más larga contra $n+m$ (cola simple y montículo) y conteo de operaciones & 9 s\\
+\texttt{e7} & variante~3: enumeración en código Gray contra $2^k(n+m)$ y programación dinámica por ramas contra $B$ y contra $n$ & 45 s\\
+\texttt{e8} & variante~3: tiempo de la heurística y su calidad contra el exacto en 900 instancias & 30 s\\
+\texttt{e9} & variante~2: tiempo de cada pieza (voraz, cobertura exacta, tabla y total) contra $n$ y contra $B-a^*$ & 1 min\\
+\bottomrule
+\end{tabular}
+\end{center}
+Se corrieron en otra máquina que \texttt{e0}, \texttt{e3} y \texttt{e4}, con el mismo método; \texttt{e9} con 15 repeticiones:
+\begin{Verbatim}
+python experimentos.py --solo e1 e2 e5 e6 e7 e8
+python experimentos.py --solo e9 --repeticiones 15
+\end{Verbatim}
+Los generadores que usan son \texttt{cadena}, \texttt{capas}, \texttt{ramas} y \texttt{cadena\_con\_cobertura}.
+
 \textbf{Cómo se mide.} El tiempo es el del algoritmo solo: la instancia se arma antes. Se apaga el recolector de basura mientras se mide, una llamada que dura menos de 2~ms se repite en un ciclo y se divide, y de las repeticiones se reporta el mínimo (la mediana queda en el \texttt{.csv}). Los conteos de \texttt{e3} no dependen del reloj y salen iguales en cualquier máquina.
 
 \subsection{Generadores de instancias}

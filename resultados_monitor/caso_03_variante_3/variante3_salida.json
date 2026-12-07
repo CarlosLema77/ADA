@@ -1,0 +1,74 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "variante_3",
+  "archivo": "variante_3.json",
+  "aplica": true,
+  "presupuesto_B": 20,
+  "duracion_sin_acelerar": 69,
+  "exacto": {
+    "metodo": "programacion_dinamica_por_ramas",
+    "ejecutado": true,
+    "etapas_aceleradas": [
+      "E01",
+      "E02",
+      "E07",
+      "E10"
+    ],
+    "costo_usado": 19,
+    "duracion_final": 48,
+    "ahorro": 21,
+    "ruta_critica": [
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "E10"
+    ]
+  },
+  "heuristica": {
+    "metodo": "heuristica_ruta_critica",
+    "ejecutado": true,
+    "etapas_aceleradas": [
+      "E02",
+      "E03",
+      "E06",
+      "E07"
+    ],
+    "costo_usado": 17,
+    "duracion_final": 57,
+    "ahorro": 12,
+    "ruta_critica": [
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "E10"
+    ]
+  },
+  "comparacion": {
+    "diferencia": 9,
+    "heuristica_es_optima": false,
+    "enumeracion_misma_duracion": true
+  },
+  "enumeracion": {
+    "metodo": "enumeracion_codigo_gray",
+    "ejecutado": true,
+    "etapas_aceleradas": [
+      "E01",
+      "E02",
+      "E07",
+      "E10"
+    ],
+    "costo_usado": 19,
+    "duracion_final": 48,
+    "ahorro": 21,
+    "ruta_critica": [
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "E10"
+    ]
+  }
+}

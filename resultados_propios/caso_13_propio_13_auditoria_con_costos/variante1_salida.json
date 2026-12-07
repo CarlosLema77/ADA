@@ -1,0 +1,48 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_13_auditoria_con_costos",
+  "archivo": "propio_13_auditoria_con_costos.json",
+  "aplica": true,
+  "factible": true,
+  "voraz": {
+    "metodo": "voraz_menor_costo_por_categoria_nueva",
+    "n_candidatos": 6,
+    "r_categorias": 4,
+    "factible": true,
+    "interacciones_elegidas": [
+      "E01",
+      "E02",
+      "E03",
+      "E04"
+    ],
+    "tamano": 4,
+    "costo_total": 50,
+    "d_max_categorias_por_candidato": 4,
+    "factor_H_d": 2.0833,
+    "garantia": "costo_total <= H(d) * costo óptimo",
+    "cubre_todas_las_categorias": true
+  },
+  "exacto": {
+    "metodo": "ramificacion_y_acotamiento_costo_minimo",
+    "n_candidatos": 6,
+    "r_categorias": 4,
+    "factible": true,
+    "interacciones_elegidas": [
+      "E05"
+    ],
+    "tamano": 1,
+    "costo_total": 25,
+    "optimo_probado": true,
+    "cubre_todas_las_categorias": true
+  },
+  "comparacion": {
+    "costo_voraz": 50,
+    "costo_exacto": 25,
+    "diferencia": 25,
+    "razon_voraz_sobre_exacto": 2.0,
+    "d": 4,
+    "factor_H_d": 2.0833,
+    "nota": "si el exacto no está probado, su costo es el mejor encontrado y la razón no certifica la cota"
+  }
+}

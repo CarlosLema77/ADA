@@ -1,0 +1,74 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_03_diamante",
+  "archivo": "propio_03_diamante.json",
+  "aplica": true,
+  "factible": true,
+  "presupuesto_conjunto": 35,
+  "exacto": {
+    "metodo": "cobertura_minima_y_aceleracion_optima",
+    "auditoria": {
+      "interacciones": [
+        "B",
+        "D"
+      ],
+      "costo": 14,
+      "optimo_probado": true
+    },
+    "ejecutado": true,
+    "factible": true,
+    "presupuesto_aceleracion": 21,
+    "aceleracion": {
+      "metodo": "ramificacion_y_acotamiento",
+      "etapas_aceleradas": [
+        "A",
+        "B",
+        "D"
+      ],
+      "costo_usado": 7,
+      "duracion_sin_acelerar": 14,
+      "duracion_final": 6,
+      "ahorro": 8,
+      "optimo_probado": true
+    },
+    "costo_total": 21,
+    "duracion_final": 6
+  },
+  "voraz": {
+    "metodo": "voraz_ponderado_y_aceleracion_optima",
+    "auditoria": {
+      "interacciones": [
+        "B",
+        "D"
+      ],
+      "costo": 14
+    },
+    "ejecutado": true,
+    "factible": true,
+    "presupuesto_aceleracion": 21,
+    "aceleracion": {
+      "metodo": "ramificacion_y_acotamiento",
+      "etapas_aceleradas": [
+        "A",
+        "B",
+        "D"
+      ],
+      "costo_usado": 7,
+      "duracion_sin_acelerar": 14,
+      "duracion_final": 6,
+      "ahorro": 8,
+      "optimo_probado": true
+    },
+    "costo_total": 21,
+    "duracion_final": 6
+  },
+  "comparacion": {
+    "a_estrella": 14,
+    "a_g": 14,
+    "diferencia_auditoria": 0,
+    "perdida_duracion": 0,
+    "situacion": "a_g <= B: los dos alcanzan a auditar",
+    "cota_perdida": null
+  }
+}

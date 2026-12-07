@@ -1,0 +1,114 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_13_auditoria_con_costos",
+  "archivo": "propio_13_auditoria_con_costos.json",
+  "parte1": {
+    "ok": true,
+    "chequeos": {
+      "ids_validos_sin_repetidos": true,
+      "costo_recalculado": 12,
+      "respeta_presupuesto": true,
+      "costo_coincide_con_la_salida": true,
+      "duracion_sin_acelerar_recalculada": 65,
+      "duracion_final_recalculada": 52,
+      "duraciones_coinciden_con_la_salida": true,
+      "ahorro_coincide": true,
+      "duracion_optima_por_enumeracion": 52,
+      "es_optima": true
+    }
+  },
+  "parte2": {
+    "ok": true,
+    "chequeos": {
+      "ids_validos_sin_repetidos": true,
+      "categorias_sin_cubrir": [],
+      "cubre_todas": true,
+      "tamano_coincide": true,
+      "optimo_por_enumeracion": 1,
+      "brecha_voraz_menos_optimo": 0,
+      "cota_H(d)*optimo": 2.0833,
+      "cumple_la_cota_de_aproximacion": true
+    }
+  },
+  "variante1": {
+    "ok": true,
+    "chequeos": {
+      "voraz": {
+        "ids_validos_sin_repetidos": true,
+        "categorias_sin_cubrir": [],
+        "cubre_todas": true,
+        "costo_recalculado": 50,
+        "costo_coincide_con_la_salida": true,
+        "tamano_coincide": true,
+        "cota_H(d)*optimo": 52.0833,
+        "cumple_la_cota_de_aproximacion": true
+      },
+      "exacto": {
+        "ids_validos_sin_repetidos": true,
+        "categorias_sin_cubrir": [],
+        "cubre_todas": true,
+        "costo_recalculado": 25,
+        "costo_coincide_con_la_salida": true,
+        "tamano_coincide": true,
+        "no_baja_del_optimo": true,
+        "es_optimo": true
+      },
+      "optimo": 25,
+      "metodo_del_optimo": "programacion_dinamica_sobre_categorias"
+    }
+  },
+  "variante2": {
+    "ok": true,
+    "chequeos": {
+      "exacto": {
+        "ids_validos_sin_repetidos": true,
+        "cubre_todas": true,
+        "costo_auditoria_recalculado": 25,
+        "costo_aceleracion_recalculado": 20,
+        "costo_total_recalculado": 45,
+        "costos_coinciden_con_la_salida": true,
+        "respeta_presupuesto": true,
+        "duracion_final_recalculada": 45,
+        "duracion_coincide_con_la_salida": true
+      },
+      "voraz": {
+        "costo_auditoria_recalculado": 50,
+        "de_verdad_no_cabe": true
+      },
+      "a_estrella": 25,
+      "duracion_optima": 45,
+      "exacto_es_optimo": true
+    }
+  },
+  "variante3": {
+    "ok": true,
+    "chequeos": {
+      "duracion_sin_acelerar_recalculada": 65,
+      "exacto": {
+        "ids_validos_sin_repetidos": true,
+        "costo_recalculado": 12,
+        "respeta_presupuesto": true,
+        "costo_coincide_con_la_salida": true,
+        "duracion_final_recalculada": 52,
+        "duracion_coincide_con_la_salida": true
+      },
+      "heuristica": {
+        "ids_validos_sin_repetidos": true,
+        "costo_recalculado": 12,
+        "respeta_presupuesto": true,
+        "costo_coincide_con_la_salida": true,
+        "duracion_final_recalculada": 52,
+        "duracion_coincide_con_la_salida": true
+      },
+      "heuristica_no_mejora_al_exacto": true,
+      "enumeracion": {
+        "respeta_presupuesto": true,
+        "duracion_final_recalculada": 52,
+        "misma_duracion_que_el_exacto": true
+      },
+      "duracion_optima_por_enumeracion": 52,
+      "exacto_es_optimo": true
+    }
+  }
+}
