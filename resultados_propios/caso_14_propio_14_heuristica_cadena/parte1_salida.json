@@ -1,0 +1,21 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_14_heuristica_cadena",
+  "archivo": "propio_14_heuristica_cadena.json",
+  "metodo": "programacion_dinamica_cadena",
+  "presupuesto_B": 5,
+  "etapas_aceleradas": [
+    "E02"
+  ],
+  "costo_usado": 5,
+  "duracion_sin_acelerar": 24,
+  "duracion_final": 14,
+  "ahorro": 10,
+  "optimo_probado": true,
+  "x": {
+    "E01": 0,
+    "E02": 1,
+    "E03": 0
+  }
+}

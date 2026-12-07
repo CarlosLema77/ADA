@@ -1,0 +1,31 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "variante_3",
+  "archivo": "variante_3.json",
+  "metodo": "ramificacion_y_acotamiento",
+  "presupuesto_B": 20,
+  "etapas_aceleradas": [
+    "E01",
+    "E02",
+    "E07",
+    "E10"
+  ],
+  "costo_usado": 19,
+  "duracion_sin_acelerar": 69,
+  "duracion_final": 48,
+  "ahorro": 21,
+  "optimo_probado": true,
+  "x": {
+    "E01": 1,
+    "E02": 1,
+    "E03": 0,
+    "E04": 0,
+    "E05": 0,
+    "E06": 0,
+    "E07": 1,
+    "E08": 0,
+    "E09": 0,
+    "E10": 1
+  }
+}

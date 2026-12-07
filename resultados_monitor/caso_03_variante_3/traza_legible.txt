@@ -1,0 +1,43 @@
+CASO variante_3  (versión entrega2-1.0)
+n = 10 etapas, r = 1 categorías, B = 20, aristas del flujo = 11
+
+== PARTE 1: aceleración ==
+método: ramificacion_y_acotamiento
+candidatas=10  nodos explorados=34  podas por cota=17  duración inicial (voraz)=57
+  mejora en el nodo 4: duración 51 con costo 20
+  mejora en el nodo 13: duración 50 con costo 20
+  mejora en el nodo 22: duración 48 con costo 19
+etapas aceleradas: ['E01', 'E02', 'E07', 'E10']
+costo usado = 19 de B = 20; duración 69 -> 48  (ahorro 21); óptimo probado: True
+
+== PARTE 2: cobertura de auditoría ==
+método: voraz de mayor ganancia (desempate: gana el candidato que aparece primero en la entrada)
+  vuelta 1: elige E01 (ganancia 1), cubre nuevas ['R1']; cubiertas 1/1, faltan 0
+interacciones elegidas: ['E01']  (tamaño 1)
+
+== VARIANTE 1: cobertura de auditoría con costos a_j ==
+voraz: menor costo por categoría nueva (desempate: gana el candidato que aparece primero en la entrada)
+  vuelta 1: elige E01 (costo 1, ganancia 1, costo por categoría 1); acumulado 1, cubiertas 1/1
+voraz: ['E01']  costo 1
+exacto: nodos explorados=1  podas por cota=1  candidatos tras dominancia=1  costo inicial (voraz)=1
+exacto: ['E01']  costo 1; óptimo probado: True
+voraz / exacto = 1.0  (cota H(d) = 1.0, d = 1)
+
+== VARIANTE 2: un solo presupuesto para auditar y acelerar ==
+NO APLICA: el caso no trae parametros.presupuesto_conjunto_aceleracion_y_auditoria
+
+== VARIANTE 3: aceleración en un flujo con rutas paralelas ==
+duración sin acelerar: 69, B = 20
+exacto: programacion_dinamica_por_ramas
+  forma: inicio ['E01'] -> ramas [['E02', 'E03', 'E04'], ['E05', 'E06', 'E07'], ['E08', 'E09']] -> fin ['E10']
+  presupuesto: serie 13, ramas [5, 2, 0]
+  acelera ['E01', 'E02', 'E07', 'E10']  costo 19; duración 48; ruta crítica ['E01', 'E02', 'E03', 'E04', 'E10']
+enumeración (código Gray): acelera ['E01', 'E02', 'E07', 'E10']  costo 19; duración 48
+heurística de la ruta crítica (mayor d/c; empate: mayor d, luego menor índice; ruta lexicográfica):
+  paso 1: duración 69, ruta ['E01', 'E02', 'E03', 'E04', 'E10'], elige E02 (costo acumulado 5)
+  paso 2: duración 65, ruta ['E01', 'E05', 'E06', 'E07', 'E10'], elige E07 (costo acumulado 7)
+  paso 3: duración 61, ruta ['E01', 'E02', 'E03', 'E04', 'E10'], elige E03 (costo acumulado 10)
+  paso 4: duración 61, ruta ['E01', 'E05', 'E06', 'E07', 'E10'], elige E06 (costo acumulado 17)
+  paso 5: duración 57, ruta ['E01', 'E02', 'E03', 'E04', 'E10'], elige nada (ninguna etapa de la ruta cabe) (costo acumulado 17)
+  acelera ['E02', 'E03', 'E06', 'E07']  costo 17; duración 57
+heurística - exacto = 9

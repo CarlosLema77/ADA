@@ -1,0 +1,190 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_13_auditoria_con_costos",
+  "archivo": "propio_13_auditoria_con_costos.json",
+  "metodo": "programacion_dinamica_cadena",
+  "recurrencia": "DP[i][b] = max(DP[i-1][b], DP[i-1][b-c_i] + d_i) si c_i <= b; si no, DP[i-1][b]",
+  "orden_de_la_cadena": [
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+    "E06"
+  ],
+  "dimension_tabla": {
+    "filas": 7,
+    "columnas": 13
+  },
+  "celdas": 91,
+  "decisiones_reconstruccion": [
+    {
+      "posicion": 1,
+      "presupuesto_antes": 4,
+      "dp_i_b": 3,
+      "acelerar": true,
+      "costo": 4,
+      "ahorro": 3,
+      "presupuesto_despues": 0,
+      "etapa": "E01"
+    },
+    {
+      "posicion": 2,
+      "presupuesto_antes": 4,
+      "dp_i_b": 3,
+      "acelerar": false,
+      "costo": 0,
+      "ahorro": 0,
+      "presupuesto_despues": 4,
+      "etapa": "E02"
+    },
+    {
+      "posicion": 3,
+      "presupuesto_antes": 4,
+      "dp_i_b": 3,
+      "acelerar": false,
+      "costo": 0,
+      "ahorro": 0,
+      "presupuesto_despues": 4,
+      "etapa": "E03"
+    },
+    {
+      "posicion": 4,
+      "presupuesto_antes": 10,
+      "dp_i_b": 9,
+      "acelerar": true,
+      "costo": 6,
+      "ahorro": 6,
+      "presupuesto_despues": 4,
+      "etapa": "E04"
+    },
+    {
+      "posicion": 5,
+      "presupuesto_antes": 12,
+      "dp_i_b": 13,
+      "acelerar": true,
+      "costo": 2,
+      "ahorro": 4,
+      "presupuesto_despues": 10,
+      "etapa": "E05"
+    },
+    {
+      "posicion": 6,
+      "presupuesto_antes": 12,
+      "dp_i_b": 13,
+      "acelerar": false,
+      "costo": 0,
+      "ahorro": 0,
+      "presupuesto_despues": 12,
+      "etapa": "E06"
+    }
+  ],
+  "tabla_dp": [
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      3,
+      5,
+      5,
+      5,
+      5,
+      8,
+      8,
+      8,
+      8
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      3,
+      5,
+      5,
+      5,
+      7,
+      8,
+      8,
+      8,
+      10
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      3,
+      5,
+      6,
+      6,
+      7,
+      8,
+      9,
+      11,
+      11
+    ],
+    [
+      0,
+      0,
+      4,
+      4,
+      4,
+      6,
+      7,
+      9,
+      10,
+      10,
+      11,
+      12,
+      13
+    ],
+    [
+      0,
+      0,
+      4,
+      4,
+      4,
+      6,
+      7,
+      9,
+      10,
+      10,
+      11,
+      12,
+      13
+    ]
+  ]
+}

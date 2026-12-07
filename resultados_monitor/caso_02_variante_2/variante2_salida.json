@@ -1,0 +1,86 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "variante_2",
+  "archivo": "variante_2.json",
+  "aplica": true,
+  "factible": true,
+  "presupuesto_conjunto": 30,
+  "exacto": {
+    "metodo": "cobertura_minima_y_aceleracion_optima",
+    "auditoria": {
+      "interacciones": [
+        "E01",
+        "E02"
+      ],
+      "costo": 7,
+      "optimo_probado": true
+    },
+    "ejecutado": true,
+    "factible": true,
+    "presupuesto_aceleracion": 23,
+    "aceleracion": {
+      "metodo": "programacion_dinamica_cadena_ultima_fila",
+      "etapas_aceleradas": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06"
+      ],
+      "costo_usado": 23,
+      "duracion_sin_acelerar": 120,
+      "duracion_final": 89,
+      "ahorro": 31,
+      "optimo_probado": true
+    },
+    "costo_total": 30,
+    "duracion_final": 89
+  },
+  "voraz": {
+    "metodo": "voraz_ponderado_y_aceleracion_optima",
+    "auditoria": {
+      "interacciones": [
+        "E03",
+        "E01",
+        "E02"
+      ],
+      "costo": 10
+    },
+    "ejecutado": true,
+    "factible": true,
+    "presupuesto_aceleracion": 20,
+    "aceleracion": {
+      "metodo": "programacion_dinamica_cadena_ultima_fila",
+      "etapas_aceleradas": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05"
+      ],
+      "costo_usado": 20,
+      "duracion_sin_acelerar": 120,
+      "duracion_final": 93,
+      "ahorro": 27,
+      "optimo_probado": true
+    },
+    "costo_total": 30,
+    "duracion_final": 93
+  },
+  "comparacion": {
+    "a_estrella": 7,
+    "a_g": 10,
+    "diferencia_auditoria": 3,
+    "perdida_duracion": 4,
+    "situacion": "a_g <= B: los dos alcanzan a auditar",
+    "cota_perdida": {
+      "rho_max": "3/2",
+      "delta": 3,
+      "d_max": 9,
+      "valor": 13.5,
+      "se_cumple": true
+    }
+  }
+}

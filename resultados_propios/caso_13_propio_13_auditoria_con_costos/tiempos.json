@@ -1,0 +1,49 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_13_auditoria_con_costos",
+  "archivo": "propio_13_auditoria_con_costos.json",
+  "nota": "tiempo del algoritmo solo (sin leer el archivo ni escribir resultados), mediana de varias repeticiones",
+  "parte1": {
+    "repeticiones": 7,
+    "mediana_ms": 0.0102,
+    "minimo_ms": 0.01,
+    "maximo_ms": 0.016
+  },
+  "parte2": {
+    "repeticiones": 7,
+    "mediana_ms": 0.0043,
+    "minimo_ms": 0.0039,
+    "maximo_ms": 0.0067
+  },
+  "variante1_voraz": {
+    "repeticiones": 7,
+    "mediana_ms": 0.015,
+    "minimo_ms": 0.0131,
+    "maximo_ms": 0.0226
+  },
+  "variante1_exacto": {
+    "repeticiones": 7,
+    "mediana_ms": 0.0401,
+    "minimo_ms": 0.0374,
+    "maximo_ms": 0.2893
+  },
+  "variante2": {
+    "repeticiones": 7,
+    "mediana_ms": 0.1121,
+    "minimo_ms": 0.1085,
+    "maximo_ms": 0.1318
+  },
+  "variante3_exacto": {
+    "repeticiones": 7,
+    "mediana_ms": 0.0354,
+    "minimo_ms": 0.0337,
+    "maximo_ms": 0.0437
+  },
+  "variante3_heuristica": {
+    "repeticiones": 7,
+    "mediana_ms": 0.0358,
+    "minimo_ms": 0.0339,
+    "maximo_ms": 0.04
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_04_rutas_paralelas_20",
+  "archivo": "propio_04_rutas_paralelas_20.json",
+  "aplica": true,
+  "presupuesto_B": 72,
+  "duracion_sin_acelerar": 144,
+  "exacto": {
+    "metodo": "enumeracion_codigo_gray",
+    "ejecutado": true,
+    "etapas_aceleradas": [
+      "E01",
+      "E08",
+      "E10",
+      "E12",
+      "E16",
+      "E17",
+      "E19",
+      "E20"
+    ],
+    "costo_usado": 71,
+    "duracion_final": 102,
+    "ahorro": 42,
+    "ruta_critica": [
+      "E01",
+      "E07",
+      "E10",
+      "E15",
+      "E17"
+    ]
+  },
+  "heuristica": {
+    "metodo": "heuristica_ruta_critica",
+    "ejecutado": true,
+    "etapas_aceleradas": [
+      "E01",
+      "E07",
+      "E08",
+      "E10",
+      "E12",
+      "E17",
+      "E19",
+      "E20"
+    ],
+    "costo_usado": 62,
+    "duracion_final": 103,
+    "ahorro": 41,
+    "ruta_critica": [
+      "E01",
+      "E08",
+      "E10",
+      "E16",
+      "E20"
+    ]
+  },
+  "comparacion": {
+    "diferencia": 1,
+    "heuristica_es_optima": false
+  }
+}

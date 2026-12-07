@@ -1,0 +1,19 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "variante_4",
+  "archivo": "variante_4.json",
+  "metodo": "ramificacion_y_acotamiento",
+  "etapas_candidatas": 10,
+  "duracion_solucion_inicial_voraz": 52,
+  "nodos_explorados": 28,
+  "podas_por_cota": 13,
+  "limite_nodos": 3000000,
+  "mejoras_de_la_mejor_solucion": [
+    {
+      "nodo": 10,
+      "duracion": 49,
+      "costo": 23
+    }
+  ]
+}

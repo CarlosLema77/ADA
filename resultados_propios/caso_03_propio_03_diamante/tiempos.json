@@ -1,19 +1,49 @@
 {
-  "version": "entrega1-1.1",
+  "version": "entrega2-1.0",
   "python": "3.13.18",
   "caso": "propio_03_diamante",
   "archivo": "propio_03_diamante.json",
   "nota": "tiempo del algoritmo solo (sin leer el archivo ni escribir resultados), mediana de varias repeticiones",
   "parte1": {
-    "repeticiones": 5,
-    "mediana_ms": 0.0133,
-    "minimo_ms": 0.0118,
-    "maximo_ms": 0.0213
+    "repeticiones": 7,
+    "mediana_ms": 0.014,
+    "minimo_ms": 0.0129,
+    "maximo_ms": 0.0233
   },
   "parte2": {
-    "repeticiones": 5,
-    "mediana_ms": 0.0036,
-    "minimo_ms": 0.0031,
-    "maximo_ms": 0.007
+    "repeticiones": 7,
+    "mediana_ms": 0.0042,
+    "minimo_ms": 0.0038,
+    "maximo_ms": 0.0068
+  },
+  "variante1_voraz": {
+    "repeticiones": 7,
+    "mediana_ms": 0.0103,
+    "minimo_ms": 0.0084,
+    "maximo_ms": 0.017
+  },
+  "variante1_exacto": {
+    "repeticiones": 7,
+    "mediana_ms": 0.0177,
+    "minimo_ms": 0.0164,
+    "maximo_ms": 0.0234
+  },
+  "variante2": {
+    "repeticiones": 7,
+    "mediana_ms": 0.0964,
+    "minimo_ms": 0.0924,
+    "maximo_ms": 0.1235
+  },
+  "variante3_exacto": {
+    "repeticiones": 7,
+    "mediana_ms": 0.0671,
+    "minimo_ms": 0.0549,
+    "maximo_ms": 0.1035
+  },
+  "variante3_heuristica": {
+    "repeticiones": 7,
+    "mediana_ms": 0.0161,
+    "minimo_ms": 0.0136,
+    "maximo_ms": 0.0536
   }
 }

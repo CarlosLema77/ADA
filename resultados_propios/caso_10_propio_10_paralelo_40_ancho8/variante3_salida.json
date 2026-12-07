@@ -1,0 +1,50 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_10_paralelo_40_ancho8",
+  "archivo": "propio_10_paralelo_40_ancho8.json",
+  "aplica": true,
+  "presupuesto_B": 150,
+  "duracion_sin_acelerar": 151,
+  "exacto": {
+    "metodo": "enumeracion_codigo_gray",
+    "ejecutado": false,
+    "aviso": "hay 40 etapas candidatas y el exacto revisaría 2^40 = 1099511627776 subconjuntos; el tope es 20 candidatas, así que no se ejecuta"
+  },
+  "heuristica": {
+    "metodo": "heuristica_ruta_critica",
+    "ejecutado": true,
+    "etapas_aceleradas": [
+      "E03",
+      "E04",
+      "E06",
+      "E08",
+      "E10",
+      "E12",
+      "E14",
+      "E15",
+      "E16",
+      "E18",
+      "E19",
+      "E22",
+      "E24",
+      "E25",
+      "E28",
+      "E35"
+    ],
+    "costo_usado": 144,
+    "duracion_final": 125,
+    "ahorro": 26,
+    "ruta_critica": [
+      "E06",
+      "E10",
+      "E23",
+      "E31",
+      "E35"
+    ]
+  },
+  "comparacion": {
+    "diferencia": null,
+    "heuristica_es_optima": null
+  }
+}

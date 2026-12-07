@@ -1,19 +1,49 @@
 {
-  "version": "entrega1-1.1",
+  "version": "entrega2-1.0",
   "python": "3.13.18",
   "caso": "propio_02_voraz_no_optimo",
   "archivo": "propio_02_voraz_no_optimo.json",
   "nota": "tiempo del algoritmo solo (sin leer el archivo ni escribir resultados), mediana de varias repeticiones",
   "parte1": {
-    "repeticiones": 5,
-    "mediana_ms": 0.0052,
-    "minimo_ms": 0.0049,
-    "maximo_ms": 0.0093
+    "repeticiones": 7,
+    "mediana_ms": 0.0062,
+    "minimo_ms": 0.0053,
+    "maximo_ms": 0.0104
   },
   "parte2": {
-    "repeticiones": 5,
-    "mediana_ms": 0.0048,
-    "minimo_ms": 0.0045,
-    "maximo_ms": 0.0067
+    "repeticiones": 7,
+    "mediana_ms": 0.0047,
+    "minimo_ms": 0.0043,
+    "maximo_ms": 0.0085
+  },
+  "variante1_voraz": {
+    "repeticiones": 7,
+    "mediana_ms": 0.0122,
+    "minimo_ms": 0.0106,
+    "maximo_ms": 0.0216
+  },
+  "variante1_exacto": {
+    "repeticiones": 7,
+    "mediana_ms": 0.0277,
+    "minimo_ms": 0.0253,
+    "maximo_ms": 0.0338
+  },
+  "variante2": {
+    "repeticiones": 7,
+    "mediana_ms": 0.1004,
+    "minimo_ms": 0.0846,
+    "maximo_ms": 3.4097
+  },
+  "variante3_exacto": {
+    "repeticiones": 7,
+    "mediana_ms": 0.0252,
+    "minimo_ms": 0.0239,
+    "maximo_ms": 0.0545
+  },
+  "variante3_heuristica": {
+    "repeticiones": 7,
+    "mediana_ms": 0.017,
+    "minimo_ms": 0.0158,
+    "maximo_ms": 0.0477
   }
 }

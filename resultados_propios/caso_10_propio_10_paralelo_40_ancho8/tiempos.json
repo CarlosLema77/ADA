@@ -1,19 +1,49 @@
 {
-  "version": "entrega1-1.1",
+  "version": "entrega2-1.0",
   "python": "3.13.18",
   "caso": "propio_10_paralelo_40_ancho8",
   "archivo": "propio_10_paralelo_40_ancho8.json",
   "nota": "tiempo del algoritmo solo (sin leer el archivo ni escribir resultados), mediana de varias repeticiones",
   "parte1": {
-    "repeticiones": 5,
-    "mediana_ms": 1075.3307,
-    "minimo_ms": 1030.7298,
-    "maximo_ms": 1227.8042
+    "repeticiones": 7,
+    "mediana_ms": 1172.8525,
+    "minimo_ms": 1129.7107,
+    "maximo_ms": 1525.6452
   },
   "parte2": {
-    "repeticiones": 5,
-    "mediana_ms": 0.0504,
-    "minimo_ms": 0.0491,
-    "maximo_ms": 0.0597
+    "repeticiones": 7,
+    "mediana_ms": 0.0494,
+    "minimo_ms": 0.0478,
+    "maximo_ms": 0.068
+  },
+  "variante1_voraz": {
+    "repeticiones": 7,
+    "mediana_ms": 0.0792,
+    "minimo_ms": 0.0753,
+    "maximo_ms": 0.1216
+  },
+  "variante1_exacto": {
+    "repeticiones": 7,
+    "mediana_ms": 1.9756,
+    "minimo_ms": 1.7018,
+    "maximo_ms": 2.7511
+  },
+  "variante2": {
+    "repeticiones": 1,
+    "mediana_ms": 2680.2231,
+    "minimo_ms": 2680.2231,
+    "maximo_ms": 2680.2231
+  },
+  "variante3_exacto": {
+    "repeticiones": 7,
+    "mediana_ms": 0.0117,
+    "minimo_ms": 0.0109,
+    "maximo_ms": 0.0187
+  },
+  "variante3_heuristica": {
+    "repeticiones": 7,
+    "mediana_ms": 0.7738,
+    "minimo_ms": 0.731,
+    "maximo_ms": 0.8506
   }
 }

@@ -1,0 +1,106 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_01_ejemplo_informe_n4",
+  "archivo": "propio_01_ejemplo_informe_n4.json",
+  "exacto": {
+    "metodo": "programacion_dinamica_por_ramas",
+    "forma": {
+      "inicio": [
+        "E01",
+        "E02",
+        "E03",
+        "E04"
+      ],
+      "ramas": [],
+      "fin": []
+    },
+    "presupuestos": {
+      "serie": 7,
+      "ramas": []
+    },
+    "celdas_mochila": 40,
+    "pares_combinacion": 0
+  },
+  "heuristica": {
+    "pasos": [
+      {
+        "paso": 1,
+        "duracion": 36,
+        "ruta_critica": [
+          "E01",
+          "E02",
+          "E03",
+          "E04"
+        ],
+        "opciones": [
+          {
+            "etapa": "E01",
+            "d": 5,
+            "c": 4
+          },
+          {
+            "etapa": "E02",
+            "d": 4,
+            "c": 3
+          },
+          {
+            "etapa": "E03",
+            "d": 7,
+            "c": 5
+          },
+          {
+            "etapa": "E04",
+            "d": 3,
+            "c": 2
+          }
+        ],
+        "elegida": "E04",
+        "costo_acumulado": 2
+      },
+      {
+        "paso": 2,
+        "duracion": 33,
+        "ruta_critica": [
+          "E01",
+          "E02",
+          "E03",
+          "E04"
+        ],
+        "opciones": [
+          {
+            "etapa": "E01",
+            "d": 5,
+            "c": 4
+          },
+          {
+            "etapa": "E02",
+            "d": 4,
+            "c": 3
+          },
+          {
+            "etapa": "E03",
+            "d": 7,
+            "c": 5
+          }
+        ],
+        "elegida": "E03",
+        "costo_acumulado": 7
+      },
+      {
+        "paso": 3,
+        "duracion": 26,
+        "ruta_critica": [
+          "E01",
+          "E02",
+          "E03",
+          "E04"
+        ],
+        "opciones": [],
+        "elegida": null,
+        "costo_acumulado": 7
+      }
+    ],
+    "operaciones": 42
+  }
+}

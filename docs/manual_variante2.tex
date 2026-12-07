@@ -1,0 +1,67 @@
+% =====================================================================
+% Manual: variante 2 (responsable A). Se incluye desde Manual_Tecnico.tex.
+% =====================================================================
+\section{Variante 2: un solo presupuesto}\label{sec:m-v2}
+
+\textbf{Qué resuelve.} Un solo presupuesto $B$ paga la auditoría y la aceleración. Hay que auditar etapas hasta cubrir todas las categorías y, con lo que sobre, acelerar para que la duración sea mínima. La formalización, la descomposición, la cota de la pérdida y el análisis de eficiencia están en la sección de la variante~2 del informe.
+
+\textbf{Qué lee.} El presupuesto conjunto sale de \texttt{parametros.presupuesto\_conjunto\_aceleracion\_y\_auditoria} (entero $\ge 0$) y los costos de auditoría $a_j$ se leen como en la variante~1. Un caso que trae el presupuesto conjunto y no \texttt{presupuesto\_aceleracion\_B} se lee igual: la variante~2 corre y la Parte~1 y la variante~3 dicen que no aplican.
+
+\textbf{Cuándo no aplica.} Si el caso no trae el presupuesto conjunto, o si la variante~1 no aplica (faltan costos de auditoría), la salida dice \texttt{"aplica": false} y el \texttt{motivo}. Si alguna categoría no la cubre ninguna etapa, \texttt{"factible": false} con las \texttt{categorias\_sin\_cubrir}. Si la cobertura más barata cuesta más que $B$ ($a^*>B$), tampoco hay solución.
+
+\subsection{Algoritmos}
+
+\textbf{Exacto} (\texttt{conjunta.resolver}). Calcula la cobertura de costo mínimo $a^*$ con \texttt{ponderada.cobertura\_exacta} y acelera de forma óptima con lo que queda, $B-a^*$. El resultado es óptimo porque la auditoría solo influye en cuánto presupuesto queda (teorema de descomposición del informe).
+
+\textbf{Voraz.} Audita con el voraz ponderado de la variante~1 (costo $a_g\le H(d)\,a^*$) y acelera de forma óptima con $B-a_g$. Si $a_g>B$, el voraz no alcanza a auditar y lo dice.
+
+\textbf{Una sola tabla.} En una cadena las dos aceleraciones salen de \emph{una} tabla de la mochila de $(n+1)\times(B-a^*+1)$ (\texttt{conjunta.tabla\_dp}): el exacto se lee en la columna $B-a^*$ y el voraz en la columna $B-a_g$ de la última fila (\texttt{conjunta.leer\_de\_la\_tabla}). En un flujo con rutas paralelas no hay tabla y se corre la Parte~1 general una vez por presupuesto.
+
+\textbf{Instancias grandes.} Si la cobertura exacta llega al tope de nodos (20\,000 por defecto, opción \texttt{-{}-limite-nodos-cobertura}), $a^*$ no queda probado: la salida trae solo la solución voraz, el exacto con \texttt{"ejecutado": false} y un mensaje, y la comparación contra $a^*$ en \texttt{null}. Pasa en \texttt{propio\_07\_cadena\_500}.
+
+\textbf{Ejemplo (caso del monitor, \texttt{casos\_monitor/variante\_2.json}).} $B=30$. El exacto audita E01 y E02 ($a^*=7$) y acelera E01 a E06 con $23$: duración $120\to 89$. El voraz audita E03, E01 y E02 ($a_g=10$) y acelera E01 a E05 con $20$: duración $93$. La pérdida es $4$ y la cota del informe da $13{,}5$.
+
+\subsection{Salida (\texttt{variante2\_salida.json})}
+
+\begin{Verbatim}
+{
+  "version": "...", "caso": "variante_2",
+  "aplica": true, "factible": true,
+  "presupuesto_conjunto": 30,
+  "exacto": {
+    "metodo": "cobertura_minima_y_aceleracion_optima", "ejecutado": true,
+    "auditoria": {"interacciones": ["E01", "E02"], "costo": 7, "optimo_probado": true},
+    "presupuesto_aceleracion": 23,
+    "aceleracion": {"metodo": "programacion_dinamica_cadena_ultima_fila",
+                    "etapas_aceleradas": ["E01", "...", "E06"], "costo_usado": 23,
+                    "duracion_sin_acelerar": 120, "duracion_final": 89, "ahorro": 31},
+    "costo_total": 30, "duracion_final": 89
+  },
+  "voraz": { "...": "lo mismo, con auditoria E03, E01, E02 (costo 10)" },
+  "comparacion": {
+    "a_estrella": 7, "a_g": 10, "diferencia_auditoria": 3, "perdida_duracion": 4,
+    "situacion": "a_g <= B: los dos alcanzan a auditar",
+    "cota_perdida": {"rho_max": "3/2", "delta": 3, "d_max": 9,
+                     "valor": 13.5, "se_cumple": true}
+  }
+}
+\end{Verbatim}
+
+En \texttt{voraz.auditoria.interacciones} las etapas van en el orden en que el voraz las eligió. \texttt{situacion} dice cuál de los tres casos se dio: $a^*>B$, $a^*\le B<a_g$ (solo el exacto alcanza) o $a_g\le B$ (los dos alcanzan). La cota solo se calcula en cadenas y cuando los dos alcanzan.
+
+\subsection{Traza, tiempos y verificación}
+
+\begin{itemize}[nosep]
+  \item \texttt{variante2\_traza.json}: \texttt{cobertura\_exacta} (nodos explorados, podas, si probó el óptimo), \texttt{voraz\_ponderado} (las vueltas del voraz, como en la variante~1) y \texttt{una\_sola\_tabla}: dimensión de la tabla, su última fila, en qué columna se leyó cada solución y la tabla \emph{ahorro según lo que cueste auditar} (para cada costo de auditoría $a\ge a^*$, el presupuesto que queda y el ahorro $DP[n][B-a]$), hasta 500 filas.
+  \item \texttt{traza\_legible.txt}: la sección \texttt{== VARIANTE 2 ==} con las dos soluciones, la tabla y la cota en texto.
+  \item \texttt{tiempos.json}: \texttt{variante2}, la llamada completa (voraz, cobertura, tabla y lectura). Si una corrida pasa de 200~ms se mide una sola vez.
+  \item \texttt{verificacion.json}, parte \texttt{variante2}: relee el archivo, comprueba que cada auditoría cubra todo, recalcula los costos (auditoría, aceleración y total), que quepan en $B$ y la duración con su propio código. Calcula $a^*$ por programación dinámica sobre subconjuntos de categorías y la mejor aceleración con $B-a^*$, y exige que el exacto la alcance y que el voraz no le gane. Si el exacto no se ejecutó (instancia grande), revisa solo el voraz.
+\end{itemize}
+
+\subsection{Limitaciones de la variante 2}
+
+\begin{itemize}[nosep]
+  \item La cobertura exacta es exponencial en el peor caso; con muchas etapas y categorías llega al tope y solo queda el voraz.
+  \item La tabla crece con el \emph{valor} de $B-a^*$ (pseudopolinomial), igual que la Parte~1.
+  \item En flujos con rutas paralelas la aceleración es la ramificación y acotamiento de la Parte~1, exponencial en el peor caso, y no se reporta la cota de la pérdida.
+\end{itemize}

@@ -1,0 +1,45 @@
+CASO propio_12_heuristica_ramas_gemelas  (versión entrega2-1.0)
+n = 3 etapas, r = 3 categorías, B = 7, aristas del flujo = 2
+
+== PARTE 1: aceleración ==
+método: ramificacion_y_acotamiento
+candidatas=3  nodos explorados=10  podas por cota=3  duración inicial (voraz)=20
+  mejora en el nodo 9: duración 16 con costo 6
+etapas aceleradas: ['C']
+costo usado = 6 de B = 7; duración 20 -> 16  (ahorro 4); óptimo probado: True
+
+== PARTE 2: cobertura de auditoría ==
+método: voraz de mayor ganancia (desempate: gana el candidato que aparece primero en la entrada)
+  vuelta 1: elige A (ganancia 2), cubre nuevas ['R01', 'R02']; cubiertas 2/3, faltan 1
+  vuelta 2: elige B (ganancia 1), cubre nuevas ['R03']; cubiertas 3/3, faltan 0
+interacciones elegidas: ['A', 'B']  (tamaño 2)
+
+== VARIANTE 1: cobertura de auditoría con costos a_j ==
+voraz: menor costo por categoría nueva (desempate: gana el candidato que aparece primero en la entrada)
+  vuelta 1: elige A (costo 5, ganancia 2, costo por categoría 5/2); acumulado 5, cubiertas 2/3
+  vuelta 2: elige B (costo 6, ganancia 1, costo por categoría 6); acumulado 11, cubiertas 3/3
+voraz: ['A', 'B']  costo 11
+exacto: nodos explorados=2  podas por cota=1  candidatos tras dominancia=2  costo inicial (voraz)=11
+exacto: ['A', 'B']  costo 11; óptimo probado: True
+voraz / exacto = 1.0  (cota H(d) = 1.5, d = 2)
+
+== VARIANTE 2: un solo presupuesto para auditar y acelerar ==
+presupuesto conjunto B = 37; a* = 11, a_g = 11 (a_g <= B: los dos alcanzan a auditar)
+exacto: audita ['A', 'B'] (costo 11)
+  acelera con 26: ['A', 'B', 'C'] (costo 14); duración 20 -> 11
+voraz: audita ['A', 'B'] (costo 11)
+  acelera con 26: ['A', 'B', 'C'] (costo 14); duración 20 -> 11
+pérdida del voraz: 0
+
+== VARIANTE 3: aceleración en un flujo con rutas paralelas ==
+duración sin acelerar: 20, B = 7
+exacto: programacion_dinamica_por_ramas
+  forma: inicio [] -> ramas [['A'], ['B']] -> fin ['C']
+  presupuesto: serie 7, ramas [0, 0]
+  acelera ['C']  costo 6; duración 16; ruta crítica ['A', 'C']
+enumeración (código Gray): acelera ['C']  costo 6; duración 16
+heurística de la ruta crítica (mayor d/c; empate: mayor d, luego menor índice; ruta lexicográfica):
+  paso 1: duración 20, ruta ['A', 'C'], elige A (costo acumulado 4)
+  paso 2: duración 20, ruta ['B', 'C'], elige nada (ninguna etapa de la ruta cabe) (costo acumulado 4)
+  acelera ['A']  costo 4; duración 20
+heurística - exacto = 4

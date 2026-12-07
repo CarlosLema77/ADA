@@ -13,6 +13,7 @@ from .dag import duracion_con_aceleracion, ramas_sin_cruce, ruta_critica_lexicog
 
 LIMITE_CANDIDATAS_EXACTO = 20  # 2^20 ≈ 1 millón de subconjuntos
 LIMITE_PARES_RAMAS = 5_000_000  # tope de k·B² para la DP por ramas
+LIMITE_RUTA_TRAZA = 30  # rutas y opciones más largas se recortan en la traza (si no, pesa megas)
 METODO_RAMAS = "programacion_dinamica_por_ramas"
 METODO_GRAY = "enumeracion_codigo_gray"
 METODO_HEURISTICA = "heuristica_ruta_critica"
@@ -314,6 +315,15 @@ def heuristica(inst):
     return heuristica_ruta_critica(*_datos(inst))
 
 
+def _paso_compacto(paso):
+    """Copia del paso para la traza, con la ruta y las opciones recortadas si son largas."""
+    ruta, opciones = paso["ruta_critica"], paso["opciones"]
+    if len(ruta) <= LIMITE_RUTA_TRAZA:
+        return paso
+    return {**paso, "ruta_critica": ruta[:20] + ["..."] + ruta[-5:], "etapas_en_la_ruta": len(ruta),
+            "opciones": opciones[:20], "opciones_omitidas": max(0, len(opciones) - 20)}
+
+
 def resolver(inst):
     """Corre el exacto y la heurística. Devuelve (salida, traza), ambos diccionarios serializables."""
     if inst.B is None:
@@ -369,6 +379,6 @@ def resolver(inst):
         }
     traza = {
         "exacto": {"metodo": metodo, **traza_exacto},
-        "heuristica": {"pasos": h.pasos, "operaciones": h.operaciones},
+        "heuristica": {"pasos": [_paso_compacto(p) for p in h.pasos], "operaciones": h.operaciones},
     }
     return salida, traza

@@ -1,4 +1,4 @@
-CASO propio_11_reduccion_grafo_5_vertices  (versión entrega1-1.1)
+CASO propio_11_reduccion_grafo_5_vertices  (versión entrega2-1.0)
 n = 5 etapas, r = 6 categorías, B = 5, aristas del flujo = 4
 
 == PARTE 1: aceleración ==
@@ -21,3 +21,38 @@ método: voraz de mayor ganancia (desempate: gana el candidato que aparece prime
   vuelta 2: elige c (ganancia 2), cubre nuevas ['R02', 'R05']; cubiertas 5/6, faltan 1
   vuelta 3: elige d (ganancia 1), cubre nuevas ['R06']; cubiertas 6/6, faltan 0
 interacciones elegidas: ['b', 'c', 'd']  (tamaño 3)
+
+== VARIANTE 1: cobertura de auditoría con costos a_j ==
+voraz: menor costo por categoría nueva (desempate: gana el candidato que aparece primero en la entrada)
+  vuelta 1: elige b (costo 6, ganancia 3, costo por categoría 2); acumulado 6, cubiertas 3/6
+  vuelta 2: elige e (costo 5, ganancia 2, costo por categoría 5/2); acumulado 11, cubiertas 5/6
+  vuelta 3: elige a (costo 5, ganancia 1, costo por categoría 5); acumulado 16, cubiertas 6/6
+voraz: ['b', 'e', 'a']  costo 16
+exacto: nodos explorados=4  podas por cota=2  candidatos tras dominancia=5  costo inicial (voraz)=16
+exacto: ['a', 'b', 'e']  costo 16; óptimo probado: True
+voraz / exacto = 1.0  (cota H(d) = 1.8333, d = 3)
+
+== VARIANTE 2: un solo presupuesto para auditar y acelerar ==
+presupuesto conjunto B = 35; a* = 16, a_g = 16 (a_g <= B: los dos alcanzan a auditar)
+exacto: audita ['a', 'b', 'e'] (costo 16)
+  acelera con 19: ['a', 'b', 'c', 'd', 'e'] (costo 10); duración 22 -> 13
+voraz: audita ['b', 'e', 'a'] (costo 16)
+  acelera con 19: ['a', 'b', 'c', 'd', 'e'] (costo 10); duración 22 -> 13
+una sola tabla DP de 6 x 20: exacto en la columna 19 (ahorro 9), voraz en la columna 19 (ahorro 9)
+pérdida del voraz: 0
+cota: rho_max * delta + d_max = 3/2 * 0 + 3 = 3.0 (se cumple: True)
+
+== VARIANTE 3: aceleración en un flujo con rutas paralelas ==
+duración sin acelerar: 22, B = 5
+exacto: programacion_dinamica_por_ramas
+  forma: inicio ['a', 'b', 'c', 'd', 'e'] -> ramas [] -> fin []
+  presupuesto: serie 5, ramas []
+  acelera ['c', 'd', 'e']  costo 5; duración 16; ruta crítica ['a', 'b', 'c', 'd', 'e']
+enumeración (código Gray): acelera ['c', 'd', 'e']  costo 5; duración 16
+heurística de la ruta crítica (mayor d/c; empate: mayor d, luego menor índice; ruta lexicográfica):
+  paso 1: duración 22, ruta ['a', 'b', 'c', 'd', 'e'], elige c (costo acumulado 2)
+  paso 2: duración 19, ruta ['a', 'b', 'c', 'd', 'e'], elige e (costo acumulado 4)
+  paso 3: duración 17, ruta ['a', 'b', 'c', 'd', 'e'], elige d (costo acumulado 5)
+  paso 4: duración 16, ruta ['a', 'b', 'c', 'd', 'e'], elige nada (ninguna etapa de la ruta cabe) (costo acumulado 5)
+  acelera ['c', 'd', 'e']  costo 5; duración 16
+heurística - exacto = 0

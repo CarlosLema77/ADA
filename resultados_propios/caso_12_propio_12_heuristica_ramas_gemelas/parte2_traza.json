@@ -1,0 +1,65 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_12_heuristica_ramas_gemelas",
+  "archivo": "propio_12_heuristica_ramas_gemelas.json",
+  "metodo": "voraz_mayor_ganancia",
+  "desempate": "gana el candidato que aparece primero en la entrada",
+  "vueltas": [
+    {
+      "vuelta": 1,
+      "elegida": "A",
+      "ganancia": 2,
+      "categorias_nuevas": [
+        "R01",
+        "R02"
+      ],
+      "cubiertas_acumuladas": 2,
+      "faltan": 1,
+      "categorias_faltantes": [
+        "R03"
+      ],
+      "empatadas_que_perdieron_por_desempate": [
+        "B"
+      ],
+      "mejores_candidatos_de_la_vuelta": [
+        {
+          "candidato": "A",
+          "ganancia": 2
+        },
+        {
+          "candidato": "B",
+          "ganancia": 2
+        },
+        {
+          "candidato": "C",
+          "ganancia": 1
+        }
+      ]
+    },
+    {
+      "vuelta": 2,
+      "elegida": "B",
+      "ganancia": 1,
+      "categorias_nuevas": [
+        "R03"
+      ],
+      "cubiertas_acumuladas": 3,
+      "faltan": 0,
+      "categorias_faltantes": [],
+      "empatadas_que_perdieron_por_desempate": [
+        "C"
+      ],
+      "mejores_candidatos_de_la_vuelta": [
+        {
+          "candidato": "B",
+          "ganancia": 1
+        },
+        {
+          "candidato": "C",
+          "ganancia": 1
+        }
+      ]
+    }
+  ]
+}

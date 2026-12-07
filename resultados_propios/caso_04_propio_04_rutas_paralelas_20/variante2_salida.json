@@ -1,0 +1,91 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_04_rutas_paralelas_20",
+  "archivo": "propio_04_rutas_paralelas_20.json",
+  "aplica": true,
+  "factible": true,
+  "presupuesto_conjunto": 102,
+  "exacto": {
+    "metodo": "cobertura_minima_y_aceleracion_optima",
+    "auditoria": {
+      "interacciones": [
+        "E05",
+        "E14",
+        "E17",
+        "E18"
+      ],
+      "costo": 22,
+      "optimo_probado": true
+    },
+    "ejecutado": true,
+    "factible": true,
+    "presupuesto_aceleracion": 80,
+    "aceleracion": {
+      "metodo": "ramificacion_y_acotamiento",
+      "etapas_aceleradas": [
+        "E01",
+        "E07",
+        "E08",
+        "E10",
+        "E12",
+        "E16",
+        "E17",
+        "E19",
+        "E20"
+      ],
+      "costo_usado": 76,
+      "duracion_sin_acelerar": 144,
+      "duracion_final": 102,
+      "ahorro": 42,
+      "optimo_probado": true
+    },
+    "costo_total": 98,
+    "duracion_final": 102
+  },
+  "voraz": {
+    "metodo": "voraz_ponderado_y_aceleracion_optima",
+    "auditoria": {
+      "interacciones": [
+        "E01",
+        "E10",
+        "E09",
+        "E05",
+        "E02"
+      ],
+      "costo": 27
+    },
+    "ejecutado": true,
+    "factible": true,
+    "presupuesto_aceleracion": 75,
+    "aceleracion": {
+      "metodo": "ramificacion_y_acotamiento",
+      "etapas_aceleradas": [
+        "E01",
+        "E04",
+        "E08",
+        "E10",
+        "E12",
+        "E16",
+        "E17",
+        "E19",
+        "E20"
+      ],
+      "costo_usado": 75,
+      "duracion_sin_acelerar": 144,
+      "duracion_final": 102,
+      "ahorro": 42,
+      "optimo_probado": true
+    },
+    "costo_total": 102,
+    "duracion_final": 102
+  },
+  "comparacion": {
+    "a_estrella": 22,
+    "a_g": 27,
+    "diferencia_auditoria": 5,
+    "perdida_duracion": 0,
+    "situacion": "a_g <= B: los dos alcanzan a auditar",
+    "cota_perdida": null
+  }
+}

@@ -1,0 +1,66 @@
+% =====================================================================
+% Manual: variante 3 (responsable A). Se incluye desde Manual_Tecnico.tex.
+% =====================================================================
+\section{Variante 3: rutas paralelas}\label{sec:m-v3}
+
+\textbf{Qué resuelve.} La aceleración de la Parte~1 en un flujo con etapas en paralelo: con presupuesto $B$, elegir qué etapas acelerar para que la ruta más larga del grafo sea lo más corta posible. La formalización, la dificultad, los algoritmos y su análisis están en la sección de la variante~3 del informe.
+
+\textbf{Qué lee.} Las etapas ($t_i$, $c_i$, $d_i$), \texttt{parametros.presupuesto\_aceleracion\_B} y las aristas de \texttt{flujo} (\texttt{\{origen, destino\}}; también se acepta \texttt{caminos}). Corre sobre cualquier grafo acíclico, también sobre una cadena. Si el caso no trae \texttt{presupuesto\_aceleracion\_B}, la variante no aplica. Si el flujo tiene un ciclo, el caso da un error de entrada.
+
+\subsection{Algoritmos}
+
+\textbf{Ruta más larga} (\texttt{dag.ruta\_mas\_larga}). Algoritmo de Kahn con cola simple y la programación dinámica en el mismo recorrido, $\Theta(n+m)$. Devuelve la duración, una ruta crítica y la cuenta de operaciones (etapas procesadas más aristas revisadas, siempre $n+m$). \texttt{dag.ruta\_critica\_lexicografica} da, con un recorrido hacia atrás, la ruta crítica lexicográficamente menor.
+
+\textbf{Exacto.} \texttt{variante3.exacto} elige solo el método:
+\begin{itemize}[nosep]
+  \item \emph{programación dinámica por ramas} (\texttt{exacto\_ramas}) si \texttt{dag.ramas\_sin\_cruce} reconoce la forma inicio $\to$ ramas $\to$ fin y $k\,B^2$ no pasa de $5\cdot 10^6$: una mochila por parte y una combinación por rama, $O(n\,B+k\,B^2)$;
+  \item \emph{enumeración en código Gray} (\texttt{exacto\_enumeracion}) en otro caso: recorre los $2^k$ subconjuntos de las $k$ etapas candidatas ($d_i>0$ y $c_i\le B$) y calcula la ruta más larga de cada uno que cabe, $O(2^k(n+m))$. Con más de 20 candidatas no se corre: la salida dice \texttt{"ejecutado": false} y un aviso.
+\end{itemize}
+Cuando se usa la programación dinámica por ramas también se corre la enumeración, si es practicable, y la salida trae las dos (la guía pide la enumeración). Desempates: la enumeración se queda con la menor máscara (en una cadena coincide con la mochila de la Parte~1) y la programación dinámica por ramas con el mayor presupuesto para la parte en serie.
+
+\textbf{Heurística de la ruta crítica} (\texttt{heuristica\_ruta\_critica}). Mientras quepa algo: toma la ruta crítica lexicográficamente menor y acelera, de sus etapas que no se han acelerado y caben en lo que queda, la de mayor $d_i/c_i$; si empatan, la de mayor $d_i$, y luego la de menor índice. Las razones se comparan con productos cruzados. Cuesta $O(n(n+m))$ y no garantiza el óptimo.
+
+\textbf{Ejemplo (caso de control de la guía, Tabla 4.1).}
+\begin{Verbatim}[fontsize=\scriptsize]
+python ejecutar_casos.py casos_control/control_variante_3_guia.json --salida resultados_control_v3
+\end{Verbatim}
+Sin acelerar dura 39. La heurística acelera B (razón 4), gasta 1 y ya no le cabe nada de la ruta crítica: 35. El exacto (y la enumeración) acelera C con costo 4: 28. El caso del monitor (\texttt{casos\_monitor/variante\_3.json}) da 57 con la heurística y 48 con el exacto.
+
+\subsection{Salida (\texttt{variante3\_salida.json})}
+
+\begin{Verbatim}
+{
+  "version": "...", "caso": "control_variante_3_guia",
+  "aplica": true, "presupuesto_B": 4, "duracion_sin_acelerar": 39,
+  "exacto": {"metodo": "programacion_dinamica_por_ramas", "ejecutado": true,
+             "etapas_aceleradas": ["C"], "costo_usado": 4, "duracion_final": 28,
+             "ahorro": 11, "ruta_critica": ["A", "B", "C", "D"]},
+  "heuristica": {"metodo": "heuristica_ruta_critica", "ejecutado": true,
+                 "etapas_aceleradas": ["B"], "costo_usado": 1, "duracion_final": 35,
+                 "ahorro": 4, "ruta_critica": ["A", "B", "C", "D"]},
+  "enumeracion": {"metodo": "enumeracion_codigo_gray", "ejecutado": true,
+                  "etapas_aceleradas": ["C"], "costo_usado": 4, "duracion_final": 28},
+  "comparacion": {"diferencia": 7, "heuristica_es_optima": false,
+                  "enumeracion_misma_duracion": true}
+}
+\end{Verbatim}
+
+\texttt{ruta\_critica} es la ruta más larga después de acelerar (la lexicográficamente menor si hay varias). \texttt{enumeracion} solo aparece cuando el exacto fue la programación dinámica por ramas.
+
+\subsection{Traza, tiempos y verificación}
+
+\begin{itemize}[nosep]
+  \item \texttt{variante3\_traza.json}, parte \texttt{exacto}: con ramas, la forma reconocida (inicio, ramas y fin), el presupuesto que ganó cada parte, las celdas de las mochilas y las parejas revisadas al combinar; con código Gray, las candidatas, los subconjuntos revisados y los que caben, y las operaciones.
+  \item \texttt{variante3\_traza.json}, parte \texttt{heuristica}: una entrada por vuelta con la duración, la ruta crítica, las etapas que caben (con $d_i$ y $c_i$), la elegida y el costo acumulado; y el total de operaciones.
+  \item \texttt{traza\_legible.txt}: la sección \texttt{== VARIANTE 3 ==} con lo mismo en texto.
+  \item \texttt{tiempos.json}: \texttt{variante3\_exacto} y \texttt{variante3\_heuristica}. Si la enumeración revisa más de $2^{14}$ subconjuntos, el exacto se mide una sola vez.
+  \item \texttt{verificacion.json}, parte \texttt{variante3}: relee el archivo, recalcula costos y duraciones con su propia ruta más larga, comprueba que la heurística no le gane al exacto y que la enumeración (si está) dé la misma duración, y con hasta 16 candidatas calcula el óptimo probando todos los subconjuntos.
+\end{itemize}
+
+\subsection{Limitaciones de la variante 3}
+
+\begin{itemize}[nosep]
+  \item El problema con cruces es fuertemente $\NP$-difícil: el exacto general es exponencial. Con más de 20 candidatas solo queda la heurística.
+  \item La programación dinámica por ramas crece con el valor de $B$ ($k\,B^2$); por encima de $5\cdot 10^6$ parejas se usa la enumeración.
+  \item La heurística no garantiza el óptimo: en el caso de control da 35 contra 28 y en el del monitor 57 contra 48.
+\end{itemize}

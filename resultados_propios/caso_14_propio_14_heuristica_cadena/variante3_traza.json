@@ -1,0 +1,87 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.18",
+  "caso": "propio_14_heuristica_cadena",
+  "archivo": "propio_14_heuristica_cadena.json",
+  "exacto": {
+    "metodo": "programacion_dinamica_por_ramas",
+    "forma": {
+      "inicio": [
+        "E01",
+        "E02",
+        "E03"
+      ],
+      "ramas": [],
+      "fin": []
+    },
+    "presupuestos": {
+      "serie": 5,
+      "ramas": []
+    },
+    "celdas_mochila": 24,
+    "pares_combinacion": 0
+  },
+  "heuristica": {
+    "pasos": [
+      {
+        "paso": 1,
+        "duracion": 24,
+        "ruta_critica": [
+          "E01",
+          "E02",
+          "E03"
+        ],
+        "opciones": [
+          {
+            "etapa": "E01",
+            "d": 3,
+            "c": 1
+          },
+          {
+            "etapa": "E02",
+            "d": 10,
+            "c": 5
+          },
+          {
+            "etapa": "E03",
+            "d": 2,
+            "c": 3
+          }
+        ],
+        "elegida": "E01",
+        "costo_acumulado": 1
+      },
+      {
+        "paso": 2,
+        "duracion": 21,
+        "ruta_critica": [
+          "E01",
+          "E02",
+          "E03"
+        ],
+        "opciones": [
+          {
+            "etapa": "E03",
+            "d": 2,
+            "c": 3
+          }
+        ],
+        "elegida": "E03",
+        "costo_acumulado": 4
+      },
+      {
+        "paso": 3,
+        "duracion": 19,
+        "ruta_critica": [
+          "E01",
+          "E02",
+          "E03"
+        ],
+        "opciones": [],
+        "elegida": null,
+        "costo_acumulado": 4
+      }
+    ],
+    "operaciones": 30
+  }
+}

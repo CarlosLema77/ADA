@@ -1,4 +1,4 @@
-CASO propio_03_diamante  (versión entrega1-1.1)
+CASO propio_03_diamante  (versión entrega2-1.0)
 n = 4 etapas, r = 4 categorías, B = 5, aristas del flujo = 4
 
 == PARTE 1: aceleración ==
@@ -12,3 +12,33 @@ método: voraz de mayor ganancia (desempate: gana el candidato que aparece prime
   vuelta 1: elige B (ganancia 2), cubre nuevas ['R02', 'R03']; cubiertas 2/4, faltan 2
   vuelta 2: elige D (ganancia 2), cubre nuevas ['R01', 'R04']; cubiertas 4/4, faltan 0
 interacciones elegidas: ['B', 'D']  (tamaño 2)
+
+== VARIANTE 1: cobertura de auditoría con costos a_j ==
+voraz: menor costo por categoría nueva (desempate: gana el candidato que aparece primero en la entrada)
+  vuelta 1: elige B (costo 6, ganancia 2, costo por categoría 3); acumulado 6, cubiertas 2/4
+  vuelta 2: elige D (costo 8, ganancia 2, costo por categoría 4); acumulado 14, cubiertas 4/4
+voraz: ['B', 'D']  costo 14
+exacto: nodos explorados=1  podas por cota=1  candidatos tras dominancia=3  costo inicial (voraz)=14
+exacto: ['B', 'D']  costo 14; óptimo probado: True
+voraz / exacto = 1.0  (cota H(d) = 1.5, d = 2)
+
+== VARIANTE 2: un solo presupuesto para auditar y acelerar ==
+presupuesto conjunto B = 35; a* = 14, a_g = 14 (a_g <= B: los dos alcanzan a auditar)
+exacto: audita ['B', 'D'] (costo 14)
+  acelera con 21: ['A', 'B', 'D'] (costo 7); duración 14 -> 6
+voraz: audita ['B', 'D'] (costo 14)
+  acelera con 21: ['A', 'B', 'D'] (costo 7); duración 14 -> 6
+pérdida del voraz: 0
+
+== VARIANTE 3: aceleración en un flujo con rutas paralelas ==
+duración sin acelerar: 14, B = 5
+exacto: programacion_dinamica_por_ramas
+  forma: inicio ['A'] -> ramas [['B'], ['C']] -> fin ['D']
+  presupuesto: serie 0, ramas [5, 0]
+  acelera ['B']  costo 5; duración 8; ruta crítica ['A', 'B', 'D']
+enumeración (código Gray): acelera ['B']  costo 5; duración 8
+heurística de la ruta crítica (mayor d/c; empate: mayor d, luego menor índice; ruta lexicográfica):
+  paso 1: duración 14, ruta ['A', 'B', 'D'], elige B (costo acumulado 5)
+  paso 2: duración 8, ruta ['A', 'B', 'D'], elige nada (ninguna etapa de la ruta cabe) (costo acumulado 5)
+  acelera ['B']  costo 5; duración 8
+heurística - exacto = 0

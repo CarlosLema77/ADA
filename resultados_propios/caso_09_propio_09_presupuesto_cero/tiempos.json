@@ -1,19 +1,49 @@
 {
-  "version": "entrega1-1.1",
+  "version": "entrega2-1.0",
   "python": "3.13.18",
   "caso": "propio_09_presupuesto_cero",
   "archivo": "propio_09_presupuesto_cero.json",
   "nota": "tiempo del algoritmo solo (sin leer el archivo ni escribir resultados), mediana de varias repeticiones",
   "parte1": {
-    "repeticiones": 5,
-    "mediana_ms": 0.0059,
-    "minimo_ms": 0.0045,
+    "repeticiones": 7,
+    "mediana_ms": 0.0038,
+    "minimo_ms": 0.0036,
     "maximo_ms": 0.0077
   },
   "parte2": {
-    "repeticiones": 5,
-    "mediana_ms": 0.0047,
-    "minimo_ms": 0.0039,
-    "maximo_ms": 0.0072
+    "repeticiones": 7,
+    "mediana_ms": 0.0032,
+    "minimo_ms": 0.0026,
+    "maximo_ms": 0.0055
+  },
+  "variante1_voraz": {
+    "repeticiones": 7,
+    "mediana_ms": 0.0062,
+    "minimo_ms": 0.0057,
+    "maximo_ms": 0.0111
+  },
+  "variante1_exacto": {
+    "repeticiones": 7,
+    "mediana_ms": 0.0119,
+    "minimo_ms": 0.0106,
+    "maximo_ms": 0.0165
+  },
+  "variante2": {
+    "repeticiones": 7,
+    "mediana_ms": 0.0586,
+    "minimo_ms": 0.054,
+    "maximo_ms": 0.109
+  },
+  "variante3_exacto": {
+    "repeticiones": 7,
+    "mediana_ms": 0.0174,
+    "minimo_ms": 0.0155,
+    "maximo_ms": 0.0229
+  },
+  "variante3_heuristica": {
+    "repeticiones": 7,
+    "mediana_ms": 0.0058,
+    "minimo_ms": 0.0047,
+    "maximo_ms": 0.023
   }
 }

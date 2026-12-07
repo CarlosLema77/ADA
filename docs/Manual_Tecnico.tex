@@ -17,9 +17,9 @@
 \newcommand{\NP}{\mathsf{NP}}
 
 \title{Manual técnico\\[0.3em]
-\large Proyecto de Análisis y Diseño de Algoritmos 2026-B, Grupo 3 (Ruta), primera entrega}
+\large Proyecto de Análisis y Diseño de Algoritmos 2026-B, Grupo 3 (Ruta), segunda entrega}
 \author{Alejandro Duque Muñoz \and Carlos Felipe Lema Ríos\\[0.3em] Universidad de Caldas}
-\date{Versión \texttt{entrega1-1.1}, 6 de noviembre de 2026}
+\date{Versión \texttt{entrega2-1.0}, diciembre de 2026}
 
 \begin{document}
 \maketitle
@@ -32,8 +32,8 @@ Dado un caso en el formato JSON de la profesora, el programa resuelve los dos pr
   \item \textbf{Parte 1, aceleración.} Un proceso tiene $n$ etapas con duración $t_i$. Acelerar la etapa $i$ cuesta $c_i$ y reduce su duración en $d_i$. Con un presupuesto $B$, se escogen las etapas a acelerar para que la duración total sea mínima.
   \item \textbf{Parte 2, auditoría.} Cada etapa, si se audita, cubre un conjunto de categorías de riesgo. Se escoge el menor número de etapas que cubra todas las categorías.
   \item \textbf{Variante 1, auditoría con costos.} Como la Parte~2, pero cada auditoría tiene un costo y se minimiza el costo total (Sección~\ref{sec:m-v1}).
-  \item \textbf{Variante 2, presupuesto conjunto.} Un solo presupuesto paga la auditoría y la aceleración.
-  \item \textbf{Variante 3, rutas paralelas.} La aceleración en un flujo con ramas paralelas, donde la duración es la de la ruta más larga.
+  \item \textbf{Variante 2, presupuesto conjunto.} Un solo presupuesto paga la auditoría y la aceleración (Sección~\ref{sec:m-v2}).
+  \item \textbf{Variante 3, rutas paralelas.} La aceleración en un flujo con ramas paralelas, donde la duración es la de la ruta más larga (Sección~\ref{sec:m-v3}).
 \end{itemize}
 
 Además, \texttt{experimentos.py} mide cómo crece el tiempo de los algoritmos y comprueba las cotas (Sección~\ref{sec:m-exp}).
@@ -151,7 +151,7 @@ Los números deben ser enteros. Cualquier problema produce un mensaje que dice q
 
 \begin{Verbatim}
 {
-  "version": "entrega1-1.1",
+  "version": "entrega2-1.0",
   "caso": "entrada_G3_mochila_20_nodos",
   "metodo": "programacion_dinamica_cadena",
   "presupuesto_B": 72,
@@ -171,7 +171,7 @@ Los números deben ser enteros. Cualquier problema produce un mensaje que dice q
 
 \begin{Verbatim}
 {
-  "version": "entrega1-1.1",
+  "version": "entrega2-1.0",
   "caso": "entrada_G3_mochila_20_nodos",
   "metodo": "voraz_mayor_ganancia",
   "n_candidatos": 20,
@@ -199,10 +199,12 @@ Los números deben ser enteros. Cualquier problema produce un mensaje que dice q
 
 \begin{Verbatim}
 {
-  "version": "entrega1-1.1",
+  "version": "entrega2-1.0",
   "caso": "entrada_G3_mochila_20_nodos",
-  "parte1": {"repeticiones": 15, "mediana_ms": 0.0731, "minimo_ms": 0.0653, "maximo_ms": 0.1258},
-  "parte2": {"repeticiones": 15, "mediana_ms": 0.0366, "minimo_ms": 0.031, "maximo_ms": 0.0466}
+  "parte1": {"repeticiones": 15, "mediana_ms": 0.0731,
+             "minimo_ms": 0.0653, "maximo_ms": 0.1258},
+  "parte2": {"repeticiones": 15, "mediana_ms": 0.0366,
+             "minimo_ms": 0.031, "maximo_ms": 0.0466}
 }
 \end{Verbatim}
 
@@ -216,7 +218,7 @@ Las variantes agregan sus propias claves (por ejemplo \texttt{variante1\_voraz} 
 
 \section{Pasos de ejecución}
 
-Se necesita Python 3.10 o más nuevo (probado con la 3.13). El programa no usa librerías externas; \texttt{pytest} solo se necesita para correr las pruebas y \texttt{matplotlib} solo para las gráficas de \texttt{experimentos.py}.
+Se necesita Python 3.10 o más nuevo (probado con la 3.12 y la 3.13). El programa no usa librerías externas; \texttt{pytest} solo se necesita para correr las pruebas y \texttt{matplotlib} solo para las gráficas de \texttt{experimentos.py}.
 
 \begin{enumerate}[nosep]
   \item Abrir una terminal en la carpeta del repositorio.
@@ -237,6 +239,12 @@ python ejecutar_casos.py casos_propios --salida resultados_propios
 python ejecutar_casos.py casos_monitor --salida resultados_monitor
 python ejecutar_casos.py mis_casos/ --salida mis_resultados --repeticiones 3
 \end{Verbatim}
+  \item Correr los casos de control de la guía (variante~3, Tabla~4.1, y el grafo con cruces de las Tablas~4.2 y~4.3):
+\begin{Verbatim}[fontsize=\scriptsize]
+python ejecutar_casos.py casos_control/control_variante_3_guia.json --salida resultados_control_v3
+python ejecutar_casos.py casos_control/control_variante_4_guia.json --salida resultados_control_v4
+python -m pytest -q tests/test_casos_control.py
+\end{Verbatim}
   \item Opciones útiles: \texttt{-{}-limite-nodos N} (tope del solver general de la Parte~1), \texttt{-{}-limite-nodos-cobertura N} (tope de la cobertura exacta de la variante~1), \texttt{-{}-sin-verificar} (omite los verificadores).
   \item Correr las pruebas automáticas:
 \begin{Verbatim}
@@ -246,7 +254,7 @@ python -m pytest -q
 \begin{Verbatim}
 python experimentos.py
 \end{Verbatim}
-  \item (Opcional) Regenerar los casos propios y las tablas que usa el informe (después de correr los casos de la profesora, los propios y los del monitor):
+  \item (Opcional) Regenerar los casos propios y las tablas que usa el informe (después de correr los casos de la profesora, los propios, los del monitor, los de control y los experimentos; \texttt{generar\_tablas.py} también escribe las cifras de los experimentos y de los ejemplos de las variantes~2 y~3):
 \begin{Verbatim}
 python generar_casos.py
 python docs/generar_tablas.py              # partes 1 y 2
@@ -256,7 +264,7 @@ python docs/generar_tablas_variantes.py    # variantes
 
 Para agregar casos nuevos basta dejar los archivos \texttt{.json} en \texttt{casos/} y volver a correr \texttt{python ejecutar\_casos.py}: no hace falta cambiar el código.
 
-El resultado esperado para el caso de la profesora es: aceleran las etapas E02, E03, E04, E06, E08 y E12; la duración pasa de 501 a 446 (ahorro 55, costo 72 de 72); la cobertura de auditoría tiene 4 interacciones (E01, E16, E06, E03); y en la variante~1 el voraz paga 27 (E01, E16, E06, E13) y el óptimo 26 (E11, E12, E13, E14). La línea que imprime el programa para cada caso resume también las variantes~2 y~3 y si pasaron la verificación.
+El resultado esperado para el caso de la profesora es: aceleran las etapas E02, E03, E04, E06, E08 y E12; la duración pasa de 501 a 446 (ahorro 55, costo 72 de 72); la cobertura de auditoría tiene 4 interacciones (E01, E16, E06, E03); en la variante~1 el voraz paga 27 (E01, E16, E06, E13) y el óptimo 26 (E11, E12, E13, E14); en la variante~2, con $B=100$, el exacto audita por 26 y termina en 445 y el voraz audita por 27 y termina en 446; y en la variante~3 la heurística y el exacto dan 446. La línea que imprime el programa para cada caso resume también las variantes~2 y~3 y si pasaron la verificación.
 
 \section{Limitaciones}
 
