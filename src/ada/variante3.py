@@ -136,53 +136,52 @@ def _es_mejor(i, j, c, d):
 
 
 def heuristica_ruta_critica(t, c, d, B, sucesores, ids=None):
-    """Ruta crítica (si hay varias, la lexicográficamente menor); de sus etapas que caben en B se
-    ordena por mayor d_i / c_i; empate: mayor d_i; luego menor índice.
-    REGLA 2 (sustentación): en cada paso se guardan las DOS etapas de mejor razón d_i / c_i y se siguen
-    los dos planes (de todos los planes nuevos quedan los dos de menor duración). Se devuelve el de menor
-    duración (empate: el más barato).
+    """En cada vuelta: toma la ruta crítica (si hay varias, la lexicográficamente menor) y acelera, de
+    sus etapas que aún caben en B, la de mayor d_i / c_i; empate: mayor d_i; luego menor índice.
+    REGLA 3 (sustentación): las etapas se parten en dos mitades (en el orden de la entrada). La heurística
+    corre en cada mitad (solo puede acelerar etapas de esa mitad, con todo B). Se devuelve la de menor
+    duración (empate: la más barata).
     """
     nombres = ids if ids is not None else list(range(len(t)))
+    n = len(t)
+    mitades = [set(range(n // 2)), set(range(n // 2, n))]
     pasos = []
     operaciones = 0
-    planes = [([0] * len(t), 0)]  # (x, costo)
-    terminados = []  # (duración, costo, x, ruta)
-    duracion_normal = None
-    while planes:
-        nuevos = []
-        for x, costo in planes:
-            pesos = [t[i] - d[i] * x[i] for i in range(len(t))]
+    resultados = []
+    for numero, permitidas in enumerate(mitades, start=1):
+        x = [0] * n
+        costo = 0
+        while True:
+            pesos = [t[i] - d[i] * x[i] for i in range(n)]
             r = ruta_mas_larga(pesos, sucesores, ids)
             ruta = ruta_critica_lexicografica(pesos, sucesores, r.orden)
             operaciones += 2 * (r.operaciones["etapas_procesadas"] + r.operaciones["aristas_relajadas"])
-            if duracion_normal is None:
-                duracion_normal = r.duracion
-            opciones = [i for i in ruta if not x[i] and d[i] > 0 and costo + c[i] <= B]
-            dos = []  # las dos etapas de mejor razón, en orden
-            for _ in range(2):
-                mejor = None
-                for i in opciones:
-                    if i not in dos and (mejor is None or _es_mejor(i, mejor, c, d)):
-                        mejor = i
-                if mejor is not None:
-                    dos.append(mejor)
-            if not dos:  # este plan ya no puede acelerar nada más
-                terminados.append((r.duracion, costo, x, ruta))
-                continue
-            for i in dos:
-                x2 = x[:]
-                x2[i] = 1
-                nuevos.append((duracion_con_aceleracion(t, d, x2, sucesores).duracion, costo + c[i], x2, ruta, i))
-        nuevos.sort(key=lambda p: (p[0], p[1]))
-        planes = []
-        for dur, costo, x2, ruta, i in nuevos:
-            if len(planes) < 2 and all(x2 != p[0] for p in planes):  # los dos mejores, sin repetir
-                planes.append((x2, costo))
-                pasos.append({"paso": len(pasos) + 1, "duracion": dur, "ruta_critica": [nombres[k] for k in ruta],
-                              "opciones": [], "costo_acumulado": costo,
-                              "elegida": f"{nombres[i]} (plan {len(planes)}: duración {dur})"})
+            opciones = [i for i in ruta if i in permitidas and not x[i] and d[i] > 0 and costo + c[i] <= B]
+            elegida = None
+            for i in opciones:
+                if elegida is None or _es_mejor(i, elegida, c, d):
+                    elegida = i
+            pasos.append(
+                {
+                    "paso": len(pasos) + 1,
+                    "duracion": r.duracion,
+                    "ruta_critica": [nombres[i] for i in ruta],
+                    "opciones": [{"etapa": nombres[i], "d": d[i], "c": c[i]} for i in opciones],
+                    "elegida": f"mitad {numero}: " + ("nada" if elegida is None else str(nombres[elegida])),
+                    "costo_acumulado": costo + (0 if elegida is None else c[elegida]),
+                }
+            )
+            if elegida is None:
+                break
+            x[elegida] = 1
+            costo += c[elegida]
+        resultados.append((r.duracion, costo, numero, x, ruta))
 
-    duracion, costo, x, ruta = min(terminados, key=lambda p: (p[0], p[1]))
+    duracion_normal = ruta_mas_larga(t, sucesores, ids).duracion
+    duracion, costo, numero, x, ruta = min(resultados, key=lambda p: (p[0], p[1], p[2]))
+    pasos.append({"paso": len(pasos) + 1, "duracion": duracion, "ruta_critica": [nombres[i] for i in ruta],
+                  "opciones": [], "costo_acumulado": costo,
+                  "elegida": f"gana la mitad {numero} (mitad 1: {resultados[0][0]}, mitad 2: {resultados[1][0]})"})
     return SolucionHeuristica(x, costo, duracion_normal, duracion, ruta, pasos, operaciones)
 
 # --------------------------------------------------------------------------------------------------

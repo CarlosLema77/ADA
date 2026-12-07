@@ -1,0 +1,44 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.0",
+  "caso": "variante_3",
+  "archivo": "variante_3.json",
+  "nota": "tiempo del algoritmo solo (sin leer el archivo ni escribir resultados), mediana de varias repeticiones",
+  "parte1": {
+    "repeticiones": 1,
+    "mediana_ms": 4255.1543,
+    "minimo_ms": 4255.1543,
+    "maximo_ms": 4255.1543
+  },
+  "parte2": {
+    "repeticiones": 1,
+    "mediana_ms": 0.0203,
+    "minimo_ms": 0.0203,
+    "maximo_ms": 0.0203
+  },
+  "variante1_voraz": {
+    "repeticiones": 1,
+    "mediana_ms": 0.0406,
+    "minimo_ms": 0.0406,
+    "maximo_ms": 0.0406
+  },
+  "variante1_exacto": {
+    "repeticiones": 1,
+    "mediana_ms": 0.0764,
+    "minimo_ms": 0.0764,
+    "maximo_ms": 0.0764
+  },
+  "variante2": null,
+  "variante3_exacto": {
+    "repeticiones": 1,
+    "mediana_ms": 1.1656,
+    "minimo_ms": 1.1656,
+    "maximo_ms": 1.1656
+  },
+  "variante3_heuristica": {
+    "repeticiones": 1,
+    "mediana_ms": 0.2529,
+    "minimo_ms": 0.2529,
+    "maximo_ms": 0.2529
+  }
+}

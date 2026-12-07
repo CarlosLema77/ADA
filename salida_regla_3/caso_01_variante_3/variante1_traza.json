@@ -1,0 +1,121 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.0",
+  "caso": "variante_3",
+  "archivo": "variante_3.json",
+  "voraz": {
+    "metodo": "voraz_menor_costo_por_categoria_nueva",
+    "criterio": "menor a_j / g_j (costo por categoría nueva), comparado con productos cruzados de enteros",
+    "desempate": "gana el candidato que aparece primero en la entrada",
+    "vueltas": [
+      {
+        "vuelta": 1,
+        "elegida": "E01",
+        "costo": 1,
+        "ganancia": 1,
+        "costo_por_categoria_nueva": "1",
+        "categorias_nuevas": [
+          "R1"
+        ],
+        "costo_acumulado": 1,
+        "cubiertas_acumuladas": 1,
+        "faltan": 0,
+        "categorias_faltantes": [],
+        "empatadas_que_perdieron_por_desempate": [
+          "E02",
+          "E03",
+          "E04",
+          "E05",
+          "E06",
+          "E07",
+          "E08",
+          "E09",
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14",
+          "E15",
+          "E16",
+          "E17",
+          "E18",
+          "E19",
+          "E20",
+          "E21",
+          "E22",
+          "E23",
+          "E24",
+          "E25",
+          "E26",
+          "E27",
+          "E28",
+          "E29",
+          "E30",
+          "E31",
+          "E32",
+          "E33",
+          "E34",
+          "E35",
+          "E36",
+          "E37",
+          "E38",
+          "E39",
+          "E40",
+          "E41",
+          "E42",
+          "E43",
+          "E44",
+          "E45",
+          "E46",
+          "E47",
+          "E48",
+          "E49",
+          "E50"
+        ],
+        "mejores_candidatos_de_la_vuelta": [
+          {
+            "candidato": "E01",
+            "costo": 1,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "1"
+          },
+          {
+            "candidato": "E02",
+            "costo": 1,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "1"
+          },
+          {
+            "candidato": "E03",
+            "costo": 1,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "1"
+          },
+          {
+            "candidato": "E04",
+            "costo": 1,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "1"
+          },
+          {
+            "candidato": "E05",
+            "costo": 1,
+            "ganancia": 1,
+            "costo_por_categoria_nueva": "1"
+          }
+        ]
+      }
+    ]
+  },
+  "exacto": {
+    "metodo": "ramificacion_y_acotamiento_costo_minimo",
+    "ramificacion": "sobre la categoría pendiente con menos candidatos; en la rama i se prohíben los anteriores",
+    "cota_inferior": "costo actual + suma de min a_j / |S_j ∩ pendientes| por categoría pendiente",
+    "costo_inicial_voraz": 1,
+    "nodos_explorados": 1,
+    "podas_por_cota": 1,
+    "limite_nodos": 20000,
+    "candidatos_tras_dominancia": 1,
+    "mejoras_de_la_mejor_solucion": []
+  }
+}

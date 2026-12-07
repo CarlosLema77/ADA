@@ -1,0 +1,419 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.0",
+  "caso": "variante_3",
+  "archivo": "variante_3.json",
+  "exacto": {
+    "metodo": "programacion_dinamica_por_ramas",
+    "forma": {
+      "inicio": [
+        "E01"
+      ],
+      "ramas": [
+        [
+          "E02",
+          "E03",
+          "E04",
+          "E05",
+          "E06",
+          "E07",
+          "E08",
+          "E09",
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14",
+          "E15",
+          "E16"
+        ],
+        [
+          "E17",
+          "E18",
+          "E19",
+          "E20",
+          "E21",
+          "E22",
+          "E23",
+          "E24",
+          "E25",
+          "E26",
+          "E27",
+          "E28",
+          "E29",
+          "E30",
+          "E31",
+          "E32"
+        ],
+        [
+          "E33",
+          "E34",
+          "E35",
+          "E36",
+          "E37",
+          "E38",
+          "E39",
+          "E40",
+          "E41",
+          "E42",
+          "E43",
+          "E44",
+          "E45",
+          "E46",
+          "E47",
+          "E48",
+          "E49"
+        ]
+      ],
+      "fin": [
+        "E50"
+      ]
+    },
+    "presupuestos": {
+      "serie": 6,
+      "ramas": [
+        52,
+        32,
+        20
+      ]
+    },
+    "celdas_mochila": 5994,
+    "pares_combinacion": 12432
+  },
+  "heuristica": {
+    "pasos": [
+      {
+        "paso": 1,
+        "duracion": 442,
+        "ruta_critica": [
+          "E01",
+          "E02",
+          "E03",
+          "E04",
+          "E05",
+          "E06",
+          "E07",
+          "E08",
+          "E09",
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14",
+          "E15",
+          "E16",
+          "E50"
+        ],
+        "opciones": [
+          {
+            "etapa": "E01",
+            "d": 8,
+            "c": 18
+          },
+          {
+            "etapa": "E02",
+            "d": 11,
+            "c": 7
+          },
+          {
+            "etapa": "E03",
+            "d": 17,
+            "c": 17
+          },
+          {
+            "etapa": "E04",
+            "d": 4,
+            "c": 3
+          },
+          {
+            "etapa": "E05",
+            "d": 6,
+            "c": 9
+          },
+          {
+            "etapa": "E06",
+            "d": 8,
+            "c": 7
+          },
+          {
+            "etapa": "E07",
+            "d": 17,
+            "c": 15
+          },
+          {
+            "etapa": "E08",
+            "d": 18,
+            "c": 13
+          },
+          {
+            "etapa": "E09",
+            "d": 7,
+            "c": 10
+          },
+          {
+            "etapa": "E10",
+            "d": 6,
+            "c": 14
+          },
+          {
+            "etapa": "E11",
+            "d": 20,
+            "c": 14
+          },
+          {
+            "etapa": "E12",
+            "d": 8,
+            "c": 6
+          },
+          {
+            "etapa": "E13",
+            "d": 12,
+            "c": 15
+          },
+          {
+            "etapa": "E14",
+            "d": 11,
+            "c": 7
+          },
+          {
+            "etapa": "E15",
+            "d": 15,
+            "c": 11
+          },
+          {
+            "etapa": "E16",
+            "d": 13,
+            "c": 15
+          }
+        ],
+        "elegida": "mitad 1: E02",
+        "costo_acumulado": 7
+      },
+      {
+        "paso": 2,
+        "duracion": 442,
+        "ruta_critica": [
+          "E01",
+          "E17",
+          "E18",
+          "E19",
+          "E20",
+          "E21",
+          "E22",
+          "E23",
+          "E24",
+          "E25",
+          "E26",
+          "E27",
+          "E28",
+          "E29",
+          "E30",
+          "E31",
+          "E32",
+          "E50"
+        ],
+        "opciones": [
+          {
+            "etapa": "E01",
+            "d": 8,
+            "c": 18
+          },
+          {
+            "etapa": "E17",
+            "d": 15,
+            "c": 12
+          },
+          {
+            "etapa": "E18",
+            "d": 10,
+            "c": 12
+          },
+          {
+            "etapa": "E19",
+            "d": 7,
+            "c": 17
+          },
+          {
+            "etapa": "E20",
+            "d": 2,
+            "c": 6
+          },
+          {
+            "etapa": "E21",
+            "d": 5,
+            "c": 17
+          },
+          {
+            "etapa": "E22",
+            "d": 25,
+            "c": 13
+          },
+          {
+            "etapa": "E23",
+            "d": 29,
+            "c": 12
+          },
+          {
+            "etapa": "E24",
+            "d": 22,
+            "c": 7
+          },
+          {
+            "etapa": "E25",
+            "d": 9,
+            "c": 10
+          }
+        ],
+        "elegida": "mitad 1: E24",
+        "costo_acumulado": 14
+      },
+      {
+        "paso": 3,
+        "duracion": 442,
+        "ruta_critica": [
+          "E01",
+          "E33",
+          "E34",
+          "E35",
+          "E36",
+          "E37",
+          "E38",
+          "E39",
+          "E40",
+          "E41",
+          "E42",
+          "E43",
+          "E44",
+          "E45",
+          "E46",
+          "E47",
+          "E48",
+          "E49",
+          "E50"
+        ],
+        "opciones": [
+          {
+            "etapa": "E01",
+            "d": 8,
+            "c": 18
+          }
+        ],
+        "elegida": "mitad 1: E01",
+        "costo_acumulado": 32
+      },
+      {
+        "paso": 4,
+        "duracion": 434,
+        "ruta_critica": [
+          "E01",
+          "E33",
+          "E34",
+          "E35",
+          "E36",
+          "E37",
+          "E38",
+          "E39",
+          "E40",
+          "E41",
+          "E42",
+          "E43",
+          "E44",
+          "E45",
+          "E46",
+          "E47",
+          "E48",
+          "E49",
+          "E50"
+        ],
+        "opciones": [],
+        "elegida": "mitad 1: nada",
+        "costo_acumulado": 32
+      },
+      {
+        "paso": 5,
+        "duracion": 442,
+        "ruta_critica": [
+          "E01",
+          "E02",
+          "E03",
+          "E04",
+          "E05",
+          "E06",
+          "E07",
+          "E08",
+          "E09",
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14",
+          "E15",
+          "E16",
+          "E50"
+        ],
+        "opciones": [
+          {
+            "etapa": "E50",
+            "d": 9,
+            "c": 6
+          }
+        ],
+        "elegida": "mitad 2: E50",
+        "costo_acumulado": 6
+      },
+      {
+        "paso": 6,
+        "duracion": 433,
+        "ruta_critica": [
+          "E01",
+          "E02",
+          "E03",
+          "E04",
+          "E05",
+          "E06",
+          "E07",
+          "E08",
+          "E09",
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14",
+          "E15",
+          "E16",
+          "E50"
+        ],
+        "opciones": [],
+        "elegida": "mitad 2: nada",
+        "costo_acumulado": 6
+      },
+      {
+        "paso": 7,
+        "duracion": 433,
+        "ruta_critica": [
+          "E01",
+          "E02",
+          "E03",
+          "E04",
+          "E05",
+          "E06",
+          "E07",
+          "E08",
+          "E09",
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14",
+          "E15",
+          "E16",
+          "E50"
+        ],
+        "opciones": [],
+        "costo_acumulado": 6,
+        "elegida": "gana la mitad 2 (mitad 1: 434, mitad 2: 433)"
+      }
+    ],
+    "operaciones": 1212
+  }
+}

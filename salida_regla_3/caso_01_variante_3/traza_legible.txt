@@ -1,0 +1,45 @@
+CASO variante_3  (versión entrega2-1.0)
+n = 50 etapas, r = 1 categorías, B = 110, aristas del flujo = 51
+
+== PARTE 1: aceleración ==
+método: ramificacion_y_acotamiento
+candidatas=50  nodos explorados=189077  podas por cota=94402  duración inicial (voraz)=369
+  mejora en el nodo 562: duración 368 con costo 110
+  mejora en el nodo 586: duración 367 con costo 109
+  mejora en el nodo 744: duración 363 con costo 110
+  mejora en el nodo 813: duración 359 con costo 110
+etapas aceleradas: ['E02', 'E08', 'E11', 'E14', 'E15', 'E22', 'E23', 'E24', 'E37', 'E42', 'E44', 'E46', 'E50']
+costo usado = 110 de B = 110; duración 442 -> 359  (ahorro 83); óptimo probado: True
+
+== PARTE 2: cobertura de auditoría ==
+método: voraz de mayor ganancia (desempate: gana el candidato que aparece primero en la entrada)
+  vuelta 1: elige E01 (ganancia 1), cubre nuevas ['R1']; cubiertas 1/1, faltan 0
+interacciones elegidas: ['E01']  (tamaño 1)
+
+== VARIANTE 1: cobertura de auditoría con costos a_j ==
+voraz: menor costo por categoría nueva (desempate: gana el candidato que aparece primero en la entrada)
+  vuelta 1: elige E01 (costo 1, ganancia 1, costo por categoría 1); acumulado 1, cubiertas 1/1
+voraz: ['E01']  costo 1
+exacto: nodos explorados=1  podas por cota=1  candidatos tras dominancia=1  costo inicial (voraz)=1
+exacto: ['E01']  costo 1; óptimo probado: True
+voraz / exacto = 1.0  (cota H(d) = 1.0, d = 1)
+
+== VARIANTE 2: un solo presupuesto para auditar y acelerar ==
+NO APLICA: el caso no trae parametros.presupuesto_conjunto_aceleracion_y_auditoria
+
+== VARIANTE 3: aceleración en un flujo con rutas paralelas ==
+duración sin acelerar: 442, B = 110
+exacto: programacion_dinamica_por_ramas
+  forma: inicio ['E01'] -> ramas [['E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16'], ['E17', 'E18', 'E19', 'E20', 'E21', 'E22', 'E23', 'E24', 'E25', 'E26', 'E27', 'E28', 'E29', 'E30', 'E31', 'E32'], ['E33', 'E34', 'E35', 'E36', 'E37', 'E38', 'E39', 'E40', 'E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49']] -> fin ['E50']
+  presupuesto: serie 6, ramas [52, 32, 20]
+  acelera ['E02', 'E08', 'E11', 'E14', 'E15', 'E22', 'E23', 'E24', 'E37', 'E42', 'E44', 'E46', 'E50']  costo 110; duración 359; ruta crítica ['E01', 'E33', 'E34', 'E35', 'E36', 'E37', 'E38', 'E39', 'E40', 'E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49', 'E50']
+heurística de la ruta crítica (mayor d/c; empate: mayor d, luego menor índice; ruta lexicográfica):
+  paso 1: duración 442, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E50'], elige mitad 1: E02 (costo acumulado 7)
+  paso 2: duración 442, ruta ['E01', 'E17', 'E18', 'E19', 'E20', 'E21', 'E22', 'E23', 'E24', 'E25', 'E26', 'E27', 'E28', 'E29', 'E30', 'E31', 'E32', 'E50'], elige mitad 1: E24 (costo acumulado 14)
+  paso 3: duración 442, ruta ['E01', 'E33', 'E34', 'E35', 'E36', 'E37', 'E38', 'E39', 'E40', 'E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49', 'E50'], elige mitad 1: E01 (costo acumulado 32)
+  paso 4: duración 434, ruta ['E01', 'E33', 'E34', 'E35', 'E36', 'E37', 'E38', 'E39', 'E40', 'E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49', 'E50'], elige mitad 1: nada (costo acumulado 32)
+  paso 5: duración 442, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E50'], elige mitad 2: E50 (costo acumulado 6)
+  paso 6: duración 433, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E50'], elige mitad 2: nada (costo acumulado 6)
+  paso 7: duración 433, ruta ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E50'], elige gana la mitad 2 (mitad 1: 434, mitad 2: 433) (costo acumulado 6)
+  acelera ['E50']  costo 6; duración 433
+heurística - exacto = 74
