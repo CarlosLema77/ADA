@@ -138,8 +138,8 @@ def _es_mejor(i, j, c, d):
 def heuristica_ruta_critica(t, c, d, B, sucesores, ids=None):
     """En cada vuelta: toma la ruta crítica (si hay varias, la lexicográficamente menor) y acelera, de
     sus etapas que aún caben en B, la de mayor d_i / c_i; empate: mayor d_i; luego menor índice.
-    Para cuando ninguna etapa de la ruta crítica cabe. Cada vuelta hace dos recorridos Θ(n + m) (ida
-    y vuelta) y hay a lo sumo n + 1 vueltas: O(n·(n + m)). No siempre es óptima (casos propios 12 y 14).
+    REGLA 1 (sustentación): con el plan ya armado, se prueba quitar una etapa acelerada y poner otra que
+    esté en la ruta crítica y quepa en B. Si la duración baja, se acepta; se repite hasta que nada mejore.
     """
     nombres = ids if ids is not None else list(range(len(t)))
     x = [0] * len(t)
@@ -174,7 +174,35 @@ def heuristica_ruta_critica(t, c, d, B, sucesores, ids=None):
         x[elegida] = 1
         costo += c[elegida]
 
+    # REGLA 1: quitar una etapa acelerada y poner otra de la ruta crítica que quepa en B
+    mejoro = True
+    while mejoro:
+        mejoro = False
+        pesos = [t[i] - d[i] * x[i] for i in range(len(t))]
+        r = ruta_mas_larga(pesos, sucesores, ids)
+        ruta = ruta_critica_lexicografica(pesos, sucesores, r.orden)
+        for sale in [i for i in range(len(t)) if x[i]]:
+            for entra in ruta:
+                if x[entra] or d[entra] == 0 or costo - c[sale] + c[entra] > B:
+                    continue
+                x[sale], x[entra] = 0, 1
+                nueva = duracion_con_aceleracion(t, d, x, sucesores).duracion
+                if nueva < r.duracion:  # se acepta el cambio
+                    costo += c[entra] - c[sale]
+                    pasos.append({"paso": len(pasos) + 1, "duracion": nueva, "ruta_critica": [nombres[i] for i in ruta],
+                                  "opciones": [], "costo_acumulado": costo,
+                                  "elegida": f"{nombres[entra]} en vez de {nombres[sale]} (regla 1: {r.duracion} -> {nueva})"})
+                    mejoro = True
+                    break
+                x[sale], x[entra] = 1, 0  # no mejora: se deshace
+            if mejoro:
+                break
+
+    pesos = [t[i] - d[i] * x[i] for i in range(len(t))]
+    r = ruta_mas_larga(pesos, sucesores, ids)
+    ruta = ruta_critica_lexicografica(pesos, sucesores, r.orden)
     return SolucionHeuristica(x, costo, duracion_normal, r.duracion, ruta, pasos, operaciones)
+
 
 
 # --------------------------------------------------------------------------------------------------

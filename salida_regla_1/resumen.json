@@ -1,0 +1,52 @@
+{
+  "version": "entrega2-1.0",
+  "casos": [
+    {
+      "caso": "variante_3",
+      "carpeta": "caso_01_variante_3",
+      "estado": "OK",
+      "n_etapas": 50,
+      "aristas": 51,
+      "r_categorias": 1,
+      "B": 110,
+      "metodo_parte1": "ramificacion_y_acotamiento",
+      "duracion_sin_acelerar": 442,
+      "duracion_final": 359,
+      "ahorro": 83,
+      "costo_usado": 110,
+      "optimo_probado": true,
+      "tiempo_parte1_ms": 4386.9002,
+      "factible_parte2": true,
+      "tamano_cobertura": 1,
+      "interacciones": [
+        "E01"
+      ],
+      "tiempo_parte2_ms": 0.0194,
+      "verifica_parte1": true,
+      "verifica_parte2": true,
+      "aplica_v1": true,
+      "factible_v1": true,
+      "costo_v1_voraz": 1,
+      "costo_v1_exacto": 1,
+      "optimo_probado_v1": true,
+      "tiempo_v1_voraz_ms": 0.041,
+      "tiempo_v1_exacto_ms": 0.0731,
+      "verifica_v1": true,
+      "aplica_v2": false,
+      "factible_v2": null,
+      "duracion_v2_exacto": null,
+      "duracion_v2_voraz": null,
+      "perdida_v2": null,
+      "tiempo_v2_ms": null,
+      "verifica_v2": true,
+      "aplica_v3": true,
+      "metodo_v3": "programacion_dinamica_por_ramas",
+      "duracion_v3_exacto": 359,
+      "duracion_v3_heuristica": 361,
+      "tiempo_v3_exacto_ms": 1.1842,
+      "tiempo_v3_heuristica_ms": 1.7589,
+      "verifica_v3": true,
+      "advertencias": []
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "version": "entrega2-1.0",
+  "python": "3.13.0",
+  "caso": "variante_3",
+  "archivo": "variante_3.json",
+  "metodo": "ramificacion_y_acotamiento",
+  "etapas_candidatas": 50,
+  "duracion_solucion_inicial_voraz": 369,
+  "nodos_explorados": 189077,
+  "podas_por_cota": 94402,
+  "limite_nodos": 3000000,
+  "mejoras_de_la_mejor_solucion": [
+    {
+      "nodo": 562,
+      "duracion": 368,
+      "costo": 110
+    },
+    {
+      "nodo": 586,
+      "duracion": 367,
+      "costo": 109
+    },
+    {
+      "nodo": 744,
+      "duracion": 363,
+      "costo": 110
+    },
+    {
+      "nodo": 813,
+      "duracion": 359,
+      "costo": 110
+    }
+  ]
+}
