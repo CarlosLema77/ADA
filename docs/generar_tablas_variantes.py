@@ -163,11 +163,13 @@ def _verifica(f):
     return "sí" if claves and all(f[k] is not False for k in claves) else "NO"
 
 
-def tabla_variantes(nombre, carpeta, quitar_prefijo=""):
-    ruta = carpeta / "resumen.json"
-    if not ruta.exists():
-        return [], 0
-    casos = cargar(ruta)["casos"]
+def tabla_variantes(nombre, carpetas, quitar_prefijo=""):
+    """Una fila por caso de las carpetas dadas (una carpeta o una lista); los casos van en ese orden."""
+    casos = []
+    for carpeta in carpetas if isinstance(carpetas, (list, tuple)) else [carpetas]:
+        ruta = carpeta / "resumen.json"
+        if ruta.exists():
+            casos += cargar(ruta)["casos"]
     if not casos or "aplica_v1" not in casos[0]:
         return [], 0
     filas = []
@@ -189,6 +191,8 @@ def main():
     out += t + ([macro("NumCasosPropios", n)] if n else [])
     t, n = tabla_variantes("TablaVariantesMonitor", RAIZ / "resultados_monitor")
     out += t + ([macro("NumCasosMonitor", n)] if n else [])
+    t, n = tabla_variantes("TablaVariantesControl", [RAIZ / "resultados_control_v3", RAIZ / "resultados_control_v4"])
+    out += t
 
     destino = RAIZ / "docs" / "tablas_variantes.tex"
     destino.write_text("\n".join(out) + "\n", encoding="utf-8")

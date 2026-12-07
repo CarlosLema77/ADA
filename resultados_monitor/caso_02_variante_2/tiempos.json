@@ -7,27 +7,27 @@
   "parte1": null,
   "parte2": {
     "repeticiones": 15,
-    "mediana_ms": 0.0105,
-    "minimo_ms": 0.0101,
-    "maximo_ms": 0.0179
+    "mediana_ms": 0.0107,
+    "minimo_ms": 0.0092,
+    "maximo_ms": 0.018
   },
   "variante1_voraz": {
     "repeticiones": 15,
-    "mediana_ms": 0.0255,
-    "minimo_ms": 0.0231,
-    "maximo_ms": 0.1054
+    "mediana_ms": 0.0225,
+    "minimo_ms": 0.0194,
+    "maximo_ms": 0.0651
   },
   "variante1_exacto": {
     "repeticiones": 15,
-    "mediana_ms": 0.0608,
-    "minimo_ms": 0.0562,
-    "maximo_ms": 0.1165
+    "mediana_ms": 0.0448,
+    "minimo_ms": 0.0405,
+    "maximo_ms": 0.0782
   },
   "variante2": {
     "repeticiones": 15,
-    "mediana_ms": 0.2279,
-    "minimo_ms": 0.2063,
-    "maximo_ms": 0.2938
+    "mediana_ms": 0.2005,
+    "minimo_ms": 0.1478,
+    "maximo_ms": 0.2568
   },
   "variante3_exacto": null,
   "variante3_heuristica": null

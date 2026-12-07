@@ -6,9 +6,9 @@
   "nota": "tiempo del algoritmo solo (sin leer el archivo ni escribir resultados), mediana de varias repeticiones",
   "parte1": {
     "repeticiones": 15,
-    "mediana_ms": 0.007,
-    "minimo_ms": 0.0064,
-    "maximo_ms": 0.0142
+    "mediana_ms": 0.005,
+    "minimo_ms": 0.0046,
+    "maximo_ms": 0.0102
   },
   "parte2": null,
   "variante1_voraz": null,
@@ -16,14 +16,14 @@
   "variante2": null,
   "variante3_exacto": {
     "repeticiones": 15,
-    "mediana_ms": 0.0345,
-    "minimo_ms": 0.0257,
-    "maximo_ms": 0.1248
+    "mediana_ms": 0.0261,
+    "minimo_ms": 0.0206,
+    "maximo_ms": 0.0471
   },
   "variante3_heuristica": {
     "repeticiones": 15,
-    "mediana_ms": 0.015,
-    "minimo_ms": 0.0134,
-    "maximo_ms": 0.0229
+    "mediana_ms": 0.0125,
+    "minimo_ms": 0.0109,
+    "maximo_ms": 0.0408
   }
 }

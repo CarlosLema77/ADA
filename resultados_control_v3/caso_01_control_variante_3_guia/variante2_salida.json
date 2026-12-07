@@ -1,8 +1,0 @@
-{
-  "version": "entrega2-1.0",
-  "python": "3.13.18",
-  "caso": "control_variante_3_guia",
-  "archivo": "control_variante_3_guia.json",
-  "aplica": false,
-  "motivo": "el caso no trae parametros.presupuesto_conjunto_aceleracion_y_auditoria"
-}

@@ -92,6 +92,7 @@ ProyectoADA/
   README.md                 instrucciones rápidas
   requirements.txt          dependencias (solo pruebas y gráficas)
   ejecutar_casos.py         programa principal: corre los casos y guarda resultados
+  regenerar_resultados.py   corre todos los grupos de casos y escribe las tablas
   experimentos.py           validación experimental: mide y grafica
   generar_casos.py          genera los casos propios (casos_propios/)
   src/ada/
@@ -259,6 +260,10 @@ python experimentos.py
 python generar_casos.py
 python docs/generar_tablas.py              # partes 1 y 2
 python docs/generar_tablas_variantes.py    # variantes
+\end{Verbatim}
+  \item (Opcional) Todo lo anterior de una vez, menos los experimentos: corre los cinco grupos de casos (profesora, propios, monitor y los dos controles de la guía) con 15 repeticiones y después los dos generadores de tablas. Se detiene si un caso falla o no pasa la verificación.
+\begin{Verbatim}
+python regenerar_resultados.py               # --mostrar: solo lista los pasos
 \end{Verbatim}
 \end{enumerate}
 

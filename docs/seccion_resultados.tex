@@ -8,6 +8,21 @@
 \providecommand{\TablaVariantesProfe}{\TablaPendiente{generar\_tablas\_variantes.py}}
 \providecommand{\TablaVariantesPropios}{\TablaPendiente{generar\_tablas\_variantes.py}}
 \providecommand{\TablaVariantesMonitor}{\TablaPendiente{generar\_tablas\_variantes.py}}
+\providecommand{\TablaVariantesControl}{\TablaPendiente{generar\_tablas\_variantes.py}}
+% Casos de control de la guía: los escribe docs/generar_tablas.py (macros de A); estos valores son de respaldo.
+\providecommand{\EjCtlTresB}{4}
+\providecommand{\EjCtlTresHeurEtapas}{B}
+\providecommand{\EjCtlTresHeurDur}{35}
+\providecommand{\EjCtlTresExEtapas}{C}
+\providecommand{\EjCtlTresExDur}{28}
+\providecommand{\EjCtlCuatroB}{7}
+\providecommand{\EjCtlCuatroHeurEtapas}{B, F}
+\providecommand{\EjCtlCuatroHeurDur}{22}
+\providecommand{\EjCtlCuatroHeurRuta}{A$\to$C$\to$E$\to$F}
+\providecommand{\EjCtlCuatroExEtapas}{A, E, F}
+\providecommand{\EjCtlCuatroExCosto}{7}
+\providecommand{\EjCtlCuatroExDur}{15}
+\providecommand{\EjCtlCuatroExRuta}{A$\to$B$\to$E$\to$F}
 \providecommand{\NumCasosPropios}{14}
 \providecommand{\NumCasosMonitor}{4}
 \providecommand{\VUnoProfeVoraz}{27}
@@ -25,16 +40,11 @@
 
 \subsection{Cómo se obtuvieron}
 
-Todos los resultados salen de ejecutar, desde la raíz del repositorio y sin editar el código,
+Todos los resultados salen de un solo comando, desde la raíz del repositorio y sin editar el código:
 \begin{center}
-\small
-\begin{tabular}{@{}l@{}}
-\texttt{python ejecutar\_casos.py}\\
-\texttt{python ejecutar\_casos.py casos\_propios -{}-salida resultados\_propios}\\
-\texttt{python ejecutar\_casos.py casos\_monitor -{}-salida resultados\_monitor}
-\end{tabular}
+\small\texttt{python regenerar\_resultados.py}
 \end{center}
-con la versión \texttt{\VersionEntrega} y Python \VersionPython. Para cada caso el programa resuelve las dos partes y las tres variantes, guarda la salida, el tiempo y la traza en \texttt{resultados/caso\_XX\_<nombre>/} y corre verificadores independientes que releen el archivo original y recalculan todo desde cero. Las tablas de esta sección las escriben \texttt{docs/generar\_tablas.py} y \texttt{docs/generar\_tablas\_variantes.py} a partir de esos archivos; ningún número se copia a mano. El tiempo es el del algoritmo solo (sin leer el archivo ni escribir resultados), con la mediana de varias repeticiones; depende de la máquina, así que sirve para comparar entre casos y no como valor absoluto. La medición sistemática del tiempo está en la Sección~\ref{sec:experimentos}; aquí se comprueba, caso por caso, qué responde cada algoritmo.
+Ese comando corre \texttt{ejecutar\_casos.py} sobre el caso de la profesora (\texttt{casos/}), los casos propios, los del monitor y los dos casos de control de la guía, cada carpeta con su propia carpeta de resultados (el \texttt{README} da el comando de cada una por separado), y después escribe las tablas de esta sección. Se usó la versión \texttt{\VersionEntrega} y Python \VersionPython. Para cada caso el programa resuelve las dos partes y las tres variantes, guarda la salida, el tiempo y la traza en \texttt{resultados/caso\_XX\_<nombre>/} y corre verificadores independientes que releen el archivo original y recalculan todo desde cero. Las tablas de esta sección las escriben \texttt{docs/generar\_tablas.py} y \texttt{docs/generar\_tablas\_variantes.py} a partir de esos archivos; ningún número se copia a mano. El tiempo es el del algoritmo solo (sin leer el archivo ni escribir resultados), con la mediana de varias repeticiones; depende de la máquina, así que sirve para comparar entre casos y no como valor absoluto. La medición sistemática del tiempo está en la Sección~\ref{sec:experimentos}; aquí se comprueba, caso por caso, qué responde cada algoritmo.
 
 \subsection{Caso de la profesora}
 
@@ -83,6 +93,23 @@ El voraz cubre las 12 categorías con 4 interacciones. La enumeración de todas 
 \label{tab:profe-variantes}
 \end{table}
 
+\subsection{Casos de control de la guía}\label{sec:res-control}
+
+La guía de la segunda entrega da dos casos de control con su respuesta; están en \texttt{casos\_control/} y la Tabla~\ref{tab:control} muestra lo que responde el programa.
+\begin{itemize}[nosep]
+  \item \emph{Variante 3} (Tabla~4.1 de la guía, $B=\EjCtlTresB$). La heurística de la ruta crítica acelera $\{\EjCtlTresHeurEtapas\}$ y termina en $\EjCtlTresHeurDur$; el óptimo acelera $\{\EjCtlTresExEtapas\}$ y termina en $\EjCtlTresExDur$. La traza paso a paso está en la Sección~\ref{sec:v3-control}.
+  \item \emph{Variante 4} (Tablas~4.2 y~4.3, $B=\EjCtlCuatroB$). La guía la pide a los equipos de tres; se incluye como prueba de que el programa también resuelve flujos cuyas ramas se cruzan. La heurística acelera $\{\EjCtlCuatroHeurEtapas\}$ y termina en $\EjCtlCuatroHeurDur$, con ruta crítica final \EjCtlCuatroHeurRuta; la enumeración encuentra $\{\EjCtlCuatroExEtapas\}$, de costo $\EjCtlCuatroExCosto$, que termina en $\EjCtlCuatroExDur$ por la ruta \EjCtlCuatroExRuta.
+\end{itemize}
+Los dos coinciden con la guía en el subconjunto y la duración (y, en la variante~4, también en las dos rutas), usando el desempate que ella fija (mayor $d_i/c_i$, luego mayor $d_i$, luego menor índice, y la ruta crítica lexicográficamente menor). La prueba \texttt{tests/test\_casos\_control.py} los exige exactos.
+
+\begin{table}[ht]
+\centering
+\small
+\TablaVariantesControl
+\caption{Casos de control de la guía (mismas columnas que la Tabla~\ref{tab:propios-variantes}). Solo traen datos de aceleración, así que la variante~2 no aplica; las coberturas son triviales (una sola categoría).}
+\label{tab:control}
+\end{table}
+
 \subsection{Casos propios}
 
 Los casos de la profesora no cubren flujos con rutas paralelas, cadenas grandes, instancias infactibles ni los casos en que un método se equivoca. Por eso se generaron \NumCasosPropios{} casos propios con semilla fija (\texttt{generar\_casos.py}). La Tabla~\ref{tab:propios} resume las dos partes y la Tabla~\ref{tab:propios-variantes} las variantes. En la columna P1, DP es programación dinámica y B\&B es ramificación y acotamiento; ``Nodos'' son los nodos explorados por B\&B.
@@ -100,7 +127,7 @@ Los casos de la profesora no cubren flujos con rutas paralelas, cadenas grandes,
 \centering
 \small
 \TablaVariantesPropios
-\caption{Casos propios, variantes. V1: costo de la auditoría (voraz ponderado y cobertura exacta; $^{*}$ = el tope de nodos no alcanzó para probar el óptimo). V2: duración final con el presupuesto conjunto. V3: duración final con la heurística de la ruta crítica y con el exacto (``--'' = el exacto no se ejecuta porque el flujo no tiene la forma de ramas y hay más de 20 candidatas). ``infact.'' = alguna categoría no la cubre nadie.}
+\caption{Casos propios, variantes. V1: costo de la auditoría (voraz ponderado y cobertura exacta; $^{*}$ = el tope de nodos no alcanzó para probar el óptimo). V2: duración final con el presupuesto conjunto (``no se hizo'' = la cobertura exacta llegó a su tope, así que solo se reporta el voraz). V3: duración final con la heurística de la ruta crítica y con el exacto (``--'' = el exacto no se ejecuta porque el flujo no tiene la forma de ramas y hay más de 20 candidatas). ``infact.'' = alguna categoría no la cubre nadie.}
 \label{tab:propios-variantes}
 \end{table}
 
@@ -108,7 +135,7 @@ Los casos de la profesora no cubren flujos con rutas paralelas, cadenas grandes,
 
 \textbf{Variante 1.} El voraz ponderado no siempre es óptimo: pierde en \texttt{02}, \texttt{04}, \texttt{06} y \texttt{13}, siempre dentro de su garantía. El caso \texttt{13\_auditoria\_con\_costos} se construyó con la familia del Ejemplo~\ref{ej:v1-ajustada}, así que el voraz paga exactamente el doble del óptimo, cerca de $H(4)\approx 2{,}08$. En \texttt{07\_cadena\_500} (500 etapas, 60 categorías) la cobertura exacta llega al tope de nodos y devuelve la solución del voraz sin probar que sea óptima; es la única que queda sin probar.
 
-\textbf{Variante 2.} En casi todos los casos el voraz y el exacto terminan con la misma duración: la diferencia de costo de la auditoría es pequeña o no cambia lo que se puede acelerar. La excepción es otra vez \texttt{13}: el presupuesto conjunto queda entre el costo de la cobertura más barata y el de la del voraz, así que el voraz ni siquiera alcanza a auditar y solo el exacto da una respuesta (Sección~\ref{sec:v2}).
+\textbf{Variante 2.} En casi todos los casos el voraz y el exacto terminan con la misma duración: la diferencia de costo de la auditoría es pequeña o no cambia lo que se puede acelerar. Hay dos excepciones. En \texttt{13} el presupuesto conjunto queda entre el costo de la cobertura más barata y el de la del voraz, así que el voraz ni siquiera alcanza a auditar y solo el exacto da una respuesta (Sección~\ref{sec:v2}). En \texttt{07} pasa lo contrario: como la cobertura exacta no termina dentro de su tope, no hay un $a^*$ probado, y el programa reporta solo la solución del voraz y lo dice, en vez de compararla contra un óptimo que no conoce.
 
 \textbf{Variante 3.} La heurística de la ruta crítica nunca gana al exacto y a veces pierde: por un poco en \texttt{04\_rutas\_paralelas\_20}, y por bastante en \texttt{12\_heuristica\_ramas\_gemelas} y \texttt{14\_heuristica\_cadena}, que se construyeron para mostrar sus errores típicos (Sección~\ref{sec:v3}). En \texttt{05} y \texttt{10} el flujo tiene cruces y más de 20 candidatas, así que el exacto no se ejecuta y solo responde la heurística; para esos tamaños la Parte~1 (ramificación y acotamiento) sí da el óptimo.
 
