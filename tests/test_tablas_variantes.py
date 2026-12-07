@@ -47,6 +47,8 @@ def raiz_con_resultados(tmp_path_factory):
                                                     "propio_13_auditoria_con_costos.json")]
     _ejecutar(propios, raiz / "resultados_propios")
     _ejecutar([RAIZ / "casos_monitor"], raiz / "resultados_monitor")
+    for k in (3, 4):
+        _ejecutar([RAIZ / "casos_control" / f"control_variante_{k}_guia.json"], raiz / f"resultados_control_v{k}")
     return raiz
 
 
@@ -106,3 +108,15 @@ def test_exacto_no_probado_lleva_asterisco():
     fila = {"aplica_v1": True, "factible_v1": True, "costo_v1_voraz": 61, "costo_v1_exacto": 61, "optimo_probado_v1": False}
     assert gen._celda_v1(fila, "exacto") == "61$^{*}$"
     assert gen._verifica({"verifica_parte1": True, "verifica_v1": False}) == "NO"
+
+
+def test_tabla_de_los_controles_de_la_guia(raiz_con_resultados):
+    texto, d = _correr(raiz_con_resultados)
+    assert "TablaVariantesControl" in d
+    assert _fila(texto, "control\\_variante\\_3\\_guia")[-3:] == ["35", "28", "sí"]
+    assert _fila(texto, "control\\_variante\\_4\\_guia")[-3:] == ["22", "15", "sí"]
+
+
+def test_sin_resultados_de_control_no_hay_tabla_de_control(tmp_path):
+    _, d = _correr(tmp_path)
+    assert "TablaVariantesControl" not in d

@@ -6,44 +6,44 @@
   "nota": "tiempo del algoritmo solo (sin leer el archivo ni escribir resultados), mediana de varias repeticiones",
   "parte1": {
     "repeticiones": 15,
-    "mediana_ms": 10.409,
-    "minimo_ms": 5.936,
-    "maximo_ms": 15.126
+    "mediana_ms": 6.1614,
+    "minimo_ms": 5.9057,
+    "maximo_ms": 6.5794
   },
   "parte2": {
     "repeticiones": 15,
-    "mediana_ms": 0.05,
-    "minimo_ms": 0.0487,
-    "maximo_ms": 0.0693
+    "mediana_ms": 0.0318,
+    "minimo_ms": 0.0302,
+    "maximo_ms": 0.0504
   },
   "variante1_voraz": {
     "repeticiones": 15,
-    "mediana_ms": 0.0752,
-    "minimo_ms": 0.073,
-    "maximo_ms": 0.1125
+    "mediana_ms": 0.045,
+    "minimo_ms": 0.0428,
+    "maximo_ms": 0.0825
   },
   "variante1_exacto": {
     "repeticiones": 15,
-    "mediana_ms": 0.3821,
-    "minimo_ms": 0.3706,
-    "maximo_ms": 0.4305
+    "mediana_ms": 0.221,
+    "minimo_ms": 0.2111,
+    "maximo_ms": 0.2451
   },
   "variante2": {
     "repeticiones": 15,
-    "mediana_ms": 22.5679,
-    "minimo_ms": 22.3967,
-    "maximo_ms": 23.4837
+    "mediana_ms": 16.6058,
+    "minimo_ms": 11.8975,
+    "maximo_ms": 21.0479
   },
   "variante3_exacto": {
     "repeticiones": 15,
-    "mediana_ms": 0.0124,
-    "minimo_ms": 0.012,
-    "maximo_ms": 0.0224
+    "mediana_ms": 0.0118,
+    "minimo_ms": 0.0103,
+    "maximo_ms": 0.0206
   },
   "variante3_heuristica": {
     "repeticiones": 15,
-    "mediana_ms": 0.5225,
-    "minimo_ms": 0.4669,
-    "maximo_ms": 0.5863
+    "mediana_ms": 0.491,
+    "minimo_ms": 0.4768,
+    "maximo_ms": 0.5438
   }
 }

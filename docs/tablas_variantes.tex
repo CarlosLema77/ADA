@@ -69,3 +69,14 @@ Caso & voraz & exacto & voraz & exacto & heur. & exacto & Verif. \\
 \bottomrule
 \end{tabular}}
 \newcommand{\NumCasosMonitor}{4}
+\newcommand{\TablaVariantesControl}{%
+\begin{tabular}{@{}lrrrrrrc@{}}
+\toprule
+& \multicolumn{2}{c}{V1: costo} & \multicolumn{2}{c}{V2: duración} & \multicolumn{2}{c}{V3: duración} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Caso & voraz & exacto & voraz & exacto & heur. & exacto & Verif. \\
+\midrule
+\texttt{control\_variante\_3\_guia} & 1 & 1 & -- & -- & 35 & 28 & sí \\
+\texttt{control\_variante\_4\_guia} & 1 & 1 & -- & -- & 22 & 15 & sí \\
+\bottomrule
+\end{tabular}}

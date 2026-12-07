@@ -22,6 +22,12 @@ python ejecutar_casos.py casos_monitor --salida resultados_monitor
 python -m pytest -q                            # pruebas (necesita: pip install -r requirements.txt)
 ```
  
+Para regenerar de una vez todo lo que cita el informe (los cinco grupos de casos de abajo, con 15 repeticiones, y las tablas del informe):
+
+```bash
+python regenerar_resultados.py                 # tarda unos minutos; --mostrar lista los pasos sin correrlos
+```
+
 Para probar otros casos basta dejar los `.json` en `casos/` (mismo formato) y volver a correr el primer comando; no hay que editar el código.
  
 Por cada caso se crea `resultados/caso_XX_<nombre>/` con:
@@ -72,7 +78,7 @@ python experimentos.py --lista                 # qué experimentos hay
 python experimentos.py --solo e3 e4            # solo algunos
 ```
  
-Los experimentos e0, e3 y e4 se corrieron en una máquina y e1, e2 y e5 a e9 en otra (cada `.json` dice cuál); e9 con `--repeticiones 15`. Después de correr casos o experimentos, `python docs/generar_tablas.py` y `python docs/generar_tablas_variantes.py` pasan las cifras al informe.
+Los experimentos e0, e3 y e4 se corrieron en una máquina y e1, e2 y e5 a e9 en otra (cada `.json` dice cuál); e9 con `--repeticiones 15`. Después de correr casos o experimentos, `python docs/generar_tablas.py` y `python docs/generar_tablas_variantes.py` pasan las cifras al informe (`regenerar_resultados.py` ya los corre al final).
 
 Cada experimento deja sus datos (`.csv`), sus ajustes (`.json`: pendiente y R² en escala log-log) y sus gráficas (`.pdf` para el informe y `.png`). Las gráficas necesitan `matplotlib`; sin él se escriben igual los datos y los ajustes. Las instancias se generan con semilla fija (`src/ada/sinteticas.py`), así que se pueden repetir exactas.
  
@@ -81,6 +87,7 @@ Cada experimento deja sus datos (`.csv`), sus ajustes (`.json`: pendiente y R² 
 | Carpeta o archivo | Qué es |
 |---|---|
 | `ejecutar_casos.py` | programa principal |
+| `regenerar_resultados.py` | corre todos los casos (profesora, propios, monitor y controles) y escribe las tablas del informe |
 | `experimentos.py` | validación experimental: mide, ajusta y grafica |
 | `src/ada/` | lector de casos, algoritmos de las partes y las variantes, verificadores, medición, generadores y experimentos (`exp_*.py`) |
 | `tests/` | pruebas automáticas (fuerza bruta, casos borde, errores de entrada) |
