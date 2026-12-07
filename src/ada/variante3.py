@@ -46,7 +46,9 @@ def exacto_enumeracion(t, c, d, B, sucesores, ids=None, limite_candidatas=LIMITE
     """Mínima duración con costo <= B, probando los 2^k subconjuntos de candidatas. O(2^k · (n + m)).
 
     Gray: entre un subconjunto y el siguiente cambia una sola etapa, así costo y pesos se
-    actualizan en O(1). Empates: menor costo y, después, el primero encontrado.
+    actualizan en O(1). Empate en duración: la menor máscara de bits (Σ 2^i), que es la regla de
+    la mochila de la Parte 1 (si se puede no usar la etapa de índice más alto, no se usa); así, en
+    una cadena, el subconjunto coincide con el de la mochila. Ruta crítica: la lexicográficamente menor.
     """
     n = len(t)
     candidatas = [i for i in range(n) if d[i] > 0 and c[i] <= B]
@@ -68,10 +70,12 @@ def exacto_enumeracion(t, c, d, B, sucesores, ids=None, limite_candidatas=LIMITE
     operaciones = normal.operaciones["etapas_procesadas"] + normal.operaciones["aristas_relajadas"]
     mejor = normal
     mejor_x, mejor_costo = x[:], 0
+    mascara, mejor_mascara = 0, 0
     factibles = 1  # el vacío
 
     for bit in orden_gray(k):
         i = candidatas[bit]
+        mascara ^= 1 << i
         if x[i]:
             x[i] = 0
             pesos[i] += d[i]
@@ -85,8 +89,8 @@ def exacto_enumeracion(t, c, d, B, sucesores, ids=None, limite_candidatas=LIMITE
         factibles += 1
         r = ruta_mas_larga(pesos, sucesores, ids)
         operaciones += r.operaciones["etapas_procesadas"] + r.operaciones["aristas_relajadas"]
-        if r.duracion < mejor.duracion or (r.duracion == mejor.duracion and costo < mejor_costo):
-            mejor, mejor_x, mejor_costo = r, x[:], costo
+        if r.duracion < mejor.duracion or (r.duracion == mejor.duracion and mascara < mejor_mascara):
+            mejor, mejor_x, mejor_costo, mejor_mascara = r, x[:], costo, mascara
 
     return SolucionExacta(
         ejecutado=True,
@@ -95,7 +99,7 @@ def exacto_enumeracion(t, c, d, B, sucesores, ids=None, limite_candidatas=LIMITE
         costo=mejor_costo,
         duracion_sin_acelerar=normal.duracion,
         duracion=mejor.duracion,
-        ruta_critica=mejor.ruta,
+        ruta_critica=_ruta_lexicografica(t, d, mejor_x, sucesores, mejor.orden),
         subconjuntos_revisados=1 << k,
         subconjuntos_factibles=factibles,
         operaciones=operaciones,
@@ -114,6 +118,10 @@ class SolucionHeuristica:
     ruta_critica: list  # ruta crítica final
     pasos: list  # traza: un registro por vuelta
     operaciones: int  # suma de (n + m) de cada ruta calculada
+
+
+def _ruta_lexicografica(t, d, x, sucesores, orden):
+    return ruta_critica_lexicografica([t[i] - d[i] * x[i] for i in range(len(t))], sucesores, orden)
 
 
 def _es_mejor(i, j, c, d):
@@ -240,7 +248,8 @@ def exacto_ramas(t, c, d, B, sucesores, ids=None):
 
     fila_serie = ultima_fila(serie)
     largo_serie = sum(t[i] for i in serie)
-    b_serie = min(range(B + 1), key=lambda b: (largo_serie - fila_serie[b] + H[B - b], b))
+    # empate: el mayor b para la serie; en una cadena es b = B y sale la misma solución que la Parte 1
+    b_serie = min(range(B + 1), key=lambda b: (largo_serie - fila_serie[b] + H[B - b], -b))
     optimo = largo_serie - fila_serie[b_serie] + H[B - b_serie]
 
     # reconstrucción: cuánto recibe cada rama y qué acelera cada parte
@@ -269,7 +278,7 @@ def exacto_ramas(t, c, d, B, sucesores, ids=None):
         costo=sum(c[i] for i in range(len(t)) if x[i]),
         duracion_sin_acelerar=ruta_mas_larga(t, sucesores, ids).duracion,
         duracion=optimo,
-        ruta_critica=final.ruta,
+        ruta_critica=_ruta_lexicografica(t, d, x, sucesores, final.orden),
         forma={
             "inicio": [nombres[i] for i in forma["inicio"]],
             "ramas": [[nombres[i] for i in rama] for rama in ramas],
@@ -338,6 +347,11 @@ def resolver(inst):
             "heuristica_es_optima": h.duracion == ex.duracion if ejecutado else None,
         },
     }
+    if metodo == METODO_RAMAS:  # la guía pide también la enumeración: se corre si es practicable
+        enum = exacto_enumeracion(*_datos(inst))
+        if enum.ejecutado:
+            salida["enumeracion"] = resumen(METODO_GRAY, enum)
+            salida["comparacion"]["enumeracion_misma_duracion"] = enum.duracion == ex.duracion
     if metodo == METODO_RAMAS:
         traza_exacto = {
             "forma": ex.forma,

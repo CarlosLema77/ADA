@@ -53,9 +53,10 @@ def test_diamante_hay_que_acelerar_la_rama_lenta():
     assert s.ruta_critica == [0, 1, 3] or s.ruta_critica == [0, 2, 3]
 
 
-def test_empate_en_duracion_se_queda_con_el_mas_barato():
+def test_empate_en_duracion_gana_la_menor_mascara_como_en_la_mochila():
+    # acelerar 0 (costo 5) o 1 (costo 2) deja 7: la mochila evita la etapa de índice más alto
     s = variante3.exacto_enumeracion([5, 5], [5, 2], [3, 3], 5, [[1], []])
-    assert s.x == [0, 1] and (s.duracion, s.costo) == (7, 2)
+    assert s.x == [1, 0] and (s.duracion, s.costo) == (7, 5)
 
 
 def test_presupuesto_cero_solo_acelera_etapas_gratis():
@@ -343,7 +344,9 @@ def test_resolver_usa_la_dp_por_ramas_si_hay_forma():
     salida, traza = variante3.resolver(leer_instancia(CASOS_PROPIOS / "propio_12_heuristica_ramas_gemelas.json"))
     assert salida["exacto"]["metodo"] == variante3.METODO_RAMAS and traza["exacto"]["forma"]["fin"] == ["C"]
     assert (salida["exacto"]["duracion_final"], salida["heuristica"]["duracion_final"]) == (16, 20)
-    assert salida["comparacion"] == {"diferencia": 4, "heuristica_es_optima": False}
+    assert salida["comparacion"] == {"diferencia": 4, "heuristica_es_optima": False,
+                                     "enumeracion_misma_duracion": True}
+    assert salida["enumeracion"]["etapas_aceleradas"] == ["C"]
     assert len(traza["heuristica"]["pasos"]) == 2
 
 
@@ -439,3 +442,27 @@ def test_la_heuristica_sigue_la_regla_literal_de_la_guia():
         h = variante3.heuristica_ruta_critica(t, c, d, B, sucesores)
         x, largo = _heuristica_literal(t, c, d, B, sucesores)
         assert (h.x, h.duracion) == (x, largo), (t, c, d, B, aristas)
+
+
+# ==================================================================================================
+# En una cadena, el subconjunto coincide con la mochila de la Parte 1 (lo exige la guía)
+# ==================================================================================================
+def test_en_cadenas_el_subconjunto_coincide_con_la_mochila():
+    from ada import aceleracion
+
+    rng = random.Random(2070)
+    for _ in range(300):
+        t, c, d, B = cadena_aleatoria(rng)
+        c = [rng.choice([x, 1, 2]) for x in c]  # muchos empates
+        n = len(t)
+        sucesores = [[k + 1] for k in range(n - 1)] + [[]]
+        mochila = [dec["acelerar"] for dec in aceleracion.dp_cadena(t, c, d, B)[1]]
+        mochila = [1 if a else 0 for a in mochila]
+        assert variante3.exacto_enumeracion(t, c, d, B, sucesores).x == mochila, (t, c, d, B)
+        assert variante3.exacto_ramas(t, c, d, B, sucesores).x == mochila, (t, c, d, B)
+
+
+def test_caso_de_la_profesora_el_exacto_elige_lo_mismo_que_la_mochila():
+    ids, t, c, d, B, sucesores = _datos_profe()
+    s = variante3.exacto_enumeracion(t, c, d, B, sucesores, ids)
+    assert [ids[k] for k in range(len(ids)) if s.x[k]] == ["E02", "E03", "E04", "E06", "E08", "E12"]
